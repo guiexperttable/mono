@@ -28,10 +28,10 @@ const STEPS = [
   ['wrapper tests incl. Angular 22 (test-wrappers)', 'pnpm test:wrappers'],
 ];
 // E2E (prompt 026): after build:all every dist exists. Behind a flag until it is blocking in e2e.yml (TODO.md).
-// On macOS 27.2 Firefox of Playwright 1.64 does not start – Chromium + WebKit locally, Firefox in CI.
+// On a Mac also WebKit; Firefox there is the installed one (playwright.config.ts, Playwright's does not start on 27.2).
 if (process.argv.includes('--e2e')) {
   STEPS.push(['E2E smoke tests of the built apps (e2e.yml)',
-    process.platform === 'darwin' ? 'E2E_SKIP_FIREFOX=1 E2E_WEBKIT=1 pnpm test:e2e' : 'pnpm test:e2e']);
+    process.platform === 'darwin' ? 'E2E_WEBKIT=1 pnpm test:e2e' : 'pnpm test:e2e']);
 }
 
 const fromArg = process.argv.indexOf('--from');

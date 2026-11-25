@@ -3,18 +3,34 @@
 //   pnpm test:e2e            Chromium + Firefox against the dists (serve-dist.mjs) + project angular-dev (ng serve)
 //   pnpm test:e2e:build      builds everything the tests open (core, demo models, ng22, website, demo apps)
 //   E2E_WEBKIT=1             also WebKit
-//   E2E_SKIP_FIREFOX=1       without Firefox (does not start on macOS 27.2 with Playwright 1.64, see README)
+//   E2E_SKIP_FIREFOX=1       without Firefox
+//   E2E_FIREFOX=installed    the installed Firefox (WebDriver BiDi, channel "moz-firefox") – default on macOS when
+//                            /Applications/Firefox.app exists; E2E_FIREFOX=bundled = Playwright's Firefox (CI)
 //   E2E_DEV=1                the dev servers instead of the dists (local only)
 //
 // Core behaviour → Vitest (packages/table); built apps → Playwright (this package).
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 import { APPS, HEALTH_PORT, ANGULAR_DEV_PORT } from './apps.mjs';
 
 const CI = !!process.env.CI;
 const DEV = !!process.env.E2E_DEV;
 const WEBKIT = !!process.env.E2E_WEBKIT;
-/** Firefox 157 of Playwright 1.64 does not start on macOS 27.2 ("Could not find profile folder", Nov. 2026) – CI runs it. */
 const FIREFOX = !process.env.E2E_SKIP_FIREFOX;
+/**
+ * Playwright's own Firefox 157 (1.64) does not start on macOS 27.2 ("Could not find profile folder", Nov. 2026). There
+ * the installed Firefox runs instead, driven over WebDriver BiDi (channel "moz-firefox", path /Applications/Firefox.app).
+ * CI (Ubuntu) keeps Playwright's Firefox.
+ */
+const INSTALLED_FIREFOX = '/Applications/Firefox.app/Contents/MacOS/firefox';
+const FIREFOX_MODE = process.env.E2E_FIREFOX
+  ?? (process.platform === 'darwin' && existsSync(INSTALLED_FIREFOX) ? 'installed' : 'bundled');
+/**
+ * Without trace: Playwright 1.64 copies BiDi console arguments into the trace without a cycle check
+ * (`visitTraceEvent`) – a page that logs an object with cycles (`console.debug(shortcutService)`) ends the test with
+ * "RangeError: Maximum call stack size exceeded". Screenshots on failure stay.
+ */
+const firefoxChannel = FIREFOX_MODE === 'installed' ? { channel: 'moz-firefox', trace: 'off' as const } : {};
 /** test:e2e:website does not need `ng serve` (~15 s start). */
 const ANGULAR_DEV = !process.env.E2E_SKIP_ANGULAR_DEV;
 
@@ -60,7 +76,7 @@ export default defineConfig({
   webServer: [...(DEV ? devServers : [staticServer]), ...(ANGULAR_DEV ? [angularDevServer] : [])],
   projects: [
     { name: 'chromium', testMatch: SMOKE, use: { ...devices['Desktop Chrome'], ...use } },
-    ...(FIREFOX ? [{ name: 'firefox', testMatch: SMOKE, use: { ...devices['Desktop Firefox'], ...use } }] : []),
+    ...(FIREFOX ? [{ name: 'firefox', testMatch: SMOKE, use: { ...devices['Desktop Firefox'], ...use, ...firefoxChannel } }] : []),
     ...(WEBKIT ? [{ name: 'webkit', testMatch: SMOKE, use: { ...devices['Desktop Safari'], ...use } }] : []),
     // the "two Angular versions in the Vite pre-bundle" bug (CLAUDE.md §2) only shows in `ng serve`
     ...(ANGULAR_DEV ? [{ name: 'angular-dev', testMatch: /specs\/angular-dev\.spec\.ts/, use: { ...devices['Desktop Chrome'], ...use } }] : []),

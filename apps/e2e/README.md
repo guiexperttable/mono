@@ -11,7 +11,7 @@ every demo app show a table – without console errors, failed or foreign reques
 | Build everything the tests open (core, demo models, Angular 22, website, demo apps) | `pnpm test:e2e:build` (or `pnpm build:all`) |
 | All smoke tests: Chromium + Firefox + project `angular-dev` (`ng serve`) | `pnpm test:e2e` (~35 s with Chromium only, ng serve start included) |
 | Website only (showcases, training, top-level pages) / demos only | `pnpm test:e2e:website` / `pnpm test:e2e:demos` |
-| Also WebKit / without Firefox | `E2E_WEBKIT=1 pnpm test:e2e` / `E2E_SKIP_FIREFOX=1 pnpm test:e2e` |
+| Also WebKit / without Firefox (`E2E_FIREFOX=installed\|bundled` picks the Firefox) | `E2E_WEBKIT=1 pnpm test:e2e` / `E2E_SKIP_FIREFOX=1 pnpm test:e2e` |
 | Dev servers instead of the dists (local only) | `E2E_DEV=1 pnpm test:e2e` |
 | One test, report of the last run | `pnpm --filter e2e exec playwright test -g "showcase large"`, `pnpm --filter e2e report` |
 | In the local pipeline | `pnpm ci:local --e2e` (last step, after `build:all`) |
@@ -19,9 +19,12 @@ every demo app show a table – without console errors, failed or foreign reques
 `pnpm test:e2e` does **not** build: `global-setup.ts` stops with the command if a dist is missing. Browsers: the
 Playwright 1.64 browsers of the Vitest tests (`pnpm --filter e2e exec playwright install chromium firefox webkit`).
 
-**Firefox on macOS 27.2:** Firefox 157 of Playwright 1.64 does not start (“Could not find profile folder”, Nov. 2026) –
-locally `E2E_SKIP_FIREFOX=1` (`ci:local --e2e` does it on a Mac and adds WebKit), CI (Ubuntu) runs Firefox. Try again
-after `pnpm --filter e2e exec playwright install --force firefox` or the next Playwright version.
+**Firefox on macOS:** Playwright's own Firefox 157 (1.64) does not start on macOS 27.2 (“Could not find profile
+folder”, Nov. 2026). On a Mac with `/Applications/Firefox.app` the project `firefox` therefore drives the **installed**
+Firefox over WebDriver BiDi (channel `moz-firefox`, automatic); `E2E_FIREFOX=bundled` forces Playwright's Firefox,
+`E2E_FIREFOX=installed` the installed one. CI (Ubuntu) keeps Playwright's Firefox. The installed Firefox runs without
+trace: Playwright 1.64 copies BiDi console arguments into the trace without a cycle check – a page that logs an
+object with cycles ends the test with “Maximum call stack size exceeded” (screenshots on failure stay).
 
 ## What is tested
 

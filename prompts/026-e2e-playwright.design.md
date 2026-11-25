@@ -128,10 +128,12 @@ umsortiert – von Hand vermieden, `--frozen-lockfile` grün).
 - Mausrad-Prüfung vergleicht die **Menge** der gezeichneten Zeilen (nicht die erste): mit Row-Spans bleibt Zeile 0 gezeichnet.
   Klick in die Mitte des Viewports statt auf die erste Zelle (die liegt nach dem Scrollen halb unter dem Header).
 - Zusätzlich: Top-Level-Seiten der Website (nur Wächter), Routen von `vue3-multi-demo` (aus `src/router/demos.ts`, SPA-Fallback).
-- Firefox 157 (Playwright 1.64) startet unter macOS 27.2.1 nicht („Could not find profile folder“, auch ohne Sandbox) →
-  Schalter `E2E_SKIP_FIREFOX=1`; `ci:local --e2e` nimmt auf dem Mac Chromium + WebKit.
+- Playwrights Firefox 157 (1.64) startet unter macOS 27.2.1 nicht („Could not find profile folder“, auch ohne Sandbox) →
+  auf dem Mac der installierte Firefox über WebDriver BiDi (`channel: "moz-firefox"`, ohne Trace – Zyklus-Fehler in
+  Playwrights Trace-Aufzeichnung), CI Playwrights Firefox; `E2E_SKIP_FIREFOX=1` bleibt. `ci:local --e2e` auf dem Mac:
+  Chromium + Firefox + WebKit.
 - `angular-dev` läuft fest in `pnpm test:e2e` (Start ~15 s); `test:e2e:website` lässt ihn weg (`E2E_SKIP_ANGULAR_DEV`).
 - Es gibt keine Typprüfung des E2E-Pakets (kein `typescript` als Abhängigkeit, Playwright transpiliert nur).
 
-Offen (TODO.md „E2E der gebauten Apps“): Termin „sperrend“ ~09.12.2026, Firefox lokal, B2, `chunksocket`, Münz-Icons
+Offen (TODO.md „E2E der gebauten Apps“): Termin „sperrend“ ~09.12.2026, Trace im BiDi-Firefox, B2, `chunksocket`, Münz-Icons
 von coinmarketcap, `__screenshots__` in `.gitignore` vor Etappe 2.

@@ -744,10 +744,13 @@ Etappe 1 (`apps/e2e`, `pnpm test:e2e`): Chromium + `angular-dev` ~35 s; `ci:loca
 - [x] **`angular-table-demo` lud Google Fonts** (Roboto, Material Icons von `fonts.googleapis.com`/`fonts.gstatic.com`),
       obwohl `styles.css` dieselben Fonts aus `assets/fonts` einbindet. → die drei `<link>`s aus `src/index.html` entfernt.
 - [ ] **`e2e.yml` sperrend machen** – Termin ~09.12.2026 (zwei Wochen ohne Fehlalarm), dann `continue-on-error` weg und
-      `pnpm test:e2e` fest in `ci:local` (heute `--e2e`). Erster CI-Lauf prüft auch Firefox (lokal nicht möglich, s. u.).
-- [ ] **Firefox lokal**: Firefox 157 aus Playwright 1.64 startet unter macOS 27.2.1 nicht („Could not find profile folder“,
-      auch ohne Sandbox und mit anderem `TMPDIR`). Lokal `E2E_SKIP_FIREFOX=1`; nach `playwright install --force firefox`
-      bzw. dem nächsten Playwright erneut versuchen.
+      `pnpm test:e2e` fest in `ci:local` (heute `--e2e`). Erster CI-Lauf prüft Playwrights Firefox (lokal der installierte, s. u.).
+- [x] **Firefox lokal**: Playwrights Firefox 157 (1.64) startet unter macOS 27.2.1 nicht („Could not find profile folder“,
+      auch ohne Sandbox und mit anderem `TMPDIR`). → Auf dem Mac der **installierte** Firefox (161) über WebDriver BiDi
+      (`channel: "moz-firefox"`, automatisch bei `/Applications/Firefox.app`, `E2E_FIREFOX=installed|bundled`), 202 grün.
+- [ ] Playwright-Fehler: im BiDi-Firefox kopiert `visitTraceEvent` Konsolenargumente ohne Zyklusschutz in den Trace
+      (`console.debug(shortcutService)` der Demos → „Maximum call stack size exceeded“) – deshalb dort `trace: "off"`.
+      Nach dem nächsten Playwright-Update prüfen (und Playwrights Firefox auf dem Mac erneut versuchen).
 - [ ] `angular-table-demo` nutzt die npm-Pakete 1.1.105 (Befund B2, s. „Angular-Demo an lokale Builds koppeln“) – daher
       die erlaubte Warnung „no row objects“ in `/demo/covergrid` (`exceptions.ts`; seit 1.1.116 behoben). Nach der Kopplung entfernen.
 - [ ] `/demo/chunksocket` (`angular-table-demo`) braucht den socket.io-Server auf `localhost:3334` – nicht im Repo, im E2E

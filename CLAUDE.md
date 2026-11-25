@@ -59,7 +59,7 @@ mono/
 | Demo-Paket: Unit-Tests / Bundle-Check (Mini-Apps mit Vite gegen die dists, rot bei Demo-Daten im Bundle, Prompt 025) | `pnpm --filter @guiexpert/demo-table-models test` / `pnpm check:bundle` (nach `build:core` + Demo-Build; in `ci:local` und `ci.yml`) |
 | Performance prüfen (Verhältnis kleines/großes n + Trend gegen Baseline, Prompt 021) | `pnpm test:perf` (~20 s, nicht in `pnpm test`); Baseline übernehmen: `pnpm --filter @guiexpert/table perf:baseline` |
 | Wrapper testen (Smoke-Tests aller Frameworks, Chromium) | `pnpm test:wrappers` (~1 min; je Paket `pnpm --filter @guiexpert/react-table test`; enthält Angular 22 – braucht vorher `pnpm build:core`) |
-| E2E der gebauten Apps (Playwright, Prompt 026) | `pnpm test:e2e:build` (Core, Demo-Paket, ng22, Website, alle Demos), dann `pnpm test:e2e` (Chromium + Firefox + `ng serve` der Angular-Demo, ~35 s ohne Firefox); `test:e2e:website`, `test:e2e:demos`; `E2E_WEBKIT=1`, `E2E_SKIP_FIREFOX=1` (Firefox startet unter macOS 27.2 nicht), `E2E_DEV=1`; in `ci:local` hinter `--e2e` |
+| E2E der gebauten Apps (Playwright, Prompt 026) | `pnpm test:e2e:build` (Core, Demo-Paket, ng22, Website, alle Demos), dann `pnpm test:e2e` (Chromium + Firefox + `ng serve` der Angular-Demo, ~35 s ohne Firefox); `test:e2e:website`, `test:e2e:demos`; `E2E_WEBKIT=1`, `E2E_SKIP_FIREFOX=1`, `E2E_FIREFOX=installed|bundled` (Mac: automatisch der installierte Firefox), `E2E_DEV=1`; in `ci:local` hinter `--e2e` |
 | Angular-Wrapper testen | `pnpm test:angular` (baut ng22, testet das `dist` in Chromium; Typen: `pnpm --filter angular-build-ng22 test:types`) |
 | Alle Bibliotheken | `pnpm build:libs` |
 | Angular, alle Majors / eine | `pnpm build:angular` / `pnpm build:angular:ng22` (je ~7 s) |
@@ -961,8 +961,11 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
   Klick → Fokus; Angular genau ein `[ng-version]`. Alle Ausnahmen mit Begründung in `exceptions.ts` (Platzhalter,
   `noTable`, `noInteraction`, `skip`, erlaubte Warnungen/Hosts, Mocks für JSONPlaceholder). Fehler nie dort umgehen,
   sondern die Seite fixen. CI: `.github/workflows/e2e.yml` (Ubuntu, Chromium + Firefox, `continue-on-error`, Artefakt
-  `playwright-report`), nicht in `npm-publish.yml`. Firefox 157 (Playwright 1.64) startet unter macOS 27.2 nicht
-  (`E2E_SKIP_FIREFOX=1`, `ci:local --e2e` nimmt dort WebKit dazu). README: `apps/e2e/README.md`.
+  `playwright-report`), nicht in `npm-publish.yml`. Playwrights Firefox 157 (1.64) startet unter macOS 27.2
+  nicht – auf dem Mac läuft das Projekt `firefox` daher mit dem **installierten** Firefox über WebDriver BiDi (Kanal
+  `moz-firefox`, ohne Trace: Playwright 1.64 kopiert BiDi-Konsolenargumente ohne Zyklusschutz in den Trace →
+  „Maximum call stack size exceeded“), CI mit Playwrights Firefox; `ci:local --e2e` nimmt auf dem Mac WebKit dazu.
+  README: `apps/e2e/README.md`.
 - Weitere Verifikation: Builds + Demo-Apps + Website-Showcases
   (*Large dataset*, *Render speed*, *Tree table*, *Timetable*, *Slider filter*) + die 39 Live-Demos der Schulung (§11).
   Achtung: die Showcases `sorting1`, `inputfilter`, `sliderfilter`, `renderer1`, `rowspan`, `nobel` sind **Platzhalter**

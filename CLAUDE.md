@@ -36,7 +36,7 @@ mono/
 │   ├── angular-table-demo/    # Angular 17, NgModule-basiert, ~20 Feature-Demos (nutzt noch npm-Pakete, s. TODO.md)
 │   ├── angular-signal-demo/   # Angular 22, zoneless, TableSignalComponent gegen angular-builds/ng22/dist (seit 1.1.100)
 │   ├── webpage-guiexpert/     # Astro 7 + Tailwind 3 (via PostCSS): Quelle von https://gui.expert
-│   ├── e2e/                   # Playwright-Smoke-Tests der GEBAUTEN Apps (Website, Demos), Prompt 026 – kein Build
+│   ├── e2e/                   # Playwright gegen die GEBAUTEN Apps (Prompt 026): Smoke-Tests, visuelle Regression (baselines/), Poster der Schulung, Video-Aufnahmen (recordings/) – kein Build
 │   └── table-website/         # Ziel für typedoc-Ausgabe
 ├── scripts/
 │   ├── sync-angular-src.mjs   # packages/angular-table/src + Core-CSS → angular-builds/ngNN/lib/src (Marke @since-angular N)
@@ -60,6 +60,9 @@ mono/
 | Performance prüfen (Verhältnis kleines/großes n + Trend gegen Baseline, Prompt 021) | `pnpm test:perf` (~20 s, nicht in `pnpm test`); Baseline übernehmen: `pnpm --filter @guiexpert/table perf:baseline` |
 | Wrapper testen (Smoke-Tests aller Frameworks, Chromium) | `pnpm test:wrappers` (~1 min; je Paket `pnpm --filter @guiexpert/react-table test`; enthält Angular 22 – braucht vorher `pnpm build:core`) |
 | E2E der gebauten Apps (Playwright, Prompt 026) | `pnpm test:e2e:build` (Core, Demo-Paket, ng22, Website, alle Demos), dann `pnpm test:e2e` (Chromium + Firefox + `ng serve` der Angular-Demo, ~35 s ohne Firefox); `test:e2e:website`, `test:e2e:demos`; `E2E_WEBKIT=1`, `E2E_SKIP_FIREFOX=1`, `E2E_FIREFOX=installed|bundled` (Mac: automatisch der installierte Firefox), `E2E_DEV=1`; in `ci:local` hinter `--e2e` |
+| Visuelle Regression (Screenshots light/dark gegen `apps/e2e/baselines/<plattform>/`) | `pnpm test:e2e:visual` (30 Bilder, ~15 s); Baselines dieser Plattform neu schreiben: `pnpm test:e2e:update` (Diff in git ansehen, dann committen); `linux-ci`: Workflow `e2e.yml` von Hand mit `update_baselines`, Artefakt committen |
+| Poster der Training-Live-Demos | `pnpm screenshots:training` (82 Bilder, ~40 s, schreibt nach `apps/webpage-guiexpert/src/assets/training/shots/`; ein Demo: `-g "poster sorting"`; anderer Ordner: `SHOTS_OUT=…`) |
+| Video einer Folge aufnehmen (§10) | `pnpm record:video <NN-slug>` (`--landscape`, `--scale <n>`, `--no-mp4`) → `videos/<NN-slug>/out/` (git-ignored); ohne Argument: Liste der Aufnahmen |
 | Angular-Wrapper testen | `pnpm test:angular` (baut ng22, testet das `dist` in Chromium; Typen: `pnpm --filter angular-build-ng22 test:types`) |
 | Alle Bibliotheken | `pnpm build:libs` |
 | Angular, alle Majors / eine | `pnpm build:angular` / `pnpm build:angular:ng22` (je ~7 s) |
@@ -1010,6 +1013,22 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
   `moz-firefox`, ohne Trace: Playwright 1.64 kopiert BiDi-Konsolenargumente ohne Zyklusschutz in den Trace →
   „Maximum call stack size exceeded“), CI mit Playwrights Firefox; `ci:local --e2e` nimmt auf dem Mac WebKit dazu.
   README: `apps/e2e/README.md`.
+  **Drei weitere Projekte, jedes nur in seinem Modus (`E2E_MODE`), nie Teil von `pnpm test:e2e`:**
+  (1) `visual` (`specs/visual.spec.ts`, Ziele `visual-targets.ts`): `toHaveScreenshot` für 9 Showcases (ganze Seite,
+  `columnfilter` mit offenem Menü) und 6 Training-Demos, je light + dark, 1440 × 1000, `maxDiffPixelRatio` 0,001
+  (ein geändertes Wort ist rot; 300 Wiederholungen unter Last ohne Fehlalarm).
+  Baselines **je Plattform** eingecheckt (`baselines/macos-local/`, `baselines/linux-ci/` – wie `perf/baseline.json`,
+  `E2E_BASELINE` überschreibt); Plattform ohne Baselines = übersprungen, einzelnes fehlendes Bild = rot. Stabil durch
+  `visual.ts`: `prepareStablePage` (Theme über `localStorage.theme`, `Math.random` mit Seed) und `gotoWithFonts`
+  (Showcase zweimal laden – beim ersten Laden kann die Webschrift nach der Textmessung der Tabelle kommen: Breite der
+  Zeilennummern-Spalte 1 px anders). **Keine gefälschte Uhr** (`page.clock`): der Core misst mit `Date.now()` (Throttle,
+  Doppelklick, Kontextmenü-Sperre) und arbeitet in Animation-Frames – eingefroren fehlt das Kontextmenü, mit emuliertem
+  `requestAnimationFrame` endete eine gezogene Bereichsauswahl unter Last in 10 von 30 Läufen zu früh. Live-Seiten (`logtail`, `crypto`, `fps`, `live-*`) sind ausgenommen. (2) `posters` (`specs/posters.spec.ts`):
+  die Poster der `<LiveDemo>`s; **eine** Tabelle `training-demos.ts` (`TRAINING_DEMOS`, Schritte je Demo,
+  `showTrainingDemo`) für Poster **und** Regressionsbilder – `targets.spec.ts` ist rot, wenn einer `<LiveDemo>` der
+  Eintrag fehlt. (3) `video` (`recordings/<NN-slug>.rec.ts`, `recorder.ts`): s. §10. In `e2e.yml` läuft `visual` als
+  eigener Schritt (nicht sperrend). `astro dev` (Astro 7) geht in den Hintergrund, wenn es einen KI-Agenten erkennt
+  (`CLAUDECODE`) – die Dev-Server der Konfiguration leeren die Variable (sonst „webServer exited early“).
 - Weitere Verifikation: Builds + Demo-Apps + Website-Showcases
   (*Large dataset*, *Render speed*, *Tree table*, *Timetable*, *Slider filter*) + die 39 Live-Demos der Schulung (§11).
   Achtung: die Showcases `sorting1`, `inputfilter`, `sliderfilter`, `renderer1`, `rowspan`, `nobel` sind **Platzhalter**
@@ -1070,6 +1089,17 @@ und heute an Performance, ag-Grid-Lizenzkosten oder Framework-Lock-in scheitern.
   Showcases `pnpm serve:webpage-guiexpert` → `/showcase/<name>`.
 - Skripte pro Folge ablegen im Ordner `videos/NN-slug/` (Mono-Repo-Root)
   (`script.md`, `snippet.ts`, Link auf Demo).
+- **Aufnahme per Befehl (seit Prompt 026, Etappe 3)**: `pnpm record:video <NN-slug>` spielt
+  `apps/e2e/recordings/<NN-slug>.rec.ts` ab (Playwright-Projekt `video`, nie in CI) und schreibt
+  `videos/<NN-slug>/out/<NN-slug>-portrait.webm` + `.mp4` (mit `ffmpeg` im PATH) + `.scenes.json` (Sekunden der
+  Szenen aus `rec.scene(…)` zum Schneiden). Hochformat 1080 × 1920 (Standard) bzw. `--landscape` 1920 × 1080; Zoom
+  `--scale` (Standard 2 bzw. 1,5; je Aufnahme `test.use(frame({ portrait: 1.5 }))`) = Gerätefaktor des **Browsers**
+  (`--force-device-scale-factor`, `viewport: null`) – Playwrights `deviceScaleFactor` kommt im Film nicht an (die
+  Seite füllte ein Viertel des Bildes). `Recorder` (`rec`): sichtbarer Zeiger (Popover im Top-Layer, liegt über dem
+  Filter-Menü), `moveTo`/`click`/`type`/`wheel`/`drag` mit weichen, zeitbasierten Bewegungen. Die Aufnahme-Seiten
+  `videos/NN-slug/demo.html` liefert `serve-dist.mjs` auf Port 4813 (`repoUrl()`, nur `videos/*/*` und
+  `packages/*/dist`). Der Wächter läuft mit: Konsolenfehler = rote Aufnahme. Piloten: `01-zwei-millionen-zeilen`,
+  `16-spaltenfilter`. Neue Folge = neue `.rec.ts` (Kontrolltest: zu jeder gehört `videos/<slug>/script.md`).
 
 ### Episoden-Backlog (Mapping auf vorhandenes Material)
 | # | Problem / Titel | Vorhandene Basis |
@@ -1167,8 +1197,12 @@ Astro scannt beim Dev-Start `src/**` nach Abhängigkeiten, und die Frameworks si
   Demo-CSS wird in `LiveDemo.astro` importiert – **CSS-Imports in Client-Skripten fehlen im Produktions-Build**.
 - Typprüfung der Demos: `pnpm --filter webpage-guiexpert check:training` (`tsconfig.training.json`, gegen `packages/table/dist`,
   also nach `pnpm build:core`; `verbatimModuleSyntax` wie Astro – Typ-Importe mit `type`).
-- Screenshots: `pnpm dev` (bzw. `astro preview`), dann `SHOTS_OUT=/tmp/shots node scripts/training-screenshots.mjs http://localhost:4321`
-  (Playwright + Chromium nötig), danach nach `src/assets/training/shots/` kopieren (direkt hineinschreiben löst Reloads aus).
+- Screenshots (Poster): `pnpm test:e2e:build`, dann `pnpm screenshots:training` (Playwright-Projekt `posters` in
+  `apps/e2e`, läuft gegen den **Build** und schreibt direkt nach `src/assets/training/shots/`; ein Demo:
+  `pnpm screenshots:training -g "poster sorting"`). Schritte je Demo: `apps/e2e/training-demos.ts` – dieselbe Tabelle
+  speist die visuelle Regression (§6). Erstes Poster einer neuen `<Figure src="demo-…">` (der Build scheitert ohne
+  Bild): `E2E_DEV=1 SHOTS_OUT=/tmp/shots pnpm screenshots:training -g "poster <name>"`, dann kopieren. Das alte
+  `scripts/training-screenshots.mjs` gibt es nicht mehr.
 - Neues Kapitel: Eintrag in `chapters.ts`, Seite `pages/training/<slug>.astro` mit `<TrainingLayout slug=…>`, Demo in
-  `training/demos/`, Screenshot-Eintrag in `scripts/training-screenshots.mjs`.
+  `training/demos/`, Schritte fürs Poster in `apps/e2e/training-demos.ts` (Pflicht: `targets.spec.ts` prüft es).
 

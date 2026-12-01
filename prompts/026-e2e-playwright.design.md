@@ -137,3 +137,47 @@ umsortiert – von Hand vermieden, `--frozen-lockfile` grün).
 
 Offen (TODO.md „E2E der gebauten Apps“): Termin „sperrend“ ~09.12.2026, Trace im BiDi-Firefox, B2, `chunksocket`, Münz-Icons
 von coinmarketcap, `__screenshots__` in `.gitignore` vor Etappe 2.
+
+## Stand Etappe 2 und 3 (01.12.2026)
+
+Umgesetzt nach der Vorentscheidung oben, auf `test/e2e-playwright` (vorher `main` = 1.1.120 hineingemergt). Kein
+Core-Code, kein Versionssprung, Lockfile unverändert.
+
+**Ergebnis:**
+| Befehl | Was | Laufzeit (Mac) |
+|---|---|---|
+| `pnpm test:e2e:visual` | 30 Bilder (9 Showcases + 6 Training-Demos, light/dark) gegen `baselines/macos-local/` | ~15 s, 300 Wiederholungen stabil; Gegenprobe (ein Wort geändert) rot |
+| `pnpm test:e2e:update` | Baselines der Plattform neu schreiben | ~13 s |
+| `pnpm screenshots:training` | 82 Poster der `<LiveDemo>`s | ~40 s |
+| `pnpm record:video <NN-slug>` | Film einer Folge nach `videos/<NN-slug>/out/` | 01: 27 s, 16: 31 s |
+
+**Abweichungen von der Vorentscheidung:**
+- Ordner `apps/e2e/baselines/<plattform>/` statt `__screenshots__` (global git-ignored wegen Vitest).
+- **Keine gefälschte Uhr** statt „`page.clock` eingefroren“: der Core misst mit `Date.now()` (Throttle, Doppelklick,
+  „kein Kontextmenü in den ersten 50 ms“) – eingefroren fehlt dem Poster `events-and-context-menu` das Menü; und mit
+  laufender Fake-Uhr (`clock.install`, emuliertes `requestAnimationFrame`) endete die gezogene Bereichsauswahl von
+  `selection-and-copy` unter Last in 10 von 30 Läufen zu früh (ohne: 0 von 30). Kein Bild zeigt das heutige Datum.
+  Stattdessen `Math.random` mit Seed (37 Showcases erzeugen Daten zufällig) und Showcases zweimal laden
+  (`gotoWithFonts`: kommt die Webschrift nach der Textmessung, ist die Zeilennummern-Spalte von `large` 1 px breiter –
+  5 von 30 Läufen).
+- Toleranz `maxDiffPixelRatio` **0,001** statt 0,01: mit 0,01 (14.400 Pixel) blieb ein geändertes Wort im Hinweistext
+  grün. 300 Wiederholungen (10 × 30, 5 Worker) ohne Fehlalarm.
+- Ein Viewport für Regression **und** Poster (1440 × 1000, wie die Poster schon immer): das Regressionsbild einer
+  Training-Demo ist pixelgleich ihr Poster. Showcases als ganze Seite (prüft auch die Website-Kopie des Tabellen-CSS),
+  `covergrid` auf 540 px Höhe beschnitten (sonst 830 kB je Bild). Zusätzlich `rowgrouping`.
+- Eigene Modi statt Projekte in `pnpm test:e2e` (`E2E_MODE=visual|posters|video`): `test:e2e` und `ci:local --e2e`
+  bleiben unverändert, solange die Regression nicht sperrt.
+- `linux-ci`-Baselines entstehen in CI (Workflow-Eingabe `update_baselines` → Artefakt), nicht lokal im Container
+  (arm64 statt x64, andere Schriften). Bis sie eingecheckt sind, überspringt CI die Bilder.
+- Video: der Zoom ist der Gerätefaktor des **Browsers** (`--force-device-scale-factor` + `viewport: null`), nicht
+  Playwrights `deviceScaleFactor` – der Recorder filmt CSS-Pixel, die Seite füllte sonst ein Viertel des Bildes.
+  Aufnahme-Seiten `videos/NN-slug/demo.html` über einen eingeschränkten Repo-Ausschnitt von `serve-dist.mjs` (Port 4813).
+  Zusätzlich `.mp4` (wenn `ffmpeg` da ist) und `.scenes.json`. `--headed` gibt es nicht (Bild = Browserfenster).
+- `training-screenshots.mjs` entfernt; `pnpm screenshots:training` (Root und Website-Paket) ruft das Projekt `posters`.
+  Mit `E2E_DEV=1 SHOTS_OUT=…` auch gegen den Dev-Server (erstes Poster einer neuen `<Figure>`).
+
+**Gefunden (behoben, nicht umgangen):** Showcase `columnfilter` – Statuszeile „18 / 200,000 accounts“ ohne Filter und
+falsche Spaltennamen im Hinweistext; `astro dev` im Hintergrund unter `CLAUDECODE` (Dev-Server der Konfiguration).
+
+Offen: `TODO.md` „E2E der gebauten Apps“ (Baselines `linux-ci`, „sperrend“-Termine, Poster neu erzeugen?, Toleranz,
+Videoqualität, weitere Aufnahmen).

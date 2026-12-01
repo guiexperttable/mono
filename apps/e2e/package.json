@@ -3,11 +3,15 @@
   "version": "1.1.120",
   "private": true,
   "type": "module",
-  "description": "E2E smoke tests of the built apps (website, demos) with Playwright – prompt 026",
+  "description": "E2E of the built apps (website, demos) with Playwright: smoke tests, visual regression, training posters, video recordings – prompt 026",
   "scripts": {
     "test": "playwright test",
     "test:website": "E2E_SKIP_ANGULAR_DEV=1 playwright test specs/website.spec.ts specs/showcases.spec.ts specs/training.spec.ts",
     "test:demos": "playwright test specs/table-demo.spec.ts specs/framework-demos.spec.ts specs/angular-dev.spec.ts",
+    "test:visual": "E2E_MODE=visual playwright test",
+    "test:visual:update": "E2E_MODE=visual playwright test --update-snapshots",
+    "posters": "E2E_MODE=posters playwright test",
+    "record:video": "node record-video.mjs",
     "serve": "node serve-dist.mjs",
     "report": "playwright show-report"
   },

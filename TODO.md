@@ -757,8 +757,47 @@ Etappe 1 (`apps/e2e`, `pnpm test:e2e`): Chromium + `angular-dev` ~35 s; `ci:loca
       `skip`. Server ins Repo holen oder die Demo auf einen Mock umstellen?
 - [ ] Showcase `crypto` lädt die Münz-Icons zur Laufzeit von `s2.coinmarketcap.com` (`CoinIconRenderer`, demo-table-models) –
       auf gui.expert ein Request an einen fremden Host (Datenschutz). Lokal ablegen? Im E2E erlaubt, aber nie geladen.
-- [ ] Etappe 2 (Screenshots): `__screenshots__` ist in `.gitignore` global ignoriert (Vitest) – für die Baselines unter
-      `apps/e2e/` eine Ausnahme (`!apps/e2e/__screenshots__/`) oder einen anderen Ordnernamen wählen.
+- [x] Etappe 2 (Screenshots): `__screenshots__` ist in `.gitignore` global ignoriert (Vitest) → die Baselines liegen
+      in `apps/e2e/baselines/<plattform>/` (kein Ausnahme-Eintrag nötig).
+
+Etappe 2 + 3 (01.12.2026, Branch `test/e2e-playwright`): `pnpm test:e2e:visual` (30 Bilder, ~15 s, 300
+Wiederholungen stabil), `pnpm screenshots:training` (82 Poster, ~40 s), `pnpm record:video <NN-slug>` (Piloten 01 und 16,
+je ~30 s).
+
+- [x] **Showcase `columnfilter` zeigte „18 / 200,000 accounts · No filters“** (gefunden im ersten Regressionsbild): die
+      Statuszeile nahm beim Start `tableApi.getDisplayedRowCount()` (Zeilen auf dem Bildschirm) statt der Zeilenzahl des
+      Modells. → `bodyModel.getRowCount()`. Dazu der Hinweistext: „Revenue“/„Renewal“ hießen die Spalten nie (→ „MRR“,
+      „Created“).
+- [x] **`E2E_DEV=1` aus einer Claude-Sitzung: „Process from config.webServer exited early“**, der Dev-Server der Website
+      blieb als Waise auf Port 4801 stehen. Astro 7 startet `astro dev` im Hintergrund, sobald es einen KI-Agenten
+      erkennt (`CLAUDECODE`). → die Dev-Server der Playwright-Konfiguration leeren `CLAUDECODE`/`AI_AGENT`.
+- [ ] **Baselines `linux-ci` fehlen** (lokal nicht erzeugbar: andere Schriften/Glättung). Nach dem Push: Workflow
+      `E2E` von Hand mit `update_baselines` starten, Artefakt `e2e-baselines-linux-ci` als
+      `apps/e2e/baselines/linux-ci/` committen. Bis dahin überspringt der Schritt „Visual regression“ in CI seine Tests.
+- [ ] **Visuelle Regression sperrend machen** – Termin ~15.12.2026 (zwei Wochen ohne Fehlalarm nach den
+      `linux-ci`-Baselines), zusammen mit `e2e.yml`; dann auch in `ci:local --e2e`.
+- [ ] Die eingecheckten **Poster der Schulung** sind älter als der Core (z. B. Breite der Zeilennummern, Farbe der
+      Fortschrittsbalken) und stammen aus einem Linux-Container. `pnpm screenshots:training` erzeugt alle 82 neu – auf
+      dem Mac mit Mac-Schriftglättung. Einmal neu erzeugen und ansehen? (Entscheidung Marc; nicht automatisch geschehen.)
+- [x] Toleranz: mit `maxDiffPixelRatio: 0.01` (14.400 Pixel) blieb ein geändertes Wort grün → **0,001**; 300
+      Wiederholungen unter Last ohne Fehlalarm. Nach den ersten CI-Wochen prüfen, ob das auch für `linux-ci` hält.
+- [ ] **Core/Website: Spaltenbreiten werden mit der Ersatzschrift gemessen, wenn die Webschrift später lädt** –
+      gefunden als schwankendes Bild von `large` (5 von 30 Läufen unter Last): die Zeilennummern-Spalte ist dann 1 px
+      breiter bzw. schmaler, und sie korrigiert sich nicht (gemessen wird nur, wenn sich der Text der größten Nummer
+      ändert). Dasselbe gilt vermutlich für `autoResizeColumns`. Idee: nach `document.fonts.ready` einmal neu messen
+      (`RenderScope.adjustRowNumberColumnWidth`) – roter Vitest-Test zuerst. Die Regression lädt Showcases deshalb
+      zweimal (`gotoWithFonts`).
+- [ ] Playwrights Fake-Uhr (`page.clock.install`) emuliert `requestAnimationFrame`: eine gezogene Bereichsauswahl
+      endete damit unter Last zu früh (10 von 30). Nicht verwenden; falls doch einmal nötig, vorher klären, ob der Core
+      beim `mouseup` die letzte Mausposition verliert, wenn der Drag-Frame noch aussteht.
+- [ ] **Videoqualität**: Playwright filmt mit VP9, 25 fps, 2–3 Mbit/s – für Rohschnitt und Beleg gut, beim schnellen
+      Scrollen (Folge 01) sieht man die Kompression. Für den fertigen Film: eigener Screencast über CDP
+      (`Page.startScreencast`, PNG-Frames → `ffmpeg`) oder Bildschirmaufnahme. Vollbild (Folge 16) fehlt in der Aufnahme
+      (headless hat keinen Bildschirm).
+- [ ] Aufnahmen für die übrigen 14 Folgen (`apps/e2e/recordings/<NN-slug>.rec.ts` nach dem Muster der Piloten) – je
+      Folge, wenn sie gedreht wird. Folge 02 (VoiceOver) und 14 (Angular-App) brauchen eigene Wege.
+- [ ] Typprüfung des E2E-Pakets fehlt weiter (kein `typescript`/`@types/node` als Abhängigkeit, Playwright transpiliert
+      nur); am 01.12.2026 einmalig mit dem `tsc` des Cores und den vorhandenen Node-Typen geprüft: 0 Fehler.
 
 ## Cover Grid ohne Warnung, Demo-Paket ohne Ballast (Prompt 025, 24.11.2026)
 

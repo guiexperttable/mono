@@ -39,6 +39,15 @@ export const APPS = [
   app('webcomponent-table-demo', 4812, { kind: 'framework' }),
 ];
 
+/**
+ * A slice of the repository for the video recordings (`pnpm record:video`, recordings/*.rec.ts): the recording pages
+ * `videos/NN-slug/demo.html` import the core from `../../packages/table/dist`. Only the paths of REPO_ALLOW are served –
+ * never the repository as a whole (`.npmrc`, `.env*`).
+ */
+export const REPO_PORT = 4813;
+export const REPO_ALLOW = [/^videos\/[^/]+\/[^/]+\.(html|js|mjs|css|json|png|jpg|svg|webp)$/, /^packages\/[^/]+\/dist\//];
+export const repoUrl = path => `http://127.0.0.1:${REPO_PORT}${path}`;
+
 /** Apps under apps/ that are not opened by a browser test. */
 export const NOT_E2E_APPS = ['e2e', 'table-website'];
 

@@ -5,6 +5,12 @@ gegen die echte API kompilieren) und einer Aufnahme-Seite (`demo.html`).
 
 Regeln und Episoden-Backlog: siehe `CLAUDE.md` § 10.
 
+**Aufnahme per Befehl** (Prompt 026, Etappe 3): `pnpm build:core`, dann `pnpm record:video <NN-slug>` – spielt
+`apps/e2e/recordings/<NN-slug>.rec.ts` ab (Playwright bedient die Aufnahme-Seite wie ein Mensch: sichtbarer Zeiger,
+weiche Bewegungen) und schreibt `NN-slug/out/<NN-slug>-portrait.webm` + `.mp4` + `.scenes.json` (git-ignored).
+`--landscape` = 1920 × 1080, `--scale <n>` = Zoom. Aufnahmen gibt es bisher für **01** und **16** (Piloten); eine neue
+Folge bekommt eine eigene `.rec.ts` nach deren Muster. Details: `apps/e2e/README.md`.
+
 | # | Folge | Status |
 |---|---|---|
 | 01 | [2 Millionen Zeilen ohne Ruckeln](01-zwei-millionen-zeilen/script.md) | Drehbuch + Demo fertig; Aufnahme nach Merge von `perf/constant-row-height` + `fix/huge-scroll-height` |

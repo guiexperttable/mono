@@ -3,7 +3,8 @@
  * A live demo box: toolbar + table. Starts on click (some demos are deliberately heavy).
  *   <LiveDemo name="first-table" title="100,000 orders" />
  * runs src/training/demos/first-table.ts. The poster is the screenshot
- * src/assets/training/shots/demo-<name>-light.png / -dark.png (made by scripts/training-screenshots.mjs).
+ * src/assets/training/shots/demo-<name>-light.png / -dark.png (made by `pnpm screenshots:training`,
+ * steps per demo in apps/e2e/training-demos.ts – a new demo needs an entry there).
  */
 import { Image } from "astro:assets";
 // CSS of the demos – imported here (not in the client script) so that it ends up in the page CSS of the build.

@@ -37,3 +37,6 @@ apps/webpage-guiexpert/public/scripts/
 .DS_Store
 *.log
 / .npmrc
+
+# Video recordings (prompt 026, `pnpm record:video`): films of the episodes
+videos/*/out/

@@ -1,4 +1,6 @@
-# E2E – Smoke tests of the built apps (Playwright)
+# E2E – the built apps in a real browser (Playwright)
+
+Smoke tests (stage 1), visual regression and training posters (stage 2), video recordings (stage 3).
 
 Prompt 026, design `prompts/026-e2e-playwright.design.md`. **Core behaviour → Vitest** (`packages/table`, ~930 browser
 specs in the same context as the table); **built apps → Playwright** (this package): does every page of the website and
@@ -15,6 +17,9 @@ every demo app show a table – without console errors, failed or foreign reques
 | Dev servers instead of the dists (local only) | `E2E_DEV=1 pnpm test:e2e` |
 | One test, report of the last run | `pnpm --filter e2e exec playwright test -g "showcase large"`, `pnpm --filter e2e report` |
 | In the local pipeline | `pnpm ci:local --e2e` (last step, after `build:all`) |
+| Visual regression: compare / rewrite the baselines of this platform | `pnpm test:e2e:visual` (~15 s) / `pnpm test:e2e:update` |
+| Posters of the training live demos | `pnpm screenshots:training` (~40 s; one demo: `-g "poster sorting"`) |
+| Record an episode of the video series | `pnpm record:video <NN-slug>` (`--landscape`, `--scale <n>`, `--no-mp4`) |
 
 `pnpm test:e2e` does **not** build: `global-setup.ts` stops with the command if a dist is missing. Browsers: the
 Playwright 1.64 browsers of the Vitest tests (`pnpm --filter e2e exec playwright install chromium firefox webkit`).
@@ -44,6 +49,55 @@ Every test has the **guard** (`fixtures.ts`, auto fixture): `pageerror`, `consol
 **A new page is tested automatically** – showcase, chapter, `table-demo/*.html`, Angular/Vue route. A new app under
 `apps/` goes into `apps.mjs` (port, dist) – `targets.spec.ts` fails until it is there.
 
+## Visual regression (`specs/visual.spec.ts`, project `visual`)
+
+`toHaveScreenshot()` for a **small, stable** choice (`visual-targets.ts`): nine showcases as whole pages (`large`,
+`laf`, `rtl`, `covergrid`, `spreadsheet`, `treetable`, `pivot`, `rowgrouping`, `columnfilter` with the open filter
+menu) and six training demos, each in light and dark – 30 pictures, viewport 1440 × 1000, `maxDiffPixelRatio` 0.001 (one changed
+word in a hint text is red; 300 repetitions under load without a false alarm).
+Never part of `pnpm test:e2e`.
+
+- **Baselines per platform**, checked in: `baselines/macos-local/` (a Mac), `baselines/linux-ci/` (CI) – fonts and
+  anti-aliasing differ, like `perf/baseline.json`. `E2E_BASELINE=<name>` picks another folder. A platform without a
+  folder skips the tests; a single missing picture is red.
+- **Update**: `pnpm test:e2e:update`, look at the changed pictures in the git diff, commit. For `linux-ci`: run the
+  workflow `e2e.yml` by hand with `update_baselines`, download the artifact `e2e-baselines-linux-ci`, commit it as
+  `apps/e2e/baselines/linux-ci/`.
+- **Stable pages** (`visual.ts`): `prepareStablePage` (theme over `localStorage.theme`, a seeded `Math.random`),
+  `gotoWithFonts` (a showcase is loaded twice: on the first load the web font may arrive after the table has measured
+  its texts), no hover. **No fake clock** (`page.clock`): the core measures with `Date.now()` and works in animation
+  frames – frozen, a context menu never opens; with the emulated `requestAnimationFrame` a dragged range selection
+  ended too early in 10 of 30 runs under load. Live pages (`logtail`, `crypto`, `fps`, the `live-*` demos) are left out.
+- A red test attaches expected, actual and diff to the report (`pnpm --filter e2e report`).
+
+## Posters of the training (`specs/posters.spec.ts`, project `posters`)
+
+`pnpm screenshots:training` writes `demo-<name>-light|dark.png` for every `<LiveDemo>` into
+`apps/webpage-guiexpert/src/assets/training/shots/` (or `SHOTS_OUT`). It runs against the **built** website, so
+writing into `src/` reloads nothing. What happens before the picture (search text, a button, a drag, keys …) is the
+table `TRAINING_DEMOS` in `training-demos.ts` – the visual regression calls the same `showTrainingDemo()`, so poster
+and regression picture cannot drift apart. A new `<LiveDemo>` needs an entry there (`targets.spec.ts` is red without).
+First poster of a new `<Figure src="demo-…">` (its production build fails without the picture):
+`E2E_DEV=1 SHOTS_OUT=/tmp/shots pnpm screenshots:training -g "poster <name>"`, then copy the two files.
+
+## Video recordings (`recordings/*.rec.ts`, project `video`)
+
+`pnpm record:video <NN-slug>` plays `recordings/<NN-slug>.rec.ts` and writes
+`videos/<NN-slug>/out/<NN-slug>-portrait.webm`, an `.mp4` (H.264, if `ffmpeg` is on the PATH) and
+`.scenes.json` (seconds of every `rec.scene(…)`, for cutting). `out/` is git-ignored. Never in CI.
+
+- Frame: portrait 1080 × 1920 (default) or `--landscape` 1920 × 1080. Zoom `--scale` (default 2 / 1.5): the page
+  gets `size / scale` CSS pixels. One recording can ask for its own zoom: `test.use(frame({ portrait: 1.5 }))`.
+  The zoom is the scale factor of the **browser** (`--force-device-scale-factor`, `viewport: null`) – Playwright's
+  `deviceScaleFactor` does not reach the film (`video-format.ts`). Headless only.
+- `rec` (`recorder.ts`): `open`, `moveTo`, `click`, `type`, `press`, `wheel`, `drag`, `pause`, `scene`. Moves are eased
+  and timed by the clock; a pointer is drawn into the page (a popover in the top layer, above the filter menu).
+- Pages: the recording page of an episode `repoUrl('/videos/<NN-slug>/demo.html')` (port 4813 of `serve-dist.mjs`,
+  only `videos/*/*` and `packages/*/dist` – needs `pnpm build:core`), or any built app (`appUrl(…)`).
+- The guard is on: a console error or a failed request makes the recording red – the film shows code that runs.
+- Pilots: `01-zwei-millionen-zeilen`, `16-spaltenfilter`. Playwright films with VP9 at 2–3 Mbit/s and 25 fps:
+  fine for a rough cut and as proof, not a master – fast scrolling shows compression (see TODO.md).
+
 ## Exceptions (`exceptions.ts`)
 
 One file, each entry with a reason: `placeholder` (only “loads”), `noTable`, `noInteraction`, `skip` (needs an external
@@ -54,5 +108,5 @@ gets a red Vitest test first.
 ## Server
 
 `serve-dist.mjs` serves all dists in one process (no dependency): one port per app (`apps.mjs`, 4801 …), health check
-on 4800, directory → `index.html`, SPA fallback only for Angular and vue3-multi-demo, a missing file is a 404 (the guard
+on 4800, the repository slice of the video recordings on 4813, directory → `index.html`, SPA fallback only for Angular and vue3-multi-demo, a missing file is a 404 (the guard
 turns it into a red test). `ng serve` of the project `angular-dev` runs on 4850.

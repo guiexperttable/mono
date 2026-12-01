@@ -4,13 +4,14 @@
 //
 //   node serve-dist.mjs            all apps of apps.mjs
 //   GET http://localhost:4800/     health check (Playwright `webServer.url`): 200 once every port listens
+//   http://localhost:4813/         the recording pages videos/NN-slug/demo.html + packages/*/dist (allow list REPO_ALLOW)
 //
 // Directory → index.html, `/x` → `/x.html` or `/x/index.html`, SPA fallback only for apps with `spa: true`
 // (Angular routes), a missing file is a 404 – the E2E request guard turns it into a red test.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
-import { APPS, HEALTH_PORT } from './apps.mjs';
+import { APPS, HEALTH_PORT, REPO_ALLOW, REPO_PORT, REPO_ROOT } from './apps.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -39,7 +40,9 @@ function serve(app) {
   return new Promise((resolve, reject) => {
     const server = createServer((req, res) => {
       const path = new URL(req.url ?? '/', 'http://localhost').pathname;
-      const file = resolveFile(app.dir, path, app.spa);
+      // `allow`: only these paths below the root (the repository slice of the video recordings)
+      const allowed = !app.allow || app.allow.some(r => r.test(normalize(decodeURIComponent(path)).replace(/^([/\\])+/, '')));
+      const file = allowed ? resolveFile(app.dir, path, app.spa) : undefined;
       if (!file) {
         res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end(`404 ${path} (${app.name})`);
         return;
@@ -58,5 +61,6 @@ if (missing.length) {
   process.exit(1);
 }
 await Promise.all(APPS.map(serve));
+await serve({ name: 'repository (videos)', dir: REPO_ROOT.replace(/[/\\]$/, ''), port: REPO_PORT, spa: false, allow: REPO_ALLOW });
 createServer((_req, res) => res.writeHead(200).end('ok')).listen(HEALTH_PORT, '127.0.0.1');
 console.log(APPS.map(a => `serve-dist: ${a.name} → http://localhost:${a.port}/`).join('\n'));

@@ -16,7 +16,7 @@ const shots = import.meta.glob<{ default: ImageMetadata }>("/src/assets/training
 const { src, caption, alt, width = 1100 } = Astro.props;
 const light = shots[`/src/assets/training/shots/${src}-light.png`]?.default ?? shots[`/src/assets/training/shots/${src}.png`]?.default;
 const dark = shots[`/src/assets/training/shots/${src}-dark.png`]?.default;
-// production build: a missing screenshot is an error; dev: a placeholder (run scripts/training-screenshots.mjs)
+// production build: a missing screenshot is an error; dev: a placeholder (run `pnpm screenshots:training`)
 if (!light && !import.meta.env.DEV) throw new Error(`Figure: screenshot src/assets/training/shots/${src}-light.png not found`);
 const text = alt ?? caption ?? src;
 ---

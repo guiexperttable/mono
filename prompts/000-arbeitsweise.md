@@ -145,6 +145,8 @@ Regeln aus CLAUDE.md §6:
 - Neues Tabellen-CSS auch in die Website-Kopie `src/styles/ge-table.css` übernehmen (die Showcases laden nur sie).
 - Neues Showcase/Kapitel läuft automatisch im E2E-Smoke mit (`pnpm test:e2e:website` nach dem Website-Build): keine
   Konsolenfehler/-warnungen, keine fremden Requests, jede `<LiveDemo>` startet. Ausnahme nur begründet in `apps/e2e/exceptions.ts`.
+  Ändert das Feature das Aussehen eines Showcase der visuellen Regression (`apps/e2e/visual-targets.ts`):
+  `pnpm test:e2e:visual` zeigt den Unterschied, `pnpm test:e2e:update` übernimmt ihn (Bilder im Diff ansehen).
 - Vergleichsaussagen prüfen und ggf. anpassen: `src/components/home/why.astro` (Tabelle `ROWS` + „Rule of thumb“),
   `src/pages/training/build-buy-or-guiexpert.astro`, `src/pages/training/checklist.astro`, Beiträge unter
   `src/pages/post/` bzw. `src/components/post/`. Ehrlich bleiben: was fehlt, bleibt als fehlend stehen.
@@ -163,8 +165,8 @@ Regeln aus CLAUDE.md §6:
   `<Callout type="version">`. In Phase 1 entscheiden.
 - Umsetzung (Ablauf CLAUDE.md §11): Eintrag in `chapters.ts` (`slug`, `lead`, `learn`, `api`, `showcases`, `since`),
   Seite `src/pages/training/<slug>.astro` mit `<TrainingLayout slug=…>`, Live-Demo `src/training/demos/<slug>.ts`
-  (Daten aus `./shared/orders`, fester Seed, `// #region` für `<Snippet>`), Screenshot-Eintrag in
-  `scripts/training-screenshots.mjs`, Bilder `src/assets/training/shots/demo-<slug>-light|dark.png`,
+  (Daten aus `./shared/orders`, fester Seed, `// #region` für `<Snippet>`), Poster-Schritte in
+  `apps/e2e/training-demos.ts` (`pnpm screenshots:training`), Bilder `src/assets/training/shots/demo-<slug>-light|dark.png`,
   `pnpm --filter webpage-guiexpert check:training`.
 - Zahlen nachziehen (Kapitel, Folgen, Live-Demos): `CLAUDE.md` §6 + §11, beide `llms.txt`, `TODO.md`,
   `training-examples/README.md`, Kopfkommentar von `chapters.ts`. Mit `grep -rn` nach der alten Zahl suchen.

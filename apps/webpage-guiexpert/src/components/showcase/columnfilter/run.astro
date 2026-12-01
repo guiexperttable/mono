@@ -4,7 +4,7 @@ const id = 'div' + Math.random().toString(36).slice(2, 11);
 
 <div class:list={[id + '-shell', 'cf-shell']}>
   <div class="cf-hint">
-    Try typing <code>&gt;50000</code> in <strong>Revenue</strong>, <code>2025-01..2025-06</code> in <strong>Renewal</strong>,
+    Try typing <code>&gt;50000</code> in <strong>MRR</strong>, <code>2025-01..2025-06</code> in <strong>Created</strong>,
     or click a header funnel for the virtualized Excel value checklist. Shortcuts: <kbd>Ctrl/⌘+Shift+F</kbd> (filter row),
     <kbd>Alt+↓</kbd> (filter menu).
   </div>
@@ -74,9 +74,11 @@ const id = 'div' + Math.random().toString(36).slice(2, 11);
     tableApi = tableScope.getApi();
 
     const filters = tableApi.getColumnFilters();
+    // rows of the model – getDisplayedRowCount() is the number of rows on screen ("18 / 200,000 accounts")
+    const bodyModel = tableModel.getBodyModel();
     updateStatus(
-      tableApi.getDisplayedRowCount(),
-      tableModel.getBodyModel().getUnfilteredRowCount?.() ?? tableApi.getDisplayedRowCount(),
+      bodyModel.getRowCount(),
+      bodyModel.getUnfilteredRowCount?.() ?? bodyModel.getRowCount(),
       Object.keys(filters).length,
     );
     toggleRowBtn.setAttribute('aria-pressed', String(tableApi.isFilterRowVisible()));

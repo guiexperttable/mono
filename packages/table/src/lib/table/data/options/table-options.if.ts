@@ -607,6 +607,31 @@ export interface TableOptionsIf {
   coverGridFill?: boolean | Partial<CoverGridFillOptionsIf>;
 
   /**
+   * Rows that stay visible keep their cells (default `true`, since 1.1.120): a scroll step builds only the rows that
+   * come into view – the others keep their row element **with** its cells, only its position changes. The same for a
+   * change of selection or focus (a click, an arrow key): only the rows whose selection or focus changed are built.
+   * A cell renderer therefore runs **once when its row comes into view** (and with every `repaint()`,
+   * `updateCells()`, sorting, filter … as before), its cleanup function once when the row leaves the view or is built
+   * again. An `<img>`, `<canvas>`, `<video>`, `<input>` or framework component in a cell is not created again while
+   * its row is visible: no reloading images, focus and caret stay.
+   *
+   * Before 1.1.120 every render pass – also every scroll step – emptied the table and built every visible cell again.
+   * Consequence of the new default: data you change **without telling the table** (no `repaint()`, no
+   * `updateCells()`) no longer shows up with the next scroll step or click, but when the row is built again.
+   * `false` brings back the old behaviour (every pass builds every cell).
+   *
+   * Horizontal scrolling builds the cells of the scrollable columns as before (the fixed columns stay); a body with
+   * col-/rowspans is always built completely.
+   *
+   * @example
+   * // a renderer that must run for every scroll step (rare): switch it off
+   * const tableOptions: TableOptionsIf = { ...new TableOptions(), keepCellsOnScroll: false };
+   *
+   * @since 1.1.120
+   */
+  keepCellsOnScroll?: boolean;
+
+  /**
    * The state the table starts with: column layout, sorting, tree, checked and selected rows … – e.g. loaded from
    * your server ({@link TableApi.getState}, {@link EventListenerIf.onStateChanged}). A state stored by
    * {@link autoRestoreOptions} wins over it, part by part.

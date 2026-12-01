@@ -820,6 +820,37 @@ Herkunft: Probelauf des Hands-on-Films „Cover Grid zum Nachbauen“ mit den Pa
 - [ ] Optionaler Folge-Prompt **Statusleiste** (`statusBar`): fertige, optionale Statusleiste unter dem Footer
       (Trefferzahl, Auswahl-Aggregate, Columns-/Filterzeilen-/Vollbild-Knöpfe) – aktuell bewusst als plain-HTML-Rezept.
 
+## Zellen sichtbarer Zeilen behalten (Prompt 029, 01.12.2026)
+
+- [x] Stufe 1: ein Scroll-Schritt baut nur die Zeilen, die neu ins Bild kommen (Body west/center/east, variable Höhen,
+      Detailzeilen, Baum, Gruppen, Cover Grid); Kopf und Fuß werden senkrecht nicht mehr gebaut; waagerecht bleiben
+      die fixierten Spalten. Option `keepCellsOnScroll` (Vorgabe `true`).
+- [x] Stufe 1b: Klick, Pfeiltasten, Shift+Pfeil, Bereich ziehen, Kachel-Navigation bauen **keine** Zelle – Auswahl,
+      Fokusrahmen, `aria-selected`, `aria-activedescendant` werden an den behaltenen Zellen nachgezeichnet.
+- [x] Cleanups je Zeile (einmal beim Verlassen der Sicht), `updateCells` ruft das Cleanup der ersetzten Zelle sofort.
+- [ ] **Stufe 2 – waagerechtes Scrollen je Spalte behalten**: heute baut ein waagerechter Schritt die Zellen der
+      scrollbaren Spalten jeder sichtbaren Zeile neu (die x-Position steckt in jedem Kind des Zeilen-Divs: Zelle,
+      Rahmen, Auswahl). Braucht einen inneren Träger je Zeile oder das Verschieben aller Kinder. Erst messen, ob es
+      jemand braucht (`test:perf` „horizontal scroll render“: ~6 ms bei 10 000 Spalten).
+- [ ] **Body mit Col-/Rowspans** wird weiter in jedem Durchgang komplett gebaut (Span-Zellen liegen außerhalb der
+      Zeilen und hängen an der Scroll-Position). Stundenplan-Showcase mit Bildern wäre der Anlass.
+- [ ] `toggleRowCheckbox` ruft `repaint()` („TODO repaint cell only“) – ein Klick auf eine Zeilen-Checkbox baut also
+      weiter alle Zellen. Mit dem Zeilenschlüssel wäre „nur diese Zeile“ jetzt einfach (Checkbox-Zustand in
+      `bodyRowEditorKey`).
+- [ ] Row Drag und Fill-Handle scrollen beim Ziehen am Rand mit einem vollen Durchgang (`adjustAfterScrolling()`
+      direkt) – unkritisch, aber dort flackern Bilder noch. Auf `renderKeepingRows()` umstellen, wenn es stört.
+- [ ] `test:perf`: „real key → onFocusChanged“ misst seit 1.1.120 0,4 statt 0,3 ms (Zeit vom `keydown` bis zum
+      Ereignis, 0,1-ms-Raster) – der ganze Tastendruck dauert dabei 1,7 statt 5,7 ms. Vermutung: der Hauptthread ist
+      zwischen den Tasten „kälter“, weil weniger gerechnet wird; im Code liegt vor dem Ereignis nichts Neues.
+- [ ] `mouse-press-lost.realmouse.browser.spec.ts` („1: body press, mouseup lost …“) war am 01.12.2026 in **einem**
+      von fünf Läufen von `test:browser:scrollbars` rot (allein 3× grün) – echte Maus unter Last; beobachten.
+- [ ] Cover-Grid-Demo und -Showcase rufen im Klick selbst `tableApi.repaint()` (ihr Renderer zeichnet den Rahmen des
+      gewählten Buchs) – ein Klick baut dort weiter alle Kacheln. Auf `updateCells` für die zwei Kacheln oder auf
+      `getCustomClassesAt` umstellen, dann bleibt auch dort alles stehen.
+- [ ] keyframe-notes nach dem Upgrade auf ≥ 1.1.120: `SlidePictures` (`slide-pictures.ts` + Spec) und das
+      `// TODO(guiexpert)` in `slide-table.ts` entfallen; der Renderer legt das `<img>` einfach an. Die von Hand
+      wiederhergestellte Fokus-/Cursor-Position in der Videoliste prüfen (sollte ebenfalls entfallen können).
+
 ## Druck ohne `mouseup` (Prompt 028, 26.11.2026)
 
 - [x] Die Tabelle blieb „gedrückt“, wenn das `mouseup` nie ankam (nativer Drag aus Tauri/Electron, HTML5-Drag,
@@ -1072,6 +1103,34 @@ Zeilen/s). Umgesetzt mit Prompt `prompts/017-ein-render-je-update-und-scrollhoeh
       (5) kein Ereignis „Spalten-Ziehen beendet“.
 
 ## Für die Release-Notes (nächstes Release) – Verhaltensänderungen
+
+- **1.1.120**, Core (Prompt 029, gefunden in keyframe-notes):
+  - **Neu: Zellen sichtbarer Zeilen bleiben erhalten** (`tableOptions.keepCellsOnScroll`, Vorgabe `true`). Ein
+    Scroll-Schritt (Balken, Mausrad, `scrollToPixel`/`scrollToIndex`/`ensureRowIsVisible`/`ensureColumnIsVisible`)
+    baut nur noch die Zeilen, die neu ins Bild kommen; Zeilen, die sichtbar bleiben, behalten ihr Zeilen-Element mit
+    allen Zellen. Ein Klick, die Pfeiltasten, Shift+Pfeil, Strg/⌘+A, das Ziehen einer Bereichsauswahl und die
+    Kachel-Navigation bauen **keine** Zelle mehr: Auswahl und Fokusrahmen werden an den vorhandenen Zellen
+    nachgezeichnet. Folge: ein `<img>`, `<canvas>`, `<video>`, `<input>` oder eine Framework-Komponente in einer
+    Zelle ist dasselbe Element, solange die Zeile sichtbar ist – Bilder laden nicht neu (kein Flackern), Eingabefelder
+    behalten Fokus und Cursor, Komponenten ihren Zustand. Gemessen (`test:perf`, 5 Spalten, ~25 Zeilen): Scroll-Schritt
+    um eine Zeile 3,2 → 0,5 ms, Pfeiltaste 5,7 → 1,7 ms; ein Sprung und `repaint()` unverändert.
+  - **Verhaltensänderung – der Renderer läuft nicht mehr bei jedem Durchgang.** `CellRendererIf.render()` läuft einmal,
+    wenn die Zeile ins Bild kommt, und bei jedem Repaint, der andere Daten zeigen kann (`repaint()`, `repaintHard()`,
+    `updateCells()`, Sortieren, Filtern, Spaltenbreiten …). Die Cleanup-Funktion läuft einmal, wenn die Zeile das Bild
+    verlässt, die Zelle neu gebaut oder die Tabelle zerstört wird (vorher: vor jedem Durchgang).
+  - **Verhaltensänderung – Daten ohne Repaint.** Wer Werte in seinen Zeilenobjekten ändert, ohne `updateCells()`,
+    `repaint()` oder `repaintHard()` zu rufen, sah sie bisher zufällig beim nächsten Scroll-Schritt oder Klick. Jetzt
+    erst, wenn die Zeile neu gebaut wird. Ausnahme: `setRows`, `addRows`, `addRowsAt`, `removeRows`, `updateRows` der
+    `TableApi` merken sich die Änderung – der nächste Durchgang baut alles (wie bisher).
+  - **Verhaltensänderung – Renderer, die an Auswahl oder Fokus hängen**, werden bei deren Änderung nicht mehr gerufen.
+    Eigene Klassen/Styles über `getCustomClassesAt()`/`getCustomStyleAt()` wirken weiter (eine geänderte Klasse baut
+    die Zeile neu); sonst `tableApi.repaint()` in `onSelectionChanged`/`onFocusChanged`.
+  - **Verhaltensänderung – `updateCells()`** ruft die Cleanup-Funktion des ersetzten Zellinhalts sofort (vorher mit
+    dem nächsten Durchgang).
+  - **Alles wie vorher:** `keepCellsOnScroll: false`. Unverändert außerdem: waagerechtes Scrollen (die scrollbaren
+    Spalten werden gebaut, die fixierten bleiben jetzt aber stehen), ein Body mit Col-/Rowspans.
+  - **Neu (optional): `DomServiceIf.insertBefore?(parent, child, before)`** – eigene DOM-Services brauchen nichts zu
+    tun (die Tabelle fällt auf das DOM zurück); `SimpleDomService` und Angulars `DomService` haben sie.
 
 - **1.1.119**, Core (Prompt 028, gefunden in files-and-folders-tauri):
   - **Fix: die Tabelle bleibt nicht mehr „gedrückt“, wenn das `mouseup` nie ankommt** – nativer System-Drag aus

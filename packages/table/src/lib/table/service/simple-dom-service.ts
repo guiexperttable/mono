@@ -56,5 +56,9 @@ export class SimpleDomService implements DomServiceIf {
     ele.removeAttribute(key);
   }
 
+  insertBefore(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void {
+    parent.insertBefore(child, before);
+  }
+
 
 }

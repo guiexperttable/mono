@@ -63,5 +63,9 @@ export class DomService implements DomServiceIf {
     this.renderer.removeAttribute(ele, key);
   }
 
+  insertBefore(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void {
+    this.renderer.insertBefore(parent, child, before);
+  }
+
 
 }

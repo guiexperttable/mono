@@ -1615,6 +1615,8 @@ export class TableApi {
    * @return {void} - This method doesn't return anything.
    */
   setRows<T>(rows: T[]){
+    // the data changes without a repaint: the next render pass builds every cell – also a scroll step (since 1.1.120)
+    this.tableScope.invalidateRenderedRows();
     const bodyModel = this.getBodyModel();
     if (bodyModel instanceof AreaModelObjectArray){
       // Type assertion with unknown as intermediate step for type safety
@@ -1734,6 +1736,8 @@ export class TableApi {
   }
 
   addRows<T>(rows: T[]){
+    // the data changes without a repaint: the next render pass builds every cell – also a scroll step (since 1.1.120)
+    this.tableScope.invalidateRenderedRows();
     const bodyModel = this.getBodyModel();
     if (bodyModel instanceof AreaModelObjectArray){
       const am = bodyModel as unknown as AreaModelObjectArray<T>;
@@ -1763,6 +1767,8 @@ export class TableApi {
    * @return {void} - This method doesn't return anything.
    */
   addRowsAt<T>(rows: T[], rowIndex: number){
+    // the data changes without a repaint: the next render pass builds every cell – also a scroll step (since 1.1.120)
+    this.tableScope.invalidateRenderedRows();
     const bodyModel = this.getBodyModel();
     if (bodyModel instanceof AreaModelObjectArray){
       const am = bodyModel as unknown as AreaModelObjectArray<T>;
@@ -1793,6 +1799,8 @@ export class TableApi {
    * @return {void} - This method doesn't return anything.
    */
   removeRows<T>(rows: T[], predicate: (a: T, b: T) => boolean = (a, b) => a === b){
+    // the data changes without a repaint: the next render pass builds every cell – also a scroll step (since 1.1.120)
+    this.tableScope.invalidateRenderedRows();
     const bodyModel = this.getBodyModel();
     if (bodyModel instanceof AreaModelObjectArray){
       const am = bodyModel as unknown as AreaModelObjectArray<T>;
@@ -1981,6 +1989,8 @@ export class TableApi {
    * @return {void} - This method doesn't return anything.
    */
   updateRows<T>(rows: T[], predicate: (a: T, b: T) => boolean = (a, b) => a === b): void {
+    // the data changes without a repaint: the next render pass builds every cell – also a scroll step (since 1.1.120)
+    this.tableScope.invalidateRenderedRows();
     const bodyModel = this.getBodyModel();
     if (bodyModel instanceof AreaModelObjectArray){
       const am = bodyModel as unknown as AreaModelObjectArray<T>;

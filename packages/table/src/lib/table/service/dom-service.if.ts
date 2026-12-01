@@ -46,4 +46,22 @@ export interface DomServiceIf {
    * @since 1.1.91
    */
   removeAttribute?(ele: HTMLElement, key: string): void;
+
+  /**
+   * Inserts a child before another child of the parent (`before === null`: at the end). Optional (since 1.1.120): rows
+   * that scroll into view above the rows that are kept are inserted before them. Without it the table calls
+   * `parent.insertBefore(child, before)` itself.
+   *
+   * @param {HTMLElement} parent - the parent element
+   * @param {HTMLElement} child - the element to insert (or to move)
+   * @param {HTMLElement | null} before - the child the new one is put in front of, `null` = append
+   *
+   * @example
+   * insertBefore(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void {
+   *   parent.insertBefore(child, before);
+   * }
+   *
+   * @since 1.1.120
+   */
+  insertBefore?(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void;
 }

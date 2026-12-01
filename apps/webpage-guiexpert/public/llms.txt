@@ -382,6 +382,30 @@ const column = ColumnDef.create({ property: "status", headerLabel: "Status", bod
   `TrueFalseCellRenderer`, `CheckboxCellRenderer`, … Framework components as cells: `ComponentRendererWrapper` (React,
   Preact, Vue, Svelte, Solid), Angular `RenderWrapperFactory.create(MyComponent, cdr)`.
 - If you must build HTML: `escapeHtml(value)`. Buttons/inputs in a cell: `tabindex="-1"`. → instructions.md 6.1, 6.14
+- **When `render()` runs (since 1.1.120):** once when the row comes into view, and with every repaint that may show
+  other data (`repaint()`, `repaintHard()`, `updateCells()`, sorting, filter). **Not** for every scroll step, click or
+  arrow key: a row that stays visible keeps its cells. The cleanup function runs once, when the row leaves the view
+  (or the cell is built again, or the table is destroyed).
+
+**Pictures in cells** – create the `<img>` in the renderer; it is the same element while the row is visible (no
+reload while scrolling or selecting, no cache "URL → element" needed):
+
+```ts
+import { AreaIdent, AreaModelIf, CellRendererIf, ColumnDef, RendererCleanupFnType, px200 } from "@guiexpert/table";
+
+class PictureRenderer implements CellRendererIf {
+  render(cellDiv: HTMLDivElement, _rowIndex: number, _columnIndex: number, _areaIdent: AreaIdent,
+         _areaModel: AreaModelIf, url: unknown): RendererCleanupFnType | undefined {
+    const img = document.createElement("img");
+    img.src = String(url);
+    img.alt = "";
+    img.loading = "lazy";
+    cellDiv.appendChild(img);
+    return () => img.removeAttribute("src");   // once, when the row leaves the view: stops a running download
+  }
+}
+const picture = ColumnDef.create({ property: "pictureUrl", headerLabel: "Picture", width: px200, bodyRenderer: new PictureRenderer() });
+```
 
 ### R11 – Editing
 
@@ -679,6 +703,10 @@ Symptom → cause → fix.
   `ColumnDef.filter = { getValues }`) (R19).
 - **Hiding the filter row (`setFilterRowVisible(false)`) still hides rows** → by design, toggling the filter row only
   toggles the UI; active filters stay → call `tableApi.clearColumnFilters()` if you want to clear them too (R19).
+- **A cell shows an old value after I changed my row object** (since 1.1.120) → rows that stay visible keep their
+  cells; scrolling or a click no longer rebuilds them → say that data changed: `updateCells([...])`, `repaint()` or
+  `repaintHard()` (R6). Same for a renderer whose look depends on the selection: `getCustomClassesAt()` or `repaint()`
+  in `onSelectionChanged`. Old behaviour: `tableOptions.keepCellsOnScroll: false`.
 - **`AsyncBodyAreaModelObjectArray` cannot be imported** → unfinished, not exported → own `AreaModel` (R8, R17).
 - **Invented APIs** – these do NOT exist: `getSelectedRows()`, `onKeyDown`, `api.addRow()`, `api.refresh()`,
   `setData()`, `gridOptions`, `rowData`, `columnDefs` as a table option (it is a model parameter). Use R4–R7.
@@ -701,6 +729,8 @@ Full answers: instructions.md section 6.26 (https://github.com/guiexperttable/mo
 - Cover grid in the full width (since 1.1.117): `tableOptions.coverGridFill: { tileWidth, aspectRatio, extraHeight }` – tiles stretch flush to the edge, a resize takes effect in the same frame; slider: `tableApi.setCoverGridFill({ tileWidth })`. → R21
 - Cover grid warns "the body model has no row objects": fixed in 1.1.116 – its scroll state stores the first visible item (`id`/`uuid` or `getRowId(item, index)`), no warning; a resize or a new tile size keeps that item at the top. Never `getRowId: (_row, rowIndex) => rowIndex` for a cover grid (a row holds other items after a resize).
 - `@guiexpert/demo-table-models` makes the bundle ~600 kB bigger: fixed in 1.1.116 (nothing computed on import, `"sideEffects": false`); an app with only `BookCoverRenderer` ≈ 11 kB minified.
+- Pictures (or inputs, canvases, components) in cells flicker / reload while scrolling or clicking: fixed in 1.1.120 – rows that stay visible keep their cells, `render()` runs once per row in view, the cleanup once when it leaves. Remove caches "URL → element". → R10
+- A changed row object does not show after scrolling (since 1.1.120): call `tableApi.updateCells(...)` / `repaint()` / `repaintHard()` – a visible row keeps its cells. A renderer that must run on every scroll step: `tableOptions.keepCellsOnScroll: false`. → R6, R10
 - Empty table: the host div needs a fixed height and the stylesheet `@guiexpert/table/css/main.css`.
 
 ## Feature reference
@@ -741,6 +771,7 @@ What the table can do – one line per feature, details in instructions.md (each
 - Live data / log tail (since 1.1.108): tableApi.appendRows(rows, { follow?: "auto" (default: stays at the end if it was at the end, else the first visible row stays) | true (always the end) | false (freeze), maxRows?: ring buffer – oldest rows removed from the start in blocks of ≥ 1 % }) → AppendRowsResultIf { added, shown, removed, following } | false (tree, row groups, pivot, spreadsheet, cell formulas) – AreaModelObjectArray body only, IN PLACE (pushes to your array, no copy), O(k): externalFilterFunction only for the new rows, sorted column / sort(fn) → merged in (binary search, behind equal rows); selection, focus, Shift+arrow anchor and checked rows stay at their rows (RowIndexShift, SelectionModel/FocusModel.adjustForRowChanges – no onSelectionChanged unless a selected row left the buffer); one render pass, none when only rows below the view came in (cells not rebuilt). Held mouse button: "auto" keeps the rows under the pointer and follows again after release. Own AreaModel: append yourself, then tableApi.rowsAppended(count, { follow, removedAtStart }). Not addRows() (copies all rows, resets filter and sort). Showcase logtail, demo apps/table-demo/log-tail.html, LogTailController + createLogTailModelAndOptions in @guiexpert/demo-table-models.
 - Open a cell, tile navigation, focus frame (since 1.1.115): EventListenerIf.onCellActivated(GeCellActivateEvent: areaIdent "body", rowIndex, columnIndex, value, row, source "keyboard" | "mouse" | "api", originalEvent) – Enter on the focused body cell or a double click, in every table, after the built-in jobs (row checkbox, detail row, tree node, editing.enterKey; double click: editor of an editable cell, tree node), not on handles, empty tiles or under a blocking overlay; the Enter key is not consumed; wrappers cellActivated. Cover grid keyboard: AreaModelIf.getTileLayout?(): TileLayoutIf { getTileCount, getTilesPerRow, getTileAt(index), indexOfTile(item) } (CoverGridBodyModel implements it) → the items are one sequence: ←/→ previous/next with wrap (RTL mirrored), ↑/↓ one row (↓ without a tile below: last item), Home/End and Ctrl/⌘+Home/End first/last item, Page Up/Down; empty tiles never focused (keys and mouse); one render per key; the focus follows the item (sort, filter, resize, new items; filtered out → tile at the same index). DOM-free: navigateTiles(index, action, { count, perRow, pageRows, firstVisible }), tileIndexToCell, cellToTileIndex. tableOptions.focusFrame: "always" (default) | "keyboard" (only while the keyboard is used, default of CoverGridFactory.createCoverGridDefaultOptions) | "never"; FocusModel("none") does not hide the frame. CoverGridFactory.createCoverGridDefaultOptions (alias, the old createCoverGrisDefaultOptions is deprecated). Cover grid fixes: at least one column (was 0 → Infinity rows), no empty extra row, sort()/doSort() sort a copy (the app's items array keeps its order).
 - Cover grid in the full width (since 1.1.117): tableOptions.coverGridFill: true | Partial<CoverGridFillOptionsIf { tileWidth, aspectRatio?, extraHeight? }> → columns = max(1, floor(layout width / tileWidth)), tiles stretched flush (first columns +1 px for the rest), height = round(width × aspectRatio) + extraHeight (without ratio: coverHeight); a resize in the ResizeObserver callback (same frame, one render, no debounce), top item and focused item stay; next to a classic scroll bar the width is corrected in the same layout. TableApi.setCoverGridFill(parts | true | false): boolean (merges, one render, false = no cover grid), getCoverGridFill(). Model: CoverGridBodyModel.setFill/getFill/getTileWidthAt/getTileLeftAt/getTileRowWidth, coverWidth/coverHeight = effective size; DOM-free computeCoverGridFill(width, fill, coverHeight); isCoverGridBodyModel. Other body: one console warning. Also 1.1.117: CoverGridBodyModel.getConstantRowHeight() = coverHeight and getMaxColspan()/getMaxRowspan() = 1 (a resize of 1,000,000 items no longer O(rows)).
+- Cells of visible rows are kept (since 1.1.120): tableOptions.keepCellsOnScroll (default true). A scroll step (scroll bar, wheel, scrollToPixel/scrollToIndex/ensureRowIsVisible/ensureColumnIsVisible) builds only the rows that come into view – rows that stay keep their row element with all cells, only `top` changes; header and footer are not built again by a vertical step; a horizontal step builds the scrollable columns, fixed columns stay. A change of selection, focus or focus frame (click, arrow keys, Shift+arrows, Ctrl/⌘+A, drag selection, tile navigation) builds no cell: selection backgrounds, the focus frame, `aria-selected` and `aria-activedescendant` are drawn on the kept cells (a cell whose getCustomClassesAt/getCustomStyleAt changed is built again). CellRendererIf.render() runs once per row in view (and with repaint(), repaintHard(), updateCells(), sorting, filter, column widths …), its cleanup function once when the row leaves the view, the cell is built again or the table is destroyed; updateCells() calls the cleanup of the replaced content at once. Not kept: a body with col-/rowspans (built completely, as before). `false` = every render pass builds every visible cell (behaviour before 1.1.120). Data changed without a repaint shows when the row is built again, not with the next scroll step (setRows/addRows/removeRows/updateRows mark the rows as outdated). DomServiceIf.insertBefore?(parent, child, before) is optional (the table falls back to the DOM).
 - Custom filtering
 - In-place cell editing
 - User-defined key and mouse events

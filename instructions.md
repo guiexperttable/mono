@@ -1232,7 +1232,47 @@ export class TrafficLightRenderer implements CellRendererIf {
     _domService: DomServiceIf): RendererCleanupFnType | undefined {
     const color = cellValue > 80 ? "#36BB6C" : cellValue > 40 ? "#f5b400" : "#e00034";
     cellDiv.innerHTML = `<span style="color:${color}">●</span> ${escapeHtml(cellValue)}`;
-    return undefined;   // optionally return a cleanup function (called before the cell is re-rendered)
+    return undefined;   // optionally return a cleanup function (called once when the cell goes away)
+  }
+}
+```
+
+**When a renderer runs (since 1.1.120).** Once when its row comes into view, and again with every repaint that may
+show other data: `repaint()`, `repaintHard()`, `updateCells()`, sorting, a filter, new column widths. Scrolling, a
+click and the arrow keys do **not** call it again for a row that stays visible – the row keeps its cells, only its
+position changes; selection and focus are drawn on the kept cells. The cleanup function runs once: when the row leaves
+the view, when the cell is built again, or when the table is destroyed. Before 1.1.120 every render pass (every scroll
+step, every click) emptied the table and called every renderer again.
+
+What follows from that:
+
+- An `<img>`, `<canvas>`, `<video>`, `<input>`, web component or framework component you create in `render()` is the
+  **same element** while its row is visible: no image is loaded again, an input keeps focus and caret, a component
+  keeps its state. No cache of your own is needed.
+- **Tell the table when data changed**: `tableApi.updateCells([...])` for single cells, `tableApi.repaint()` for
+  everything. A value you change in your row objects without one of them shows up when the row is built again – not,
+  as before, with the next scroll step or click.
+- A renderer whose look depends on the **selection or the focus** is not called when they change. Use
+  `getCustomClassesAt()` of your area model (a changed class builds the row again) or call `tableApi.repaint()` in
+  `onSelectionChanged`.
+- Horizontal scrolling builds the cells of the scrollable columns as before (fixed columns stay); a body with
+  col-/rowspans is always built completely.
+- `tableOptions.keepCellsOnScroll: false` brings back the behaviour before 1.1.120.
+
+A picture per row:
+
+```ts
+import { AreaIdent, AreaModelIf, CellRendererIf, RendererCleanupFnType } from "@guiexpert/table";
+
+export class PictureRenderer implements CellRendererIf {
+  render(cellDiv: HTMLDivElement, _rowIndex: number, _columnIndex: number, _areaIdent: AreaIdent,
+         _areaModel: AreaModelIf, url: unknown): RendererCleanupFnType | undefined {
+    const img = document.createElement("img");   // once while the row is visible – not per scroll step
+    img.src = String(url);
+    img.alt = "";
+    img.loading = "lazy";
+    cellDiv.appendChild(img);
+    return () => img.removeAttribute("src");     // once, when the row leaves the view: stops a running download
   }
 }
 ```
@@ -2706,6 +2746,21 @@ now ends the press by itself with the next mouse movement without the button (al
 window blur); a column drag in progress is cancelled. If your app starts the native drag, call
 `tableApi.releaseMouse()` right before – `tableApi.isMouseDown()` tells the state. Older versions: dispatch a
 `mouseup` (not bubbling) on the host element. → 6.5
+
+**Pictures in cells flicker / are loaded again while I scroll, an input in a cell loses the focus.** Fixed in 1.1.120:
+rows that stay visible keep their cells, so the `<img>` (or `<input>`, `<canvas>`, framework component) your renderer
+creates is the same element until its row leaves the view; a click or an arrow key does not build cells either. Before,
+every scroll step and every click built every visible cell again – apps kept a cache "URL → element" to work around
+it; that cache can go. → 6.1
+
+**I changed a value in my row object – why does the cell still show the old one after scrolling?** Since 1.1.120 a
+row keeps its cells while it is visible; the table cannot know that you changed data. Call
+`tableApi.updateCells([{ area: "body", rowIndex, columnIndex, value, cssClasses: {} }])` for single cells or
+`tableApi.repaint()` (same rows) / `tableApi.repaintHard()` (other row count). Before 1.1.120 the next scroll step or
+click happened to show it. `tableOptions.keepCellsOnScroll: false` restores that. → 6.1
+
+**My renderer must run for every scroll step.** Rare (a cell that shows the scroll position): set
+`tableOptions.keepCellsOnScroll: false` – every render pass builds every visible cell, as before 1.1.120. → 6.1
 
 **The table is empty / not visible.** The host div needs a fixed height (`height: 500px` or a flex/grid parent that
 gives it one) and the stylesheet `@guiexpert/table/css/main.css`. → 2, 4

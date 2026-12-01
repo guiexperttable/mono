@@ -15,6 +15,7 @@ function setup(type: ExtendedSelectionType = 'range', mode: SelectionMode = 'mul
     onFocusChanged: vi.fn(),
     onSelectionChanged: vi.fn(),
     repaint: vi.fn(),
+    renderKeepingRows: vi.fn(), // since 1.1.120: a pass that keeps the rows whose selection did not change
     holdSelectionEvents: (fn: () => void) => fn(),
   };
   fm.addEventFocusChangedListener(scope);
@@ -338,7 +339,7 @@ describe('SelectionService', () => {
       const { sm, scope, service } = setup('cell');
       expect(service.onActionTriggered('SELECT_ALL')).toBe(true);
       expect(sm.isAllSelected()).toBe(true);
-      expect(scope.repaint).toHaveBeenCalledTimes(1);
+      expect(scope.renderKeepingRows).toHaveBeenCalledTimes(1);
     });
 
     it('DESELECT_ALL clears the selection and repaints', () => {
@@ -346,7 +347,7 @@ describe('SelectionService', () => {
       sm.selectAll();
       expect(service.onActionTriggered('DESELECT_ALL')).toBe(true);
       expect(sm.hasSelection()).toBe(false);
-      expect(scope.repaint).toHaveBeenCalledTimes(1);
+      expect(scope.renderKeepingRows).toHaveBeenCalledTimes(1);
     });
 
     it('TOGGLE_SELECTION toggles the focused cell', () => {
@@ -362,6 +363,7 @@ describe('SelectionService', () => {
       const { scope, service } = setup('cell');
       expect(service.onActionTriggered('COPY_2_CLIPBOARD')).toBe(false);
       expect(scope.repaint).not.toHaveBeenCalled();
+      expect(scope.renderKeepingRows).not.toHaveBeenCalled();
     });
   });
 });

@@ -280,6 +280,14 @@ export class RendererTableComponent {
 Renderers built without Angular (implementing `CellRendererIf` from `@guiexpert/table`) are faster and work as
 well – see the core guide.
 
+**When the component is created (since 1.1.120).** Once when its row comes into view – it stays the same instance
+while the row is visible and is destroyed when the row leaves the view (or the table repaints: `repaint()`,
+`updateCells()`, sorting, filter). Scrolling, a click or an arrow key no longer create it again, so its state, a
+focused input and loaded images stay. Tell the table when your data changed (`tableApi.updateCells(...)`,
+`tableApi.repaint()`) – it no longer shows up by itself with the next scroll step. `[tableOptions]` with
+`keepCellsOnScroll: false` brings back the behaviour before 1.1.120 (every render pass creates every visible cell
+again). Details: core guide 6.1.
+
 ---
 
 ## 7. Sorting

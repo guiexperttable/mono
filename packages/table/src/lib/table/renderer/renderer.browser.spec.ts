@@ -33,7 +33,7 @@ import {
   px100,
   px200,
 } from '@guiexpert/table';
-import type { AreaIdent, AreaModelIf, CellGroupExt, CellRendererIf, ColumnDefIf, DomServiceIf } from '@guiexpert/table';
+import type { AreaIdent, AreaModelIf, CellGroupExt, CellRendererIf, ColumnDefIf, DomServiceIf, TableOptionsIf } from '@guiexpert/table';
 import {
   createRows,
   destroyAllTables,
@@ -460,7 +460,7 @@ describe('custom CellRendererIf', () => {
     return { renderer, calls, cleanups };
   }
 
-  async function mountWithRenderer(rowCount = 100) {
+  async function mountWithRenderer(rowCount = 100, tableOptions: Partial<TableOptionsIf> = {}) {
     const body = recordingRenderer();
     const header = recordingRenderer();
     const columnDefs = [
@@ -468,7 +468,7 @@ describe('custom CellRendererIf', () => {
       ColumnDef.create({ property: 'name', headerLabel: 'Name', width: px100, bodyRenderer: body.renderer, headerRenderer: header.renderer }),
     ];
     const model = TableFactory.createTableModel({ rows: createRows(rowCount), columnDefs });
-    const table = mountTable(model, { eventListener: new EventAdapter() });
+    const table = mountTable(model, { eventListener: new EventAdapter(), tableOptions });
     await nextFrame();
     return { ...table, model, body, header };
   }
@@ -538,8 +538,18 @@ describe('custom CellRendererIf', () => {
     expect(cell.textContent).toBe('<Updated>');
     expect(cell.classList).toContain('my-flash');
     expect(body.calls[body.calls.length - 1]).toMatchObject({ rowIndex: 1, cellValue: 'Updated' });
-    // NOTE: the cleanup of the replaced cell content is not called now – only with the next render of the area.
+    // Since 1.1.120 the cleanup of the replaced cell content is called at once (its row may stay for a long time:
+    // a scroll step keeps the cells of visible rows). Before – and with keepCellsOnScroll: false – with the next
+    // render pass.
+    expect(body.cleanups).toEqual(['body 1/1']);
+  });
+
+  it('keepCellsOnScroll: false – updateCells() calls the cleanup of the replaced content with the next render pass', async () => {
+    const { api, body } = await mountWithRenderer(4, { keepCellsOnScroll: false });
+    api.updateCells([{ area: 'body', rowIndex: 1, columnIndex: 1, value: 'Updated', cssClasses: {} }]);
     expect(body.cleanups).toHaveLength(0);
+    api.repaint();
+    expect(body.cleanups.filter(key => key === 'body 1/1')).toHaveLength(2);
   });
 });
 

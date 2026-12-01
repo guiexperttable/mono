@@ -470,7 +470,8 @@ export class MouseHandler {
       // paint the new focus and selection (before, a click only became visible with the next scroll).
       // Deferred: a synchronous repaint replaces the clicked cell, and the browser then sends the following
       // "dblclick" to the detached element – double-click editing would no longer work.
-      this.tableScope.debounceRepaint();
+      // Only focus and selection changed: rows whose focus and selection are the same keep their cells (since 1.1.120).
+      this.tableScope.debounceRepaint(true);
     }
   }
 
@@ -630,7 +631,7 @@ export class MouseHandler {
     this.tableScope.setDragging(false);
     if (this.repaintAfterMouseUp) {
       this.repaintAfterMouseUp = false; // the repaint of the last click was held back for this press
-      this.tableScope.debounceRepaint();
+      this.tableScope.resumeCancelledRepaint();
     }
     let endEvent: GeMouseEvent | undefined;
     if (dragging && last) {
@@ -707,7 +708,7 @@ export class MouseHandler {
     if (this.repaintAfterMouseUp) {
       // deferred: "click" and "dblclick" of this mouseup are dispatched first
       this.repaintAfterMouseUp = false;
-      this.tableScope.debounceRepaint();
+      this.tableScope.resumeCancelledRepaint();
     }
     if (this.dragging) {
       // the end with its own events: a new drag may change mouseEvent / startMouseEvent before the frame runs

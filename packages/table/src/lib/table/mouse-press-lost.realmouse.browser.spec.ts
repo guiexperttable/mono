@@ -79,9 +79,14 @@ async function mountPressTable(opts: MountPressOpts = {}) {
       direction: opts.direction ?? 'ltr',
       getSelectionModel: () => selectionModel, getFocusModel: () => focusModel,
       ...(opts.tableOptions ?? {}),
+      resizeEventDebounceDelay: 10,
     },
   });
   api = table.api;
+  // Wait for the first ResizeObserver callback: it renders once. With the default delay of 500 ms that render came
+  // 500 ms after mounting – on a slow CI runner in the middle of a test that counts renders or holds a press.
+  await nextFrame();
+  await new Promise(resolve => setTimeout(resolve, 40));
   await nextFrame();
   const order = () => model.getColumnDefs()!.map(d => d.property);
   const widths = () => PROPS.map((_, c) => model.getColumnWidth(c));

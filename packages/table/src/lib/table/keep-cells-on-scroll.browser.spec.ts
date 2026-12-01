@@ -113,7 +113,12 @@ function createModel(o: ModelOptions = {}): TableModelIf {
   });
 }
 
-/** Waits for the first ResizeObserver callback after mounting (it renders once – not part of what a test counts). */
+/**
+ * Waits for the first ResizeObserver callback after mounting (it renders once – not part of what a test counts).
+ * `resizeEventDebounceDelay: 10` must come AFTER the options of a test: a complete options object (e.g.
+ * `createCoverGridDefaultOptions()`) brings the default of 500 ms – that full render then arrived 500 ms after
+ * mounting, in the middle of the test on a slow CI runner (v1.1.120 was not published because of it).
+ */
 async function settle() {
   await nextFrame();
   await new Promise(resolve => setTimeout(resolve, 40));
@@ -122,7 +127,7 @@ async function settle() {
 
 async function mount(model: TableModelIf, direction: 'ltr' | 'rtl', tableOptions: Partial<TableOptionsIf> = {},
                      size: { width?: number; height?: number } = {}) {
-  const table = mountTable(model, { ...size, tableOptions: { direction, resizeEventDebounceDelay: 10, ...tableOptions } });
+  const table = mountTable(model, { ...size, tableOptions: { direction, ...tableOptions, resizeEventDebounceDelay: 10 } });
   await settle();
   return table;
 }
@@ -190,7 +195,7 @@ async function mountPair(direction: 'ltr' | 'rtl',
   const tables = [true, false].map((keepCellsOnScroll, index) => {
     const { model, tableOptions } = create(index);
     return mountTable(model, {
-      ...size, tableOptions: { direction, resizeEventDebounceDelay: 10, ...tableOptions, keepCellsOnScroll },
+      ...size, tableOptions: { direction, ...tableOptions, resizeEventDebounceDelay: 10, keepCellsOnScroll },
     });
   });
   await settle();

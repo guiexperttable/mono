@@ -886,6 +886,19 @@ Herkunft: Probelauf des Hands-on-Films „Cover Grid zum Nachbauen“ mit den Pa
       zwischen den Tasten „kälter“, weil weniger gerechnet wird; im Code liegt vor dem Ereignis nichts Neues.
 - [ ] `mouse-press-lost.realmouse.browser.spec.ts` („1: body press, mouseup lost …“) war am 01.12.2026 in **einem**
       von fünf Läufen von `test:browser:scrollbars` rot (allein 3× grün) – echte Maus unter Last; beobachten.
+      Wahrscheinlich dieselbe Ursache wie der nächste Punkt (Render des Größenbeobachters mitten im Test) – seit dem
+      Fix dort weiter beobachten.
+- [x] **v1.1.120 wurde nicht veröffentlicht** (Lauf 46700117597, 01.12.2026): im Job `test-core-macos` waren 4 Tests
+      rot – `keep-cells-on-scroll` („a cover grid: arrow keys move the focus …“) und `mouse-press-lost` („a lost press
+      that ends renders nothing by itself“), je ltr/rtl; Linux und lokal grün. Ursache in den **Specs**, nicht im Core:
+      der erste ResizeObserver-Callback rendert einmal, mit der Vorgabe `resizeEventDebounceDelay: 500` erst 500 ms nach
+      dem Aufbau – auf dem langsamen Runner mitten in der Messung. `mountPressTable` setzte keine 10 ms und wartete nur
+      einen Frame; im Cover-Grid-Test überschrieb `createCoverGridDefaultOptions()` (vollständiges Options-Objekt) die
+      10 ms des Helfers. Nachgestellt mit einer Pause von 600 ms vor der Messung (dieselben 4 Tests, dieselben
+      Meldungen), danach grün. → `resizeEventDebounceDelay: 10` **nach** den Optionen des Tests + Warten in
+      `mountPressTable`. Der macOS-Job desselben Commits im Push-Lauf wurde nach 15 min abgebrochen (Runner sehr langsam).
+- [ ] Andere Zähl-Specs auf dasselbe Muster prüfen: `{ resizeEventDebounceDelay: 10, ...tableOptions }` mit einem
+      vollständigen Options-Objekt (`new TableOptions()`, `create…DefaultOptions()`) hebt die 10 ms wieder auf.
 - [ ] Cover-Grid-Demo und -Showcase rufen im Klick selbst `tableApi.repaint()` (ihr Renderer zeichnet den Rahmen des
       gewählten Buchs) – ein Klick baut dort weiter alle Kacheln. Auf `updateCells` für die zwei Kacheln oder auf
       `getCustomClassesAt` umstellen, dann bleibt auch dort alles stehen.

@@ -823,6 +823,55 @@ Herkunft: Probelauf des Hands-on-Films „Cover Grid zum Nachbauen“ mit den Pa
 - [ ] Optionaler Folge-Prompt **Statusleiste** (`statusBar`): fertige, optionale Statusleiste unter dem Footer
       (Trefferzahl, Auswahl-Aggregate, Columns-/Filterzeilen-/Vollbild-Knöpfe) – aktuell bewusst als plain-HTML-Rezept.
 
+## Zellen sichtbarer Zeilen behalten (Prompt 029, 01.12.2026)
+
+- [x] Stufe 1: ein Scroll-Schritt baut nur die Zeilen, die neu ins Bild kommen (Body west/center/east, variable Höhen,
+      Detailzeilen, Baum, Gruppen, Cover Grid); Kopf und Fuß werden senkrecht nicht mehr gebaut; waagerecht bleiben
+      die fixierten Spalten. Option `keepCellsOnScroll` (Vorgabe `true`).
+- [x] Stufe 1b: Klick, Pfeiltasten, Shift+Pfeil, Bereich ziehen, Kachel-Navigation bauen **keine** Zelle – Auswahl,
+      Fokusrahmen, `aria-selected`, `aria-activedescendant` werden an den behaltenen Zellen nachgezeichnet.
+- [x] Cleanups je Zeile (einmal beim Verlassen der Sicht), `updateCells` ruft das Cleanup der ersetzten Zelle sofort.
+- [ ] **Stufe 2 – waagerechtes Scrollen je Spalte behalten**: heute baut ein waagerechter Schritt die Zellen der
+      scrollbaren Spalten jeder sichtbaren Zeile neu (die x-Position steckt in jedem Kind des Zeilen-Divs: Zelle,
+      Rahmen, Auswahl). Braucht einen inneren Träger je Zeile oder das Verschieben aller Kinder. Erst messen, ob es
+      jemand braucht (`test:perf` „horizontal scroll render“: ~6 ms bei 10 000 Spalten).
+- [ ] **Body mit Col-/Rowspans** wird weiter in jedem Durchgang komplett gebaut (Span-Zellen liegen außerhalb der
+      Zeilen und hängen an der Scroll-Position). Stundenplan-Showcase mit Bildern wäre der Anlass.
+- [ ] `toggleRowCheckbox` ruft `repaint()` („TODO repaint cell only“) – ein Klick auf eine Zeilen-Checkbox baut also
+      weiter alle Zellen. Mit dem Zeilenschlüssel wäre „nur diese Zeile“ jetzt einfach (Checkbox-Zustand in
+      `bodyRowEditorKey`).
+- [ ] Row Drag und Fill-Handle scrollen beim Ziehen am Rand mit einem vollen Durchgang (`adjustAfterScrolling()`
+      direkt) – unkritisch, aber dort flackern Bilder noch. Auf `renderKeepingRows()` umstellen, wenn es stört.
+- [ ] `test:perf`: „real key → onFocusChanged“ misst seit 1.1.120 0,4 statt 0,3 ms (Zeit vom `keydown` bis zum
+      Ereignis, 0,1-ms-Raster) – der ganze Tastendruck dauert dabei 1,7 statt 5,7 ms. Vermutung: der Hauptthread ist
+      zwischen den Tasten „kälter“, weil weniger gerechnet wird; im Code liegt vor dem Ereignis nichts Neues.
+- [ ] `mouse-press-lost.realmouse.browser.spec.ts` („1: body press, mouseup lost …“) war am 01.12.2026 in **einem**
+      von fünf Läufen von `test:browser:scrollbars` rot (allein 3× grün) – echte Maus unter Last; beobachten.
+- [ ] Cover-Grid-Demo und -Showcase rufen im Klick selbst `tableApi.repaint()` (ihr Renderer zeichnet den Rahmen des
+      gewählten Buchs) – ein Klick baut dort weiter alle Kacheln. Auf `updateCells` für die zwei Kacheln oder auf
+      `getCustomClassesAt` umstellen, dann bleibt auch dort alles stehen.
+- [ ] keyframe-notes nach dem Upgrade auf ≥ 1.1.120: `SlidePictures` (`slide-pictures.ts` + Spec) und das
+      `// TODO(guiexpert)` in `slide-table.ts` entfallen; der Renderer legt das `<img>` einfach an. Die von Hand
+      wiederhergestellte Fokus-/Cursor-Position in der Videoliste prüfen (sollte ebenfalls entfallen können).
+
+## Druck ohne `mouseup` (Prompt 028, 26.11.2026)
+
+- [x] Die Tabelle blieb „gedrückt“, wenn das `mouseup` nie ankam (nativer Drag aus Tauri/Electron, HTML5-Drag,
+      Systemdialog): der `MouseHandler` beendet den Druck selbst (`evt.buttons` je `mousemove` im Dokument,
+      `pointercancel`, `dragstart`, Fenster-`blur`, nächstes `mousedown`); API `tableApi.releaseMouse()`,
+      `isMouseDown()`. Spec `mouse-press-lost.realmouse.browser.spec.ts` (Chromium + WebKit, ltr/rtl).
+- [x] Dasselbe Loch in `RowDragService`, `FillHandleService`, `FormulaAssist` (Pointer-Events: verlorenes `pointerup`
+      ohne `pointercancel`) – ein `pointermove` mit `buttons: 0` bricht ab.
+- [x] Regressionstest für die veraltete Spalten-Aktion nach einem Klick auf den Spaltenkopf (`drag-column`, behoben in
+      1.1.110, bisher nur für den Resize-Griff getestet).
+- [ ] `MouseHandler` auf Pointer-Events umbauen (`setPointerCapture`: `pointerup`/`pointercancel` kommen dann auch
+      außerhalb des Fensters an, die `buttons`-Prüfung wäre nur noch Netz) – eigener, größerer Schritt: alle
+      synthetischen Maus-Specs, Wrapper-Events (`GeMouseEvent.originalEvent` ist heute ein `MouseEvent`), Touch.
+- [ ] Rechtsklick auf macOS/Linux: das Kontextmenü des Browsers schluckt das `mouseup` – der Druck endet seit 1.1.119
+      mit der nächsten Mausbewegung. Prüfen, ob `onContextmenu` ihn sofort beenden soll (`isMouseDown()` bis dahin `true`).
+- [ ] files-and-folders-tauri nach dem Upgrade auf ≥ 1.1.119: `releaseTableMouse` (`table-bridge.ts`) →
+      `tableApi.releaseMouse()`, der `mousemove`-Filter `onPressMouseMove` (`file-list.ts`) entfällt.
+
 ## Spalten ziehen (Prompt 022, 09.11.2026)
 
 - [x] Ereignisse `onColumnResizeStart/End`, `onColumnMoveStart/End` (alle Wrapper), Sperre `ColumnDef.resizable/movable`,
@@ -1057,6 +1106,54 @@ Zeilen/s). Umgesetzt mit Prompt `prompts/017-ein-render-je-update-und-scrollhoeh
       (5) kein Ereignis „Spalten-Ziehen beendet“.
 
 ## Für die Release-Notes (nächstes Release) – Verhaltensänderungen
+
+- **1.1.120**, Core (Prompt 029, gefunden in keyframe-notes):
+  - **Neu: Zellen sichtbarer Zeilen bleiben erhalten** (`tableOptions.keepCellsOnScroll`, Vorgabe `true`). Ein
+    Scroll-Schritt (Balken, Mausrad, `scrollToPixel`/`scrollToIndex`/`ensureRowIsVisible`/`ensureColumnIsVisible`)
+    baut nur noch die Zeilen, die neu ins Bild kommen; Zeilen, die sichtbar bleiben, behalten ihr Zeilen-Element mit
+    allen Zellen. Ein Klick, die Pfeiltasten, Shift+Pfeil, Strg/⌘+A, das Ziehen einer Bereichsauswahl und die
+    Kachel-Navigation bauen **keine** Zelle mehr: Auswahl und Fokusrahmen werden an den vorhandenen Zellen
+    nachgezeichnet. Folge: ein `<img>`, `<canvas>`, `<video>`, `<input>` oder eine Framework-Komponente in einer
+    Zelle ist dasselbe Element, solange die Zeile sichtbar ist – Bilder laden nicht neu (kein Flackern), Eingabefelder
+    behalten Fokus und Cursor, Komponenten ihren Zustand. Gemessen (`test:perf`, 5 Spalten, ~25 Zeilen): Scroll-Schritt
+    um eine Zeile 3,2 → 0,5 ms, Pfeiltaste 5,7 → 1,7 ms; ein Sprung und `repaint()` unverändert.
+  - **Verhaltensänderung – der Renderer läuft nicht mehr bei jedem Durchgang.** `CellRendererIf.render()` läuft einmal,
+    wenn die Zeile ins Bild kommt, und bei jedem Repaint, der andere Daten zeigen kann (`repaint()`, `repaintHard()`,
+    `updateCells()`, Sortieren, Filtern, Spaltenbreiten …). Die Cleanup-Funktion läuft einmal, wenn die Zeile das Bild
+    verlässt, die Zelle neu gebaut oder die Tabelle zerstört wird (vorher: vor jedem Durchgang).
+  - **Verhaltensänderung – Daten ohne Repaint.** Wer Werte in seinen Zeilenobjekten ändert, ohne `updateCells()`,
+    `repaint()` oder `repaintHard()` zu rufen, sah sie bisher zufällig beim nächsten Scroll-Schritt oder Klick. Jetzt
+    erst, wenn die Zeile neu gebaut wird. Ausnahme: `setRows`, `addRows`, `addRowsAt`, `removeRows`, `updateRows` der
+    `TableApi` merken sich die Änderung – der nächste Durchgang baut alles (wie bisher).
+  - **Verhaltensänderung – Renderer, die an Auswahl oder Fokus hängen**, werden bei deren Änderung nicht mehr gerufen.
+    Eigene Klassen/Styles über `getCustomClassesAt()`/`getCustomStyleAt()` wirken weiter (eine geänderte Klasse baut
+    die Zeile neu); sonst `tableApi.repaint()` in `onSelectionChanged`/`onFocusChanged`.
+  - **Verhaltensänderung – `updateCells()`** ruft die Cleanup-Funktion des ersetzten Zellinhalts sofort (vorher mit
+    dem nächsten Durchgang).
+  - **Alles wie vorher:** `keepCellsOnScroll: false`. Unverändert außerdem: waagerechtes Scrollen (die scrollbaren
+    Spalten werden gebaut, die fixierten bleiben jetzt aber stehen), ein Body mit Col-/Rowspans.
+  - **Neu (optional): `DomServiceIf.insertBefore?(parent, child, before)`** – eigene DOM-Services brauchen nichts zu
+    tun (die Tabelle fällt auf das DOM zurück); `SimpleDomService` und Angulars `DomService` haben sie.
+
+- **1.1.119**, Core (Prompt 028, gefunden in files-and-folders-tauri):
+  - **Fix: die Tabelle bleibt nicht mehr „gedrückt“, wenn das `mouseup` nie ankommt** – nativer System-Drag aus
+    Tauri/Electron (`startDrag`), HTML5-Drag aus einer Zelle (`draggable`, `<img>`), Systemdialog. Vorher: kein Hover,
+    Bereichsauswahl und Spalten-Resize/-Move liefen ohne Taste hinter dem Zeiger her, das nächste `mousedown` wurde
+    ignoriert, `appendRows({ follow: "auto" })` folgte nicht mehr. Jetzt endet der Druck von selbst: mit der ersten
+    Mausbewegung im Dokument ohne die gedrückte Taste (`MouseEvent.buttons`), bei `pointercancel`, bei einem nicht
+    verhinderten `dragstart`, wenn das Fenster den Fokus verliert, oder beim nächsten Druck. Nichts wird „gedroppt“:
+    ein laufender Spalten-Resize/-Move wird wie mit Escape abgebrochen (`onColumnResizeEnd`/`onColumnMoveEnd` mit
+    `type: "cancel"`), die Bereichsauswahl bleibt stehen, kein `mouseClicked`, `onMouseDraggingEnd` genau einmal, wenn
+    `onMouseDragging` gemeldet wurde (mit der letzten Position des Zugs).
+  - **Neu: `tableApi.releaseMouse()`** (beendet den Druck sofort – für Apps, die selbst einen nativen Drag starten) und
+    **`tableApi.isMouseDown()`**. Kein Wrapper-Code.
+  - **Row Drag, Fill-Handle, Formel-Zeigemodus**: ein `pointermove` ohne Taste (`buttons: 0` – das `pointerup` kam nie
+    an) bricht den Zug ab.
+  - **Verhaltensänderung für Tests mit synthetischen Ereignissen**: ein `new MouseEvent("mousemove")` hat
+    `buttons: 0` und beendet jetzt einen Druck – Tests, die so ziehen, setzen `buttons: 1` (ebenso `pointermove` bei
+    Row Drag/Fill-Handle). Echte Browser-Ereignisse sind nicht betroffen.
+  - Für **files-and-folders-tauri**: nach dem Upgrade ersetzt `tableApi.releaseMouse()` das synthetische `mouseup` in
+    `releaseTableMouse` (`table-bridge.ts`), und der `mousemove`-Filter `onPressMouseMove` (`file-list.ts`) entfällt.
 
 - **1.1.118**, Core (gefunden durch die E2E-Smoke-Tests, Prompt 026):
   - **Fix: Mausrad über fixierten Spalten** (west/east, z. B. Zeilennummern, `fixedLeftColumnCount`) scrollt die Tabelle

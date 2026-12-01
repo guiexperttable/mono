@@ -193,13 +193,13 @@ export class SelectionService implements OnActionTriggeredIf {
       if (sm && fm) {
         if (actionId === "SELECT_ALL") {
           sm.selectAll();
-          this.tableScope.repaint();
+          this.tableScope.renderKeepingRows(); // only the selection changed
           this.announce(texts => texts.allSelected());
           return true;
         }
         if (actionId === "DESELECT_ALL") {
           sm.clear();
-          this.tableScope.repaint();
+          this.tableScope.renderKeepingRows(); // only the selection changed
           this.announce(texts => texts.selectionCleared());
           return true;
         }
@@ -211,11 +211,11 @@ export class SelectionService implements OnActionTriggeredIf {
           if (this.isRowNumberColumn(col) && SelectionService.isRangeSelection(sm)) {
             this.clickRowNumber(sm, row, col, false, true, false); // like Ctrl/⌘-click on the number: the whole row
             this.tableScope.onSelectionChanged(sm);
-            this.tableScope.repaint();
+            this.tableScope.renderKeepingRows(); // only the selection changed
             return true;
           }
           sm.togglePoint(row, col);
-          this.tableScope.repaint();
+          this.tableScope.renderKeepingRows(); // only the selection changed
           return true;
         }
       }

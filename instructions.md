@@ -1232,7 +1232,47 @@ export class TrafficLightRenderer implements CellRendererIf {
     _domService: DomServiceIf): RendererCleanupFnType | undefined {
     const color = cellValue > 80 ? "#36BB6C" : cellValue > 40 ? "#f5b400" : "#e00034";
     cellDiv.innerHTML = `<span style="color:${color}">●</span> ${escapeHtml(cellValue)}`;
-    return undefined;   // optionally return a cleanup function (called before the cell is re-rendered)
+    return undefined;   // optionally return a cleanup function (called once when the cell goes away)
+  }
+}
+```
+
+**When a renderer runs (since 1.1.120).** Once when its row comes into view, and again with every repaint that may
+show other data: `repaint()`, `repaintHard()`, `updateCells()`, sorting, a filter, new column widths. Scrolling, a
+click and the arrow keys do **not** call it again for a row that stays visible – the row keeps its cells, only its
+position changes; selection and focus are drawn on the kept cells. The cleanup function runs once: when the row leaves
+the view, when the cell is built again, or when the table is destroyed. Before 1.1.120 every render pass (every scroll
+step, every click) emptied the table and called every renderer again.
+
+What follows from that:
+
+- An `<img>`, `<canvas>`, `<video>`, `<input>`, web component or framework component you create in `render()` is the
+  **same element** while its row is visible: no image is loaded again, an input keeps focus and caret, a component
+  keeps its state. No cache of your own is needed.
+- **Tell the table when data changed**: `tableApi.updateCells([...])` for single cells, `tableApi.repaint()` for
+  everything. A value you change in your row objects without one of them shows up when the row is built again – not,
+  as before, with the next scroll step or click.
+- A renderer whose look depends on the **selection or the focus** is not called when they change. Use
+  `getCustomClassesAt()` of your area model (a changed class builds the row again) or call `tableApi.repaint()` in
+  `onSelectionChanged`.
+- Horizontal scrolling builds the cells of the scrollable columns as before (fixed columns stay); a body with
+  col-/rowspans is always built completely.
+- `tableOptions.keepCellsOnScroll: false` brings back the behaviour before 1.1.120.
+
+A picture per row:
+
+```ts
+import { AreaIdent, AreaModelIf, CellRendererIf, RendererCleanupFnType } from "@guiexpert/table";
+
+export class PictureRenderer implements CellRendererIf {
+  render(cellDiv: HTMLDivElement, _rowIndex: number, _columnIndex: number, _areaIdent: AreaIdent,
+         _areaModel: AreaModelIf, url: unknown): RendererCleanupFnType | undefined {
+    const img = document.createElement("img");   // once while the row is visible – not per scroll step
+    img.src = String(url);
+    img.alt = "";
+    img.loading = "lazy";
+    cellDiv.appendChild(img);
+    return () => img.removeAttribute("src");     // once, when the row leaves the view: stops a running download
   }
 }
 ```
@@ -1382,6 +1422,37 @@ the pressed cell – before 1.1.108 `mouseClicked` (and the focus change, the do
 reports the click itself for the **pressed** cell, if the mouse moved at most `MouseHandler.clickMoveTolerance` (4 px)
 – also when the rows slid under the pointer (follow mode): the event carries the current index of the pressed row
 object (rows added or removed in front are followed; a removed row gives no click). Exactly one event, native or not.
+
+**A press whose `mouseup` never arrives (since 1.1.119).** A drag that the operating system takes over (Tauri /
+Electron `startDrag` to drop a file into another program), an HTML5 drag out of a cell renderer (`draggable`, an
+`<img>`), a system dialog: the page gets no `mouseup`. Before 1.1.119 the table stayed "pressed" – no hover, a range
+selection or a column drag followed the pointer without a button, the next `mousedown` was ignored and live data
+stopped following the end. Now the press ends by itself: with the first mouse movement anywhere in the document
+without the pressed button (`MouseEvent.buttons`), a `pointercancel`, a `dragstart` that is not prevented, the window
+losing the focus, or the next press. Nothing is dropped: a running column resize or move is cancelled like with Escape
+(`columnResizeEnd` / `columnMoveEnd` with `type: "cancel"`), a range selection stays as it is, no click is reported,
+and `mouseDraggingEnd` comes once if `mouseDragging` was reported. An app that starts the native drag itself knows the
+moment and says so – until the next mouse movement the table can't know:
+
+```ts
+import type { TableApi } from "@guiexpert/table";
+
+declare const tableApi: TableApi;
+declare function startNativeDrag(paths: string[]): Promise<void>;   // e.g. the Tauri "drag" plugin
+
+async function dragFilesOut(paths: string[]) {
+  tableApi.releaseMouse();           // the system takes the mouse: no mouseup will come
+  await startNativeDrag(paths);
+}
+
+if (!tableApi.isMouseDown()) {
+  // not while the user clicks or drags in the table
+}
+```
+
+Tests that drag with synthetic events must say that the button is held, like the browser does:
+`new MouseEvent("mousemove", { bubbles: true, clientX, clientY, buttons: 1 })` (and `buttons: 1` for a
+`pointermove` of a row drag or the fill handle) – a move with `buttons: 0` ends the press since 1.1.119.
 
 ### 6.6 Tree table and checkboxes
 
@@ -2669,6 +2740,28 @@ the package grouped the Seattle weather data of a heat map demo on import, so ev
 computes nothing on import and declares `"sideEffects": false` – an app that imports only `BookCoverRenderer` is about 11 kB (minified, with the core parts it uses). The demo
 package is meant for demos; copy what you need into your app for production.
 
+**After dragging something out of the table (a native drag, Tauri / Electron) the table behaves as if the mouse
+button were still held.** Fixed in 1.1.119: the system took the mouse, the `mouseup` never reached the page. The table
+now ends the press by itself with the next mouse movement without the button (also on `pointercancel`, `dragstart`,
+window blur); a column drag in progress is cancelled. If your app starts the native drag, call
+`tableApi.releaseMouse()` right before – `tableApi.isMouseDown()` tells the state. Older versions: dispatch a
+`mouseup` (not bubbling) on the host element. → 6.5
+
+**Pictures in cells flicker / are loaded again while I scroll, an input in a cell loses the focus.** Fixed in 1.1.120:
+rows that stay visible keep their cells, so the `<img>` (or `<input>`, `<canvas>`, framework component) your renderer
+creates is the same element until its row leaves the view; a click or an arrow key does not build cells either. Before,
+every scroll step and every click built every visible cell again – apps kept a cache "URL → element" to work around
+it; that cache can go. → 6.1
+
+**I changed a value in my row object – why does the cell still show the old one after scrolling?** Since 1.1.120 a
+row keeps its cells while it is visible; the table cannot know that you changed data. Call
+`tableApi.updateCells([{ area: "body", rowIndex, columnIndex, value, cssClasses: {} }])` for single cells or
+`tableApi.repaint()` (same rows) / `tableApi.repaintHard()` (other row count). Before 1.1.120 the next scroll step or
+click happened to show it. `tableOptions.keepCellsOnScroll: false` restores that. → 6.1
+
+**My renderer must run for every scroll step.** Rare (a cell that shows the scroll position): set
+`tableOptions.keepCellsOnScroll: false` – every render pass builds every visible cell, as before 1.1.120. → 6.1
+
 **The table is empty / not visible.** The host div needs a fixed height (`height: 500px` or a flex/grid parent that
 gives it one) and the stylesheet `@guiexpert/table/css/main.css`. → 2, 4
 
@@ -2706,7 +2799,8 @@ listener.onColumnMoveEnd = (evt: GeColumnMoveEvent) => {
 - **One move event per drag**: the table moves the column step by step while the mouse moves; you get the start and
   the end, not the steps.
 - **Escape** (or `tableApi.cancelColumnDrag()`) cancels: the old width resp. order is back, the end has
-  `type: "cancel"`. `tableApi.isColumnDragging()` is true between start and end.
+  `type: "cancel"`. `tableApi.isColumnDragging()` is true between start and end. Since 1.1.119 a drag whose `mouseup`
+  never reaches the page (a native drag, a system dialog, `tableApi.releaseMouse()`) is cancelled the same way (6.5).
 - **Renders while dragging are fine**: `repaint()`, `repaintHard({ py })`, `appendRows()` of a live table don't disturb
   the drag (no `headerBusy` flag needed). Do not change column widths or the order yourself while
   `isColumnDragging()` is true.

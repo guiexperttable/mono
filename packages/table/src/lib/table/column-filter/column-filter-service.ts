@@ -416,6 +416,10 @@ export class ColumnFilterService {
 
     if (opts.managed) {
       this.runManagedFilter(true, true);
+    } else {
+      // the app filters and repaints – until then the next pass builds everything (the funnel of the header shows
+      // the filter; passes that keep rows do not build the header, since 1.1.120)
+      this.scope.invalidateRenderedRows();
     }
 
     this.scope.onColumnFiltersChanged(source);

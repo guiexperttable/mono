@@ -224,6 +224,9 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   /** The column resize or move of the current press (prompt 022) – `undefined` without an allowed column action. */
   private columnDrag?: ColumnDragState;
 
+  /** Counts the presses that ended without a mouseup ({@link mousePressLost}) – a drag frame in progress stops. */
+  private pressLostCount = 0;
+
   private dragFrom = -1;
   private lastDragFrom = -1;
   private lastDragTo = -1;
@@ -1020,7 +1023,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     }
     this.ensureColumnIsVisible(columnIndex);
     this.ensureRowIsVisible(rowIndex);
-    this.repaint();
+    this.renderKeepingRows(); // only the selection changed
     let columns = 0;
     for (let c = range.c1; c <= range.c2; c++) {
       if (this.tableModel.getColumnWidth(c) > 0) columns++;
@@ -1046,7 +1049,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
       sm.addSelection(range);
       this.onSelectionChanged(sm);
     });
-    this.repaint();
+    this.renderKeepingRows(); // only the selection changed
     const texts = this.getSheetTexts();
     this.announce(rows ? texts.rowSelected(last.r2 - last.r1 + 1) : texts.columnSelected(last.c2 - last.c1 + 1));
     return true;
@@ -1212,7 +1215,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     this.ensureColumnIsVisible(columnIndex); // first: ensureRowIsVisible() keeps the horizontal position
     this.ensureRowIsVisible(rowIndex);
     this.afterActiveCellMoved(rowIndex, columnIndex);
-    this.repaint();
+    this.renderKeepingRows(); // only focus (and selection) changed
     return true;
   }
 
@@ -1379,7 +1382,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
       this.headerFocus = undefined;
       fm.setFocus(targetRow, targetCol);
       if (!this.showBodyRow(targetRow)) {
-        this.repaint();
+        this.renderKeepingRows(); // only the focus changed: the other tiles keep their cells (images!)
       }
     }
     return true; // also at the first / last item: the key belongs to the grid (the page must not scroll)
@@ -1399,7 +1402,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     if (py === undefined || !this.setContentScrollPosition(undefined, py)) {
       return false;
     }
-    this.adjustAfterScrolling();
+    this.renderKeepingRows(); // position and focus changed, nothing else
     return true;
   }
 
@@ -1583,7 +1586,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     const focus = this.focusModel()?.getFocus();
     if (this.headerFocus || (focus && focus[0] >= 0 && focus[1] >= 0)) {
       this.focusFrameDirty = true;
-      this.debounceRepaint(); // a mouse press holds it back until mouseup (MouseHandler), a navigation key replaces it
+      this.debounceRepaint(true); // a mouse press holds it back until mouseup (MouseHandler), a navigation key replaces it
     }
   }
 
@@ -1631,7 +1634,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
       .find(r => r.isInRange(rowIndex, columnIndex));
     this.headerFocus = range ? [range.r1, range.c1] : [rowIndex, columnIndex];
     this.ensureColumnIsVisible(this.headerFocus[1]);
-    this.repaint();
+    this.renderKeepingRows(); // only the focus changed
   }
 
   /**
@@ -2862,6 +2865,33 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     this.emitColumnDragEvent(drag, 'cancel', originalEvent);
   }
 
+  /**
+   * The press ended without a mouseup ({@link MouseHandler.releaseMouse}, {@link TableApi.releaseMouse}): nothing is
+   * dropped. A running column resize or move is cancelled like with Escape (`onColumnResizeEnd` / `onColumnMoveEnd`
+   * with type `"cancel"`), the column action of the press is forgotten, then `onMouseDraggingEnd` is reported if a
+   * drag was.
+   *
+   * @param {GeMouseEvent} [draggingEndEvent] - the last position of the drag (only if `onMouseDragging` was reported)
+   * @param {Event} [originalEvent] - the event that told that the button is not held any more
+   * @since 1.1.119
+   */
+  mousePressLost(draggingEndEvent?: GeMouseEvent, originalEvent?: Event): void {
+    this.pressLostCount++;
+    const columnMove = this.mouseStartAction === 'drag-column';
+    this.cancelColumnDrag(originalEvent); // may call listeners: they may destroy the table
+    if (this.isDestroyed()) {
+      return;
+    }
+    if (columnMove) {
+      this.draggingTargetColumnIndex = -1;
+      this.hideDraggingColumn();
+    }
+    this.resetColumnDrag();
+    if (draggingEndEvent) {
+      this.eventListener.onMouseDraggingEnd?.(draggingEndEvent);
+    }
+  }
+
   /** Reports a column drag to the listener (and the subscribers). */
   private emitColumnDragEvent(drag: ColumnDragState, type: GeColumnDragEventType, originalEvent?: Event) {
     const property = drag.columnDef?.property;
@@ -2893,7 +2923,11 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
    * @param startMouseEvent
    */
   mouseDraggingOnFrame(mouseEvent: GeMouseEvent, startMouseEvent: GeMouseEvent | undefined) {
+    const lost = this.pressLostCount;
     this.eventListener.onMouseDragging?.(mouseEvent);
+    if (lost !== this.pressLostCount || this.isDestroyed()) {
+      return; // the listener ended the press (tableApi.releaseMouse(): the app starts a native drag) or the table
+    }
     this.mouseEvent = mouseEvent;
 
     if ((this.mouseStartAction === 'resize-column' || this.mouseStartAction === 'drag-column')
@@ -2905,7 +2939,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
       this.resizeColumn(mouseEvent);
 
     } else if (!this.mouseStartAction && this.selectionService.onMouseDragging(mouseEvent, startMouseEvent)) {
-      this.repaint(); // drag selection (selection type "range")
+      this.renderKeepingRows(); // drag selection (selection type "range"): only the selection changed
 
     } else if (this.mouseStartAction === 'drag-column' && mouseEvent.columnIndex > -1) {
       this.moveDraggedColumn(mouseEvent.columnIndex);
@@ -3215,8 +3249,32 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     return dirty;
   }
 
-  debounceRepaint() {
-    this.debounce(this.repaint.bind(this), 1);
+  /** The scheduled repaint keeps the rows that did not change (it was asked for by selection/focus changes only). */
+  private pendingRepaintKeepsRows = false;
+  /** The same for a repaint that {@link cancelPendingRepaint} took out (the mouse handler holds it until mouseup). */
+  private cancelledRepaintKeepsRows = false;
+
+  /**
+   * Repaints a moment later (1 ms): after the events of the current mouse click (a repaint replaces cells – the
+   * browser would send `click`/`dblclick` to a removed element).
+   *
+   * @param {boolean} [keepRows=false] - true: only selection, focus or the focus frame changed – rows whose selection
+   *   and focus are the same keep their cells ({@link renderKeepingRows}, since 1.1.120). false: data may have
+   *   changed, every cell is built; until then also a scroll step builds every cell.
+   */
+  debounceRepaint(keepRows: boolean = false) {
+    // a repaint that builds everything is not weakened by a later one that would keep rows
+    this.pendingRepaintKeepsRows = keepRows && (!this.debounceTimeout || this.pendingRepaintKeepsRows);
+    if (!this.pendingRepaintKeepsRows) {
+      this.invalidateRenderedRows();
+    }
+    this.debounce(() => {
+      if (this.pendingRepaintKeepsRows) {
+        this.renderKeepingRows();
+      } else {
+        this.repaint();
+      }
+    }, 1);
   }
 
   /**
@@ -3228,9 +3286,20 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     if (this.debounceTimeout) {
       clearTimeout(this.debounceTimeout);
       this.debounceTimeout = null;
+      this.cancelledRepaintKeepsRows = this.pendingRepaintKeepsRows;
       return true;
     }
     return false;
+  }
+
+  /**
+   * Schedules the repaint again that {@link cancelPendingRepaint} took out (the mouse handler after `mouseup`) – a
+   * repaint that keeps rows stays one.
+   *
+   * @since 1.1.120
+   */
+  resumeCancelledRepaint(): void {
+    this.debounceRepaint(this.cancelledRepaintKeepsRows);
   }
 
   publishGeMouseEvent(evt: GeMouseEvent) {
@@ -3238,6 +3307,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   }
 
   onFocusChanged(sm: FocusModelIf) {
+    this.selectionOrFocusChanged = true; // kept cells: custom classes may depend on the focus (since 1.1.120)
     this.rememberFocusedTile(); // a grid of tiles: the focus follows this item (since 1.1.115)
     this.eventListener.onFocusChanged?.(sm);
   }
@@ -3260,6 +3330,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   }
 
   onSelectionChanged(sm: SelectionModelIf) {
+    this.selectionOrFocusChanged = true; // kept cells: custom classes may depend on the selection (since 1.1.120)
     this.stateService?.markDirty('selection');
     if (this.selectionEventsHeld > 0) {
       this.heldSelectionModel = sm; // reported once at the end of holdSelectionEvents()
@@ -3595,7 +3666,8 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   scrollToPixel(px: number, py: number) {
     // py is a content position (see setContentScrollPosition)
     if (this.setContentScrollPosition(px, py)) {
-      this.adjustAfterScrolling(); // render the exact position now (a scroll event may not fire)
+      // render the exact position now (a scroll event may not fire) – like a scroll step: rows that stay keep their cells
+      this.renderKeepingRows();
     }
   }
 
@@ -3816,10 +3888,10 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
           this.ensureColumnIsVisible(newColIdx); // first: ensureRowIsVisible() keeps the horizontal position
           this.ensureRowIsVisible(newRowIdx);
           this.afterActiveCellMoved(newRowIdx, newColIdx);
-          this.repaint();
+          this.renderKeepingRows(); // only focus (and selection) changed: the other rows keep their cells
         } else if (this.editingOptions?.collapseSelectionOnNavigate) {
           this.afterActiveCellMoved(newRowIdx, newColIdx); // at the edge: an arrow key still ends a range (Excel)
-          this.repaint();
+          this.renderKeepingRows();
         }
         return true;
       }
@@ -4435,7 +4507,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     const scrollLeft = Math.min(1, Math.max(0, target / contentRange)) * scrollerRange;
     // scrollLeft is rounded by the browser – round towards the side that must be fully visible
     this.setViewportScrollLeft(target === left ? Math.floor(scrollLeft) : Math.ceil(scrollLeft));
-    this.adjustAfterScrolling(); // render the new position now (a scroll event may not fire)
+    this.renderKeepingRows(); // render the new position now (a scroll event may not fire)
     return true;
   }
 

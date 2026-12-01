@@ -62,30 +62,47 @@ async function scrollTo(host: HTMLElement, top: number) {
 describe.each(DIRECTIONS)('performance invariants (%s)', direction => {
 
   describe('scrolling', () => {
+    // Since 1.1.120 (prompt 029) a scroll step builds only the rows that come into view – the rows that stay keep
+    // their cells, the header is not built at all. Before: every step built all visible cells + the header row.
     it.each([['one row', 374], ['far away', 200_000]])(
-      'scrolling %s: 1 render, rebuilt cells ≈ visible cells, values read ≈ visible cells – independent of n',
+      'scrolling %s: 1 render, rebuilt cells = the cells of the rows that came into view, no header cell – independent of n',
       async (_label, top) => {
         const reads: number[] = [];
         for (const rowCount of [10_000, 1_000_000]) {
           const t = await mount(rowCount, direction);
           await scrollTo(t.host, 340); // not at the top: scrolling up or down is the same work
+          const before = new Set(bodyRowIndexes(t.host));
           const renders = countRenders(t.scope);
           const cells = countCellBuilds(t.host);
           const values = countCalls(t.api.getBodyModel(), 'getValueAt');
           const layout = countRowLayoutBuilds(t.scope);
           await scrollTo(t.host, top);
-          const visible = visibleBodyCells(t.host);
+          const fresh = bodyRowIndexes(t.host).filter(i => !before.has(i));
           expect(renders.count()).toBe(1);
-          expect(cells.count()).toBe(visible + headerCells(t.host)); // every render rebuilds the header row, too
-          expect(values.count()).toBeLessThanOrEqual(visible * 2);
+          expect(fresh.length).toBeGreaterThan(0);
+          expect(cells.count()).toBe(fresh.length * COLUMNS.length);
+          expect(values.count()).toBeLessThanOrEqual(fresh.length * COLUMNS.length * 2);
           expect(layout.count()).toBe(0);
-          reads.push(values.count());
+          if (top === 374) {
+            // one row of 34 px (10,000 rows; with 1,000,000 rows the scroll bar is scaled: a few rows) – not the view
+            expect(fresh.length).toBeLessThan(before.size / 2);
+          }
+          reads.push(values.count() / fresh.length);
           t.destroy();
         }
-        // the same work for 10,000 and 1,000,000 rows – ± one partly visible row (above 8,000,000 px the scroll bar is
-        // scaled: the same scrollTop shows another content offset)
-        expect(Math.abs(reads[1] - reads[0])).toBeLessThanOrEqual(COLUMNS.length);
+        // the same work per new row for 10,000 and 1,000,000 rows
+        expect(reads[1]).toBe(reads[0]);
       });
+
+    it('keepCellsOnScroll: false – every step builds all visible cells and the header row (as before 1.1.120)', async () => {
+      const t = await mount(10_000, direction, { keepCellsOnScroll: false });
+      await scrollTo(t.host, 340);
+      const renders = countRenders(t.scope);
+      const cells = countCellBuilds(t.host);
+      await scrollTo(t.host, 374);
+      expect(renders.count()).toBe(1);
+      expect(cells.count()).toBe(visibleBodyCells(t.host) + headerCells(t.host));
+    });
   });
 
   describe('repaint', () => {
@@ -198,6 +215,31 @@ describe.each(DIRECTIONS)('performance invariants (%s)', direction => {
       expect(t.scope.focusModel()?.getFocus()).toEqual([3, 1]);
       expect(renders.count()).toBeLessThanOrEqual(1);
       expect(layout.count()).toBe(0);
+    });
+
+    it('↓: no cell is built (since 1.1.120) – the focus frame is drawn on the kept rows', async () => {
+      const t = await mount(10_000, direction);
+      await userEvent.click(getCellDiv(t.host, 'body', 'center', 2, 1));
+      await nextFrame();
+      await nextFrame();
+      const cells = countCellBuilds(t.host);
+      await userEvent.keyboard('{ArrowDown}');
+      await nextFrame();
+      expect(t.scope.focusModel()?.getFocus()).toEqual([3, 1]);
+      expect(cells.count()).toBe(0);
+    });
+
+    it('a click on another row: no cell is built (since 1.1.120) – focus and selection are drawn on the kept rows', async () => {
+      const t = await mount(10_000, direction);
+      await userEvent.click(getCellDiv(t.host, 'body', 'center', 2, 1));
+      await nextFrame();
+      await nextFrame();
+      const cells = countCellBuilds(t.host);
+      await userEvent.click(getCellDiv(t.host, 'body', 'center', 7, 1));
+      await nextFrame();
+      await nextFrame();
+      expect(t.scope.focusModel()?.getFocus()).toEqual([7, 1]);
+      expect(cells.count()).toBe(0);
     });
 
     it('↓ at the bottom edge (the table scrolls): ≤ 2 renders (scroll + repaint), the row layout is kept', async () => {
@@ -428,6 +470,12 @@ describe.each(DIRECTIONS)('performance invariants: cover grid (%s)', direction =
 });
 
 /** Header cell divs currently in the DOM. */
+/** The row indexes of the body rows in the DOM (center area). */
+function bodyRowIndexes(host: HTMLElement): number[] {
+  return Array.from(host.querySelectorAll('.ge-table-body-center .ge-table-row-div'),
+    row => Number(row.getAttribute('data-row-index')));
+}
+
 function headerCells(host: HTMLElement): number {
   return host.querySelectorAll('.ge-table-header-west .ge-table-col-div, .ge-table-header-center .ge-table-col-div, '
     + '.ge-table-header-east .ge-table-col-div').length;

@@ -254,7 +254,8 @@ describe('click repaint and defaults', () => {
 describe('click repaint and mouse button', () => {
   it('a pending click repaint is held back while the button is down and runs after mouseup', async () => {
     const { host, scope, fm } = await mountSelectionTable('range', 'multi');
-    const repaint = vi.spyOn(scope, 'repaint');
+    // the render pass of the click (since 1.1.120 one that keeps the rows whose focus and selection are the same)
+    const repaint = vi.spyOn(scope, 'adjustAfterScrolling');
     const target = cell(host, 3, 1);
     target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));   // schedules the repaint (1 ms)
     expect(fm.getFocus()).toEqual([3, 1]);

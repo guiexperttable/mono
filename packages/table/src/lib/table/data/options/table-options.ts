@@ -164,6 +164,11 @@ export class TableOptions implements TableOptionsIf {
   focusFrame?: FocusFrameMode = undefined;
   /** A cover grid fills the whole width ({@link TableOptionsIf.coverGridFill}). Not set = off. @since 1.1.117 */
   coverGridFill?: boolean | Partial<CoverGridFillOptionsIf> = undefined;
+  /**
+   * Rows that stay visible keep their cells when the table scrolls or the selection changes
+   * ({@link TableOptionsIf.keepCellsOnScroll}). Not set = `true`. @since 1.1.120
+   */
+  keepCellsOnScroll?: boolean = undefined;
   /** Persistent filter row below the column titles ({@link TableOptionsIf.filterRow}). Not set = off. @since 1.1.114 */
   filterRow?: boolean | Partial<FilterRowOptionsIf> = undefined;
   /** Per-column filter menu popup ({@link TableOptionsIf.columnFilterMenu}). Not set = off. @since 1.1.114 */

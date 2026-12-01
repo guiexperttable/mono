@@ -18,7 +18,10 @@ afterEach(() => destroyAllTables());
  */
 function scrollRender(t: PerfTable, run: number) {
   const middle = Math.floor((t.viewport.scrollHeight - t.viewport.clientHeight) / 2);
-  t.viewport.scrollTop = run % 2 ? middle : middle + 3 * ROW_HEIGHT;
+  // a jump of more than the view: every visible row is built, for every n. (Until 1.1.119 the step was three rows –
+  // since 1.1.120 rows that stay keep their cells, and with a scaled scroll bar (large n) three scroll bar pixels
+  // rows are a jump anyway: small and large n did different work. One row: the scenario below.)
+  t.viewport.scrollTop = run % 2 ? middle : middle + t.viewport.clientHeight + 3 * ROW_HEIGHT;
   t.scope.onViewportScroll();
 }
 
@@ -42,6 +45,16 @@ describe('the work per step does not grow with the row count', () => {
     const { s, l } = await measureBoth(small, large, n => mountBig(n), (t, run) => scrollRender(t, run),
       { inner: 5 });
     report(task, 'scroll render, constant height', { small: { n: small, m: s }, large: { n: large, m: l } });
+    expectScalesFlat(s, l);
+  });
+
+  it('scroll step of one row (the rows that stay keep their cells, since 1.1.120): 10,000 → 10,000,000 rows', async ({ task }) => {
+    const [small, large] = [10_000, 10_000_000];
+    const { s, l } = await measureBoth(small, large, n => mountBig(n), (t, run) => {
+      const middle = Math.floor((t.viewport.scrollHeight - t.viewport.clientHeight) / 2);
+      t.api.scrollToPixel(0, t.scope.getBodyRowTop(Math.floor(middle / ROW_HEIGHT) + run % 2)); // exact: one row
+    }, { inner: 5 });
+    report(task, 'scroll step of one row', { small: { n: small, m: s }, large: { n: large, m: l } });
     expectScalesFlat(s, l);
   });
 

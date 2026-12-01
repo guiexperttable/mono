@@ -286,6 +286,34 @@ export class ConvenienceDomService {
     text: string = ""
   ): HTMLDivElement {
 
+    const div = this.prepareRowDiv(divScope, geo, rowIndex, areaIdent, sideIdent, text);
+    this.domService.appendChild(divScope.child, div);
+    return div;
+  }
+
+  /**
+   * The row div of a row – a new one or the (emptied) one the row had before – with its classes, position and
+   * attributes, but **not** put into the area: {@link addRowDiv} appends it, {@link insertAfter} puts it at its place
+   * between rows that are kept (since 1.1.120).
+   *
+   * @param {DivScope} divScope - the area (its `cache` holds the row divs by row index)
+   * @param {GeoData} geo - position and size, `geo.index` = the row index
+   * @param {number} rowIndex - the row index
+   * @param {AreaIdent} areaIdent - header, body or footer
+   * @param {SideIdent} sideIdent - west, center or east
+   * @param {string} [text] - a text for debugging
+   * @returns {HTMLDivElement} the row div
+   * @since 1.1.120
+   */
+  prepareRowDiv(
+    divScope: DivScope,
+    geo: GeoData,
+    rowIndex: number = -1,
+    areaIdent: AreaIdent,
+    sideIdent: SideIdent,
+    text: string = ""
+  ): HTMLDivElement {
+
     const cacheKey = geo.index ?? -1;
     const div = this.getDivOrCreateDiv(cacheKey, divScope);
 
@@ -311,9 +339,42 @@ export class ConvenienceDomService {
       this.domService.appendChild(div, textElement);
     }
     // -------------
-
-    this.domService.appendChild(divScope.child, div);
     return div;
+  }
+
+  /**
+   * Puts a child directly behind another child of the parent (`previous` undefined: at the start). A child that is
+   * already there is **not** moved: moving an element in the DOM drops the focus and the caret of an input in it and
+   * restarts its CSS transitions.
+   *
+   * @param {HTMLElement} parent - the parent element
+   * @param {HTMLElement} child - the element to place
+   * @param {HTMLElement} [previous] - the child it follows
+   * @since 1.1.120
+   */
+  insertAfter(parent: HTMLElement, child: HTMLElement, previous?: HTMLElement): void {
+    const before = (previous ? previous.nextSibling : parent.firstChild) as HTMLElement | null;
+    if (before === child) {
+      return;
+    }
+    this.insertBefore(parent, child, before);
+  }
+
+  /**
+   * Puts a child before another child of the parent (`null`: at the end) – with {@link DomServiceIf.insertBefore} if
+   * the DOM service has it, otherwise directly.
+   *
+   * @param {HTMLElement} parent - the parent element
+   * @param {HTMLElement} child - the element to insert or to move
+   * @param {HTMLElement | null} before - the child it is put in front of
+   * @since 1.1.120
+   */
+  insertBefore(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void {
+    if (this.domService.insertBefore) {
+      this.domService.insertBefore(parent, child, before);
+    } else {
+      parent.insertBefore(child, before);
+    }
   }
 
 

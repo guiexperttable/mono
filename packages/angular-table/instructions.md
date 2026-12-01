@@ -280,6 +280,14 @@ export class RendererTableComponent {
 Renderers built without Angular (implementing `CellRendererIf` from `@guiexpert/table`) are faster and work as
 well – see the core guide.
 
+**When the component is created (since 1.1.120).** Once when its row comes into view – it stays the same instance
+while the row is visible and is destroyed when the row leaves the view (or the table repaints: `repaint()`,
+`updateCells()`, sorting, filter). Scrolling, a click or an arrow key no longer create it again, so its state, a
+focused input and loaded images stay. Tell the table when your data changed (`tableApi.updateCells(...)`,
+`tableApi.repaint()`) – it no longer shows up by itself with the next scroll step. `[tableOptions]` with
+`keepCellsOnScroll: false` brings back the behaviour before 1.1.120 (every render pass creates every visible cell
+again). Details: core guide 6.1.
+
 ---
 
 ## 7. Sorting
@@ -422,6 +430,12 @@ export class MouseEventsDemo {   // the component class of the template above
 
 `mouseClicked` is emitted inside the Angular zone; `mouseMoved`, `scroll` and the other events are emitted outside
 of it – call `ChangeDetectorRef.detectChanges()` (or set a signal) if the template has to react.
+
+**Dragging out of the window (Tauri, Electron – since 1.1.119).** When the app hands a drag over to the operating
+system, the page gets no `mouseup`. Call `tableApi.releaseMouse()` right before the native drag starts
+(`tableApi.isMouseDown()` tells the state); the table also ends the press by itself with the next mouse movement
+without the button. Before 1.1.119 the table stayed "pressed" (no hover, a column followed the pointer). Details:
+general guide, section 6.5.
 
 ---
 

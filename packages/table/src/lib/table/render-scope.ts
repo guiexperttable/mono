@@ -83,6 +83,67 @@ interface ArgsRenderHeaderCellResizeHandle {
 }
 
 
+/** One side (west, center or east) of a drawn body row that may be kept by the next render pass (since 1.1.120). */
+interface RenderedRowSide {
+  div: HTMLDivElement;
+  /** Selection and focus of its cells as they are drawn ({@link RenderScope.bodyRowStateKey}). */
+  stateKey: string;
+  /** Editor, pending values … of its cells when they were built ({@link RenderScope.bodyRowEditorKey}). */
+  editorKey: string;
+  /** Custom classes and styles of its cells (`getCustomClassesAt`, `getCustomStyleAt`) by column, '' = none. */
+  customKeys: { [columnIndex: number]: string };
+  top: number;
+  /** The cleanup functions of its cells … */
+  cleanups: RendererCleanupFnType[];
+  /** … and the column of each (`updateCells()` replaces the content of one cell). */
+  cleanupColumns: number[];
+  /**
+   * `updateCells()` replaced the content of a cell that held more than its renderer draws (tree arrow, row checkbox,
+   * drag handle, detail toggle) or whose custom classes changed: the next pass builds the side (as every pass did
+   * before 1.1.120).
+   */
+  rebuild?: boolean;
+}
+
+/** A drawn body row: what must be the same for the next pass to keep it. */
+interface RenderedRow {
+  height: number;
+  lastRowOfModel: boolean;
+  /** The horizontal offset its center cells were built with. */
+  centerLeft: number;
+  /** The render pass that drew or kept it last. */
+  pass: number;
+  west?: RenderedRowSide;
+  center?: RenderedRowSide;
+  east?: RenderedRowSide;
+  /** Its cell with the keyboard focus (a kept cell does not report itself again). */
+  ariaFocused?: { element: HTMLDivElement; columnIndex: number };
+}
+
+/** What a body pass that records its rows knows about itself. */
+interface BodyPass {
+  id: number;
+  /** false: every row is built (the areas were emptied) */
+  keeping: boolean;
+  centerLeft: number;
+  /** The drawn columns of the center area. */
+  firstCenterColumn: number;
+  lastCenterColumn: number;
+  /** The row div of the previous row per side (new rows are put behind it). */
+  previous: { west?: HTMLDivElement; center?: HTMLDivElement; east?: HTMLDivElement };
+  selectionModel?: SelectionModelIf;
+  focusModel?: FocusModelIf;
+  focusFrame: boolean;
+  rowSelection: boolean;
+  /**
+   * Selection or focus changed since the last pass: the custom classes and styles of **every** kept cell are compared
+   * (a model may mark the active row or column in cells whose own selection did not change).
+   */
+  checkCustom: boolean;
+  /** A pass that ran inside this one (a renderer or a focus handler repainted the table) built all rows. */
+  interrupted?: boolean;
+}
+
 /** @category Internals */
 export class RenderScope extends EleScope {
 
@@ -209,6 +270,38 @@ export class RenderScope extends EleScope {
    * @since 1.1.99
    */
   tableSheet?: TableSheet;
+
+  /**
+   * The next render pass may keep the rows that did not change – set by the passes that only scroll or only change
+   * selection and focus ({@link renderKeepingRows}), read and cleared at the start of {@link adjustAfterScrolling}.
+   * Every other pass builds every cell, as before 1.1.120.
+   */
+  private keepRowsRequested = false;
+  /** A repaint was asked for but did not run yet ({@link invalidateRenderedRows}): the drawn rows may be outdated. */
+  private renderedRowsStale = false;
+  /** This pass keeps rows (and header/footer) that did not change. */
+  private keepRowsInPass = false;
+  /** The drawn body rows by row index – only while rows are recorded ({@link canRecordBodyRows}). */
+  private readonly renderedRows = new Map<number, RenderedRow>();
+  /** The last body pass recorded its rows (otherwise the rows in the DOM are unknown: build all). */
+  private renderedRowsRecorded = false;
+  /** Columns and widths of the last pass – another layout builds everything. */
+  private renderedLayoutKey = '';
+  /** Header and footer of the last pass: built for this key (horizontal offset, header focus). */
+  private renderedFixedAreas: { [key in 'header' | 'footer']?: { key: string; ariaFocused?: { element: HTMLDivElement; rowIndex: number; columnIndex: number } } } = {};
+  private renderPassId = 0;
+  private bodyPass?: BodyPass;
+  /** The row side whose cells are built now: their cleanup functions and custom classes are recorded in it. */
+  private buildingSide?: RenderedRowSide;
+  /** The horizontal offset of the center cells in this pass (see adjustColumnsToRowParent). */
+  private centerLeftOfPass = 0;
+  /**
+   * Selection or focus changed since the last render pass ({@link TableScope} sets it in `onSelectionChanged` and
+   * `onFocusChanged`) – see {@link BodyPass.checkCustom}.
+   */
+  protected selectionOrFocusChanged = true;
+  /** Focused cell, header focus and focus frame of the last pass (models that change without an event). */
+  private renderedFocusKey = '';
 
   /** Positions of the body rows (prefix sums of the heights + detail rows), see {@link getBodyRowLayout}. */
   private readonly bodyRowLayout = new RowLayout();
@@ -758,7 +851,78 @@ export class RenderScope extends EleScope {
       && this.getViewportScrollLeft() === this.renderedScrollLeft) {
       return;
     }
+    this.renderKeepingRows(); // only the position changed
+  }
+
+  /**
+   * A render pass for a change that touches **only** the scroll position, the selection, the focus or the focus frame:
+   * rows that stay visible and whose selection and focus are the same keep their cells (their renderers do not run,
+   * images are not loaded again, an input keeps focus and caret), header and footer are not built again. Everything
+   * else – data, columns, sizes, sorting, filter … – must call {@link repaint} or {@link repaintHard}.
+   *
+   * With `keepCellsOnScroll: false`, a body with col-/rowspans or a repaint that is still due
+   * ({@link invalidateRenderedRows}) it builds every cell like {@link repaint}.
+   *
+   * @since 1.1.120
+   */
+  renderKeepingRows(): void {
+    this.keepRowsRequested = true;
     this.adjustAfterScrolling();
+  }
+
+  /**
+   * Marks the drawn rows as outdated: the next render pass builds every cell, also a pass that would keep rows (a
+   * scroll step). Called where a repaint is asked for but runs later (the debounced repaint after a mouse click).
+   *
+   * @since 1.1.120
+   */
+  invalidateRenderedRows(): void {
+    this.renderedRowsStale = true;
+  }
+
+  /** `keepCellsOnScroll` (default true). */
+  private isKeepCellsEnabled(): boolean {
+    return this.tableOptions?.keepCellsOnScroll !== false;
+  }
+
+  /**
+   * Are the body rows recorded (and may they be kept)? Not with `keepCellsOnScroll: false`, and not with col-/rowspans
+   * in the body: span cells lie outside their rows and are positioned by the scroll offset.
+   */
+  private canRecordBodyRows(): boolean {
+    return this.isKeepCellsEnabled() && !this.colAndRowspanModels.body?.getRanges().length;
+  }
+
+  /** Columns and widths the rows are built for (all changes of them repaint – this is the safety net). */
+  private createLayoutKey(): string {
+    const model = this.tableModel;
+    const padding = model.getPadding();
+    return [model.getColumnCount(), model.getFixedLeftColumnCount(), model.getFixedRightColumnCount(),
+      this.areaBodyCenterGeo.width, this.areaBodyWestGeo.width, this.areaBodyEastGeo.width, padding.left, padding.right,
+      model.getContentWidthInPixel(), this.ariaSelectionKind, this.draggingTargetColumnIndex].join('|');
+  }
+
+  /** Header or footer: not built again by a pass that keeps rows if nothing it shows changed. */
+  private adjustFixedArea(areaIdent: 'header' | 'footer'): void {
+    const focus = areaIdent === 'header' ? this.headerFocus : undefined;
+    // the footer rows are numbered behind the body rows (aria-rowindex): rows appended without a render pass
+    const rows = areaIdent === 'footer' ? this.tableModel.getBodyModel().getRowCount() : 0;
+    const key = `${this.centerLeftOfPass}|${rows}|${focus ? `${focus[0]}/${focus[1]}/${this.isFocusFrameVisible()}` : ''}`;
+    const rendered = this.renderedFixedAreas[areaIdent];
+    if (this.keepRowsInPass && rendered?.key === key) {
+      const focused = rendered.ariaFocused;
+      if (focused) {
+        this.setAriaFocusedCell(focused.element, areaIdent, focused.rowIndex, focused.columnIndex);
+      }
+      return;
+    }
+    this.renderedFixedAreas[areaIdent] = undefined; // a renderer may throw: then the next pass builds it
+    this.adjustArea(areaIdent);
+    const f = this.ariaFocusedCell;
+    this.renderedFixedAreas[areaIdent] = {
+      key,
+      ariaFocused: f && f.area === areaIdent ? { element: f.element, rowIndex: f.rowIndex, columnIndex: f.columnIndex } : undefined,
+    };
   }
 
   /**
@@ -870,6 +1034,8 @@ export class RenderScope extends EleScope {
    * to the table's appearance and behavior after a scroll event occurs.
    */
   override adjustAfterScrolling() {
+    const keepRowsRequested = this.keepRowsRequested; // a nested pass (new row number width) builds everything
+    this.keepRowsRequested = false;
     this.beforeRenderPass();
     if (!this.adjustingRowNumberWidth && this.adjustRowNumberColumnWidth()) {
       // the fixed west area got wider or narrower: new geometry first (it renders the table again – once: the flag
@@ -938,12 +1104,39 @@ export class RenderScope extends EleScope {
     this.ariaSelectionKind = this.getAriaSelectionKind();
     this.ariaFocusedCell = undefined;
     this.renderedSpanCells.clear();
+    // the horizontal offset of the center cells (the same value as in adjustColumnsToRowParent)
+    this.centerLeftOfPass = this.snapToDevicePixel(
+      this.scrollFactorX * (this.areaBodyCenterGeo.width - this.tableModel.getContentWidthInPixel()));
+    const layoutKey = this.createLayoutKey();
+    this.keepRowsInPass = keepRowsRequested && !this.renderedRowsStale && this.isKeepCellsEnabled()
+      && layoutKey === this.renderedLayoutKey;
+    this.renderedLayoutKey = layoutKey;
+    this.renderedRowsStale = false;
+    this.renderPassId++;
+    if (!this.keepRowsInPass) {
+      this.renderedFixedAreas = {};
+    }
+    // a pass inside a pass (a renderer, or a focus handler called while an editor gets the focus, repaints the table):
+    // the outer pass goes on afterwards with its own state
+    const outerBodyPass = this.bodyPass;
+    const outerBuildingSide = this.buildingSide;
+    const outerKeepRows = outerBodyPass ? outerBodyPass.keeping : false;
     try {
       this.adjustBody();
-      this.adjustArea('footer');
-      this.adjustArea('header');
+      this.adjustFixedArea('footer');
+      this.adjustFixedArea('header');
+    } catch (e) {
+      this.renderedRowsStale = true; // a renderer threw: a row may be half built – the next pass builds everything
+      throw e;
     } finally {
       this.areaHeightsOfRenderPass = undefined;
+      this.keepRowsInPass = outerKeepRows;
+      this.bodyPass = outerBodyPass;
+      this.buildingSide = outerBuildingSide;
+      if (outerBodyPass) {
+        outerBodyPass.interrupted = true; // this pass built every row – the outer one keeps nothing and removes nothing
+        this.renderedRowsStale = true;    // … and the next pass builds everything (the outer row may be drawn twice)
+      }
     }
     this.updateHostAria();
 
@@ -1214,11 +1407,28 @@ export class RenderScope extends EleScope {
         cellRenderer = areaModel.getCellRenderer(rowIndex, columnIndex);
       }
 
+      // a recorded body row (since 1.1.120): the row may stay for a long time – the cleanup of the replaced content
+      // runs now (before: with the next render pass, which built every cell)
+      const side = area === 'body' ? this.findRenderedSide(rowIndex, cell) : undefined;
+      if (area !== 'body') {
+        // header and footer are not built by passes that keep rows: the next pass builds this one (its cleanup
+        // functions run, like before 1.1.120)
+        this.renderedFixedAreas[area] = undefined;
+      }
+      // what the table itself put into the cell is not drawn again here (as before) – the next pass builds the row
+      const builtIn = !!side && !!cell.querySelector(
+        '.ge-table-tree-arrow-div, input.ge-table-row-checkbox, .ge-table-row-drag-handle, .ge-table-detail-toggle');
       cell.innerText = '';
+      if (side) {
+        this.runSideCleanups(side, columnIndex);
+      }
       this.applyCssClasses(cell, cssClasses);
       if (cellRenderer) {
         fn = cellRenderer.render(cell, rowIndex, columnIndex, area, areaModel, value, this.dom.domService);
-        if (fn) {
+        if (fn && side) {
+          side.cleanups.push(fn);
+          side.cleanupColumns.push(columnIndex);
+        } else if (fn) {
           this.cleanupFunctions[area].push(fn);
         }
       } else {
@@ -1234,6 +1444,14 @@ export class RenderScope extends EleScope {
         for (const css in styles) {
           this.dom.domService.setStyle(cell, css, styles[css]); // own styles of the app: as given (no RTL mirroring)
         }
+      }
+      if (side) {
+        const custom = RenderScope.customKeyOf(classes, styles);
+        const before = side.customKeys[columnIndex] ?? '';
+        if (builtIn || (before !== '' && before !== custom)) {
+          side.rebuild = true; // classes of the old value are still on the cell
+        }
+        side.customKeys[columnIndex] = custom;
       }
     }
   }
@@ -1476,9 +1694,15 @@ export class RenderScope extends EleScope {
     const eastArea = this.getArea(areaIdent, 'east');
     const divHeight = this.areaHeightsOfRenderPass?.[areaIdent] ?? centerArea.child.clientHeight;
 
-    westArea.child.innerText = '';
-    centerArea.child.innerText = '';
-    eastArea.child.innerText = '';
+    // Body rows are recorded (since 1.1.120): a pass that only scrolls or only changes selection and focus keeps the
+    // rows that did not change – with their cells. Every other pass empties the areas and builds all rows, as before.
+    const recording = areaIdent === 'body' && this.canRecordBodyRows();
+    const keeping = recording && this.keepRowsInPass && this.renderedRowsRecorded;
+    if (!keeping) {
+      westArea.child.innerText = '';
+      centerArea.child.innerText = '';
+      eastArea.child.innerText = '';
+    }
     const left = 0;
     const width = this.areaBodyCenterGeo.width;
     const padding = this.tableModel.getPadding();
@@ -1490,6 +1714,13 @@ export class RenderScope extends EleScope {
       if (fn) {
         fn();
       }
+    }
+    if (areaIdent === 'body') {
+      if (!keeping) {
+        this.dropRenderedRows(); // their cells are gone: the cleanup functions run (once)
+      }
+      this.renderedRowsRecorded = recording;
+      this.bodyPass = recording ? this.createBodyPass(keeping) : undefined;
     }
     // A hidden header/footer (TableApi.setHeaderVisible / setFooterVisible) has the height 0 – render no rows,
     // otherwise the first row would overflow its 0 px area.
@@ -1555,6 +1786,16 @@ export class RenderScope extends EleScope {
             this.firstVisibleRowIndex = index;
             this.firstFullVisibleRowIndex = top < -this.pixelLimitForFullVisible ? (this.firstVisibleRowIndex + 1) : this.firstVisibleRowIndex;
           }
+        }
+
+        if (recording) {
+          this.renderRecordedBodyRow(areaModel, index, top, height, lastRowOfModel, westArea, centerArea, eastArea);
+          y = y + height + detailHeight;
+          if (y > divHeight) {
+            this.setLastVisibleBodyRow(index, y - detailHeight, divHeight);
+            break;
+          }
+          continue;
         }
 
         // center -------------------------------------------
@@ -1647,20 +1888,14 @@ export class RenderScope extends EleScope {
 
       if (y > divHeight) {
         if (areaIdent === 'body') {
-          // the row itself (without its detail row) decides whether it is fully visible
-          const rowBottom = y - detailHeight;
-          if (rowBottom <= 0 && this.firstVisibleRowIndex === -1) {
-            // only the detail row of a master above the viewport is visible (it fills the body): no row is visible
-            this.displayedRowCount = 0;
-          } else {
-            this.lastVisibleRowIndex = index;
-            this.lastFullVisibleRowIndex = ((divHeight - rowBottom) < -this.pixelLimitForFullVisible) ? index - 1 : index;
-            this.displayedRowCount = this.lastFullVisibleRowIndex - this.firstFullVisibleRowIndex + 1;
-          }
+          this.setLastVisibleBodyRow(index, y - detailHeight, divHeight);
         }
         break;
       }
     } // for
+    if (recording) {
+      this.removeRowsOutOfView();
+    }
     if (layout) {
       this.masterDetailService?.layoutVisible(visibleDetails);
     }
@@ -1718,6 +1953,487 @@ export class RenderScope extends EleScope {
       }
     }
     this.updateRowGroupRoles(westArea, centerArea, eastArea);
+  }
+
+  /** The loop over the body rows left the viewport at this row: last (fully) visible row, number of displayed rows. */
+  private setLastVisibleBodyRow(index: number, rowBottom: number, divHeight: number): void {
+    // the row itself (without its detail row) decides whether it is fully visible
+    if (rowBottom <= 0 && this.firstVisibleRowIndex === -1) {
+      // only the detail row of a master above the viewport is visible (it fills the body): no row is visible
+      this.displayedRowCount = 0;
+    } else {
+      this.lastVisibleRowIndex = index;
+      this.lastFullVisibleRowIndex = ((divHeight - rowBottom) < -this.pixelLimitForFullVisible) ? index - 1 : index;
+      this.displayedRowCount = this.lastFullVisibleRowIndex - this.firstFullVisibleRowIndex + 1;
+    }
+  }
+
+  /** What the body pass needs for every row – read once (selection and focus model, the drawn center columns). */
+  private createBodyPass(keeping: boolean): BodyPass {
+    const model = this.tableModel;
+    const firstCenter = model.getFixedLeftColumnCount();
+    const lastCenter = model.getColumnCount() - model.getFixedRightColumnCount() - 1;
+    // the columns adjustColumnsToRowParent() draws in the center (the same loop without drawing)
+    let first = -1;
+    let last = firstCenter - 1;
+    let x = this.centerLeftOfPass;
+    for (let c = firstCenter; c <= lastCenter; c++) {
+      const w = model.getColumnWidth(c);
+      if (w > 0 && x + w > 0) {
+        if (first < 0) first = c;
+        last = c;
+      }
+      x += w;
+      if (x > this.areaBodyCenterGeo.width) {
+        break;
+      }
+    }
+    const focusModel = this.getFocusModel?.();
+    const focusFrame = this.isFocusFrameVisible();
+    const focusKey = `${focusModel ? focusModel.getFocus().join('/') : ''}|${this.headerFocus ? this.headerFocus.join('/') : ''}|${focusFrame}`;
+    const checkCustom = keeping && (this.selectionOrFocusChanged || focusKey !== this.renderedFocusKey);
+    this.renderedFocusKey = focusKey;
+    this.selectionOrFocusChanged = false;
+    return {
+      id: this.renderPassId,
+      keeping,
+      checkCustom,
+      centerLeft: this.centerLeftOfPass,
+      firstCenterColumn: first < 0 ? firstCenter : first,
+      lastCenterColumn: last,
+      previous: {},
+      selectionModel: this.getSelectionModel?.(),
+      focusModel: this.headerFocus ? undefined : focusModel, // a focused header cell: no body focus drawn
+      focusFrame,
+      rowSelection: this.ariaSelectionKind === 'row',
+    };
+  }
+
+  /**
+   * What a row shows of the selection and the focus in the columns `from … to` – what changes without new data. The
+   * same key as when the row was drawn: the row is kept as it is. Another key: selection and focus are drawn again
+   * on the kept cells ({@link redecorateRowSide}).
+   */
+  private bodyRowStateKey(rowIndex: number, from: number, to: number): string {
+    const pass = this.bodyPass!;
+    let key = '';
+    const sm = pass.selectionModel;
+    if (sm) {
+      for (let c = from; c <= to; c++) {
+        const count = sm.getSelectionCount(rowIndex, c);
+        if (count > 0) key += `${c}:${count},`;
+      }
+      if (pass.rowSelection && sm.getSelectionCount(rowIndex, 0) > 0) key += 'R';
+    }
+    const fm = pass.focusModel;
+    if (fm) {
+      for (let c = from; c <= to; c++) {
+        if (fm.hasFocus(rowIndex, c)) key += `f${c}${pass.focusFrame ? '+' : ''}`;
+      }
+    }
+    return key;
+  }
+
+  /**
+   * What the **cells** of a row show beyond their data and that may change without a pass that builds everything: an
+   * open in-cell editor (`getEditRenderer`), the cell that owns the editor above it (`aria-owns`), pending values of a
+   * batch edit, a row that is dragged, an open detail row. Another key: the cells are built again.
+   */
+  private bodyRowEditorKey(rowIndex: number, from: number, to: number): string {
+    let key = '';
+    if (this.editorRenderer && this.editorRendererRow === rowIndex) {
+      key += `e${this.editorRendererColumn}`;
+    }
+    const editing = this.cellEditorService?.getCell();
+    if (editing && editing[0] === rowIndex) {
+      key += `o${editing[1]}:${this.cellEditorService!.getOwnedEditorId(rowIndex, editing[1]) ?? ''}`;
+    }
+    const batch = this.batchEditService;
+    if (batch?.hasPending()) {
+      for (let c = from; c <= to; c++) {
+        const pending = batch.getPendingAt(rowIndex, c);
+        if (pending) key += `p${c}:${pending.newValue}:${pending.error ?? ''}`;
+      }
+    }
+    if (this.rowDragService?.isDragSourceRow(rowIndex)) {
+      key += 'd';
+    }
+    if (this.masterDetailService?.isActive() && this.masterDetailService.isExpandedAt(rowIndex)) {
+      key += 'x';
+    }
+    return key;
+  }
+
+  /** Custom classes and styles of a cell as one text ('' = none) – see {@link RenderedRowSide.customKeys}. */
+  private static customKeyOf(classes: string[], styles: { [key: string]: string } | undefined): string {
+    let key = classes.length ? classes.join(' ') : '';
+    if (styles) {
+      for (const css in styles) {
+        key += `|${css}:${styles[css]}`;
+      }
+    }
+    return key;
+  }
+
+  /**
+   * Draws selection and focus of a kept row side again **without touching its cells** (their content, an `<img>`, an
+   * input with its focus stay): the selection backgrounds and the focus frame are replaced – at the places a pass that
+   * builds the row puts them –, the cells get their selection class, `aria-selected` and the row its `aria-selected`.
+   *
+   * @returns {boolean} false if that is not enough and the side must be built: a cell is missing, or the custom
+   *   classes or styles of a cell (`getCustomClassesAt`, `getCustomStyleAt`) changed – e.g. a model that marks the
+   *   selected row with a class of its own
+   */
+  private redecorateRowSide(
+    side: RenderedRowSide, sideIdent: SideIdent,
+    p: { areaModel: AreaModelIf; index: number; height: number; columnIndexStart: number; columnIndexEnd: number; verticalFixed: boolean }
+  ): boolean {
+    const pass = this.bodyPass!;
+    const div = side.div;
+    const rowIndex = p.index;
+    const areaModel = p.areaModel;
+    const backgroundClass = `ge-table-body-${sideIdent}-selected-range`;
+    const cells: HTMLDivElement[] = [];
+    const old: Element[] = [];
+    for (let child = div.firstElementChild; child; child = child.nextElementSibling) {
+      if (child.classList.contains('ge-table-col-div')) {
+        cells.push(child as HTMLDivElement);
+      } else if (child.classList.contains(backgroundClass) || child.classList.contains('ge-table-focus-border')) {
+        old.push(child);
+      }
+    }
+    // the drawn columns (the loop of adjustColumnsToRowParent) – first only checked: nothing changes if the side
+    // has to be built
+    const columns: number[] = [];
+    const lefts: number[] = [];
+    let x = p.verticalFixed ? 0 : pass.centerLeft;
+    for (let c = p.columnIndexStart; c <= p.columnIndexEnd; c++) {
+      const w = this.tableModel.getColumnWidth(c);
+      if (w > 0 && x + w > 0) {
+        const cell = cells[columns.length];
+        if (!cell || cell.getAttribute('data-col-index') !== `${c}`) {
+          return false;
+        }
+        const custom = RenderScope.customKeyOf(areaModel.getCustomClassesAt(rowIndex, c), areaModel.getCustomStyleAt(rowIndex, c));
+        if (custom !== (side.customKeys[c] ?? '')) {
+          return false;
+        }
+        columns.push(c);
+        lefts.push(x);
+      }
+      x += w;
+      if (x > this.areaBodyCenterGeo.width) {
+        break;
+      }
+    }
+    if (columns.length !== cells.length) {
+      return false;
+    }
+    for (const element of old) {
+      element.remove();
+    }
+    // a focus frame lies behind the borders of its cell: before the next cell, in the last column before the
+    // vertical border that ends the row
+    const tail = this.tableOptions.verticalBorderVisible ? div.lastElementChild as HTMLElement | null : null;
+    const ds = this.dom.domService;
+    const fm = pass.focusModel;
+    for (let i = 0; i < columns.length; i++) {
+      const c = columns[i];
+      const cell = cells[i];
+      const left = lefts[i];
+      const width = this.tableModel.getColumnWidth(c);
+      const cellSelected = this.renderSelectedBackgroundDiv(false, true, sideIdent, areaModel, rowIndex, c, div, left, 0, width, p.height, cell);
+      if (cellSelected) {
+        this.dom.addClass(backgroundClass, cell);
+      } else {
+        this.dom.removeClass(backgroundClass, cell);
+      }
+      if (this.ariaSelectionKind === 'cell') {
+        ds.setAttribute(cell, 'aria-selected', cellSelected ? 'true' : 'false');
+      }
+      if (fm?.hasFocus(rowIndex, c)) {
+        if (pass.focusFrame) {
+          const first = div.children.length;
+          this.dom.addFocusBorderDivs(div, { left, width, height: p.height, top: 0, index: c }, {}, !!areaModel.getTileLayout?.());
+          const before = cells[i + 1] ?? tail;
+          if (before) {
+            const frame = Array.from(div.children).slice(first) as HTMLElement[];
+            for (const border of frame) {
+              this.dom.insertBefore(div, border, before);
+            }
+          }
+        }
+        this.setAriaFocusedCell(cell, 'body', rowIndex, c);
+      } else if (cell.hasAttribute('id')) {
+        this.dom.removeAttribute(cell, 'id'); // it was the active cell (aria-activedescendant)
+      }
+    }
+    this.applyRowAria(div, 'body', areaModel, rowIndex); // aria-selected of a row selection
+    return true;
+  }
+
+  /**
+   * Draws a body row whose sides are recorded: a side that did not change (same height, same position of its cells,
+   * same selection and focus) keeps its row div with all cells – only `top` is set. Any other side is built (again)
+   * and put behind the row before it, so the order of the row divs stays the order of the rows.
+   */
+  private renderRecordedBodyRow(
+    areaModel: AreaModelIf, index: number, top: number, height: number, lastRowOfModel: boolean,
+    westArea: DivScope, centerArea: DivScope, eastArea: DivScope
+  ): void {
+    const pass = this.bodyPass!;
+    const model = this.tableModel;
+    const padding = model.getPadding();
+    const columnCount = model.getColumnCount();
+    const fixedLeft = model.getFixedLeftColumnCount();
+    const fixedRight = model.getFixedRightColumnCount();
+
+    let row = this.renderedRows.get(index);
+    const same = pass.keeping && !!row && row.height === height && row.lastRowOfModel === lastRowOfModel;
+    if (!row) {
+      row = { height, lastRowOfModel, centerLeft: pass.centerLeft, pass: pass.id };
+      this.renderedRows.set(index, row);
+    }
+    const focusedBefore = this.ariaFocusedCell;
+
+    this.renderRecordedRowSide(row, 'center', centerArea, same && row.centerLeft === pass.centerLeft, {
+      areaModel, index, top, height, lastRowOfModel, width: this.areaBodyCenterGeo.width,
+      columnIndexStart: fixedLeft, columnIndexEnd: columnCount - fixedRight - 1, verticalFixed: false,
+      keyFrom: pass.firstCenterColumn, keyTo: pass.lastCenterColumn,
+    });
+    if (padding.left > 0) {
+      this.renderRecordedRowSide(row, 'west', westArea, same, {
+        areaModel, index, top, height, lastRowOfModel, width: this.areaBodyWestGeo.width,
+        columnIndexStart: 0, columnIndexEnd: fixedLeft - 1, verticalFixed: true, keyFrom: 0, keyTo: fixedLeft - 1,
+      });
+    }
+    if (padding.right > 0) {
+      this.renderRecordedRowSide(row, 'east', eastArea, same, {
+        areaModel, index, top, height, lastRowOfModel, width: this.areaBodyEastGeo.width,
+        columnIndexStart: columnCount - fixedRight, columnIndexEnd: columnCount - 1, verticalFixed: true,
+        keyFrom: columnCount - fixedRight, keyTo: columnCount - 1,
+      });
+    }
+    row = this.renderedRows.get(index) ?? row; // (a pass inside this one recorded the row anew)
+    row.height = height;
+    row.lastRowOfModel = lastRowOfModel;
+    row.centerLeft = pass.centerLeft;
+    row.pass = pass.id;
+
+    // aria-activedescendant: a cell reports itself when it is built – a kept one is reported from the record
+    const focused = this.ariaFocusedCell;
+    if (focused && focused !== focusedBefore && focused.area === 'body' && focused.rowIndex === index) {
+      row.ariaFocused = { element: focused.element, columnIndex: focused.columnIndex };
+    } else if (row.ariaFocused) {
+      // in a side that was kept as it is (a side that is drawn again forgets it)
+      this.setAriaFocusedCell(row.ariaFocused.element, 'body', index, row.ariaFocused.columnIndex);
+    }
+  }
+
+  private renderRecordedRowSide(
+    startRow: RenderedRow, sideIdent: SideIdent, divScope: DivScope, keepable: boolean,
+    p: {
+      areaModel: AreaModelIf; index: number; top: number; height: number; lastRowOfModel: boolean; width: number;
+      columnIndexStart: number; columnIndexEnd: number; verticalFixed: boolean; keyFrom: number; keyTo: number;
+    }
+  ): void {
+    const pass = this.bodyPass!;
+    // the record of the row now (a pass inside this one – see BodyPass.interrupted – recorded all rows anew)
+    const row = this.renderedRows.get(p.index) ?? startRow;
+    const stateKey = this.bodyRowStateKey(p.index, p.keyFrom, p.keyTo);
+    const editorKey = this.bodyRowEditorKey(p.index, p.keyFrom, p.keyTo);
+    const kept = row[sideIdent];
+    // its focused cell reports itself again below (if it still has the focus)
+    const forgetFocusedCell = () => {
+      if (kept && row.ariaFocused && row.ariaFocused.element.parentNode === kept.div) {
+        row.ariaFocused = undefined;
+      }
+    };
+    if (keepable && kept && !kept.rebuild && !pass.interrupted && kept.editorKey === editorKey
+      && kept.div.parentNode === divScope.child) {
+      let same = kept.stateKey === stateKey;
+      if (!same) {
+        // only selection or focus changed: drawn again on the kept cells
+        pass.checkCustom = true; // (a model without change events: the rows below are checked, too)
+        forgetFocusedCell();
+        same = this.redecorateRowSide(kept, sideIdent, p);
+        if (same) {
+          kept.stateKey = stateKey;
+        }
+      } else if (pass.checkCustom) {
+        same = this.hasSameCustomKeys(kept, p);
+      }
+      if (same) {
+        if (kept.top !== p.top) {
+          this.dom.domService.setStyle(kept.div, 'top', `${p.top}px`);
+          kept.top = p.top;
+        }
+        pass.previous[sideIdent] = kept.div;
+        this.refocusInCellEditor(kept.div, p.index);
+        return;
+      }
+    }
+    forgetFocusedCell();
+    const geo = { left: 0, width: p.width, height: p.height, top: p.top, index: p.index };
+    const div = this.dom.prepareRowDiv(divScope, geo, p.index, 'body', sideIdent); // a div the row had: emptied
+    if (kept) {
+      this.runSideCleanups(kept); // after its cells left the document, like in a pass that builds everything
+      if (kept.div !== div) {
+        kept.div.remove();
+      }
+    }
+    const side: RenderedRowSide = { div, stateKey, editorKey, customKeys: {}, top: p.top, cleanups: [], cleanupColumns: [] };
+    row[sideIdent] = side;
+    this.dom.insertAfter(divScope.child, div, pass.previous[sideIdent]);
+    pass.previous[sideIdent] = div;
+    this.applyRowAria(div, 'body', p.areaModel, p.index);
+    this.buildingSide = side;
+    try {
+      this.adjustColumnsToRowParent({
+        areaIdent: 'body',
+        sideIdent,
+        areaModel: p.areaModel,
+        geo,
+        parent: div,
+        rowIndex: p.index,
+        columnIndexStart: p.columnIndexStart,
+        columnIndexEnd: p.columnIndexEnd,
+        verticalFixed: p.verticalFixed,
+        lastRowOfModel: p.lastRowOfModel
+      });
+    } finally {
+      this.buildingSide = undefined;
+    }
+    const rowNow = this.renderedRows.get(p.index);
+    const current = rowNow?.[sideIdent];
+    if (rowNow && current !== side) {
+      // a pass inside this one built the side again: the cells this pass added after it belong to that record
+      if (current) {
+        for (let i = 0; i < side.cleanups.length; i++) {
+          current.cleanups.push(side.cleanups[i]);
+          current.cleanupColumns.push(side.cleanupColumns[i]);
+        }
+        current.rebuild = true;
+      } else {
+        rowNow[sideIdent] = side;
+        side.rebuild = true;
+      }
+    }
+  }
+
+  /** The custom classes and styles of the drawn cells of a kept side are the ones they were built with. */
+  private hasSameCustomKeys(
+    side: RenderedRowSide,
+    p: { areaModel: AreaModelIf; index: number; columnIndexStart: number; columnIndexEnd: number; verticalFixed: boolean }
+  ): boolean {
+    let x = p.verticalFixed ? 0 : this.bodyPass!.centerLeft;
+    for (let c = p.columnIndexStart; c <= p.columnIndexEnd; c++) {
+      const w = this.tableModel.getColumnWidth(c);
+      if (w > 0 && x + w > 0) {
+        const custom = RenderScope.customKeyOf(p.areaModel.getCustomClassesAt(p.index, c), p.areaModel.getCustomStyleAt(p.index, c));
+        if (custom !== (side.customKeys[c] ?? '')) {
+          return false;
+        }
+      }
+      x += w;
+      if (x > this.areaBodyCenterGeo.width) {
+        break;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * An open in-cell editor (`getEditRenderer`) in a kept row gets the focus back, as it does when its cell is built
+   * (a click on another cell or on the scroll bar took it; the grid ignores the arrow keys while the editor is open).
+   */
+  private refocusInCellEditor(rowDiv: HTMLDivElement, rowIndex: number): void {
+    if (!this.editorRenderer || this.editorRendererRow !== rowIndex) {
+      return;
+    }
+    const cell = rowDiv.querySelector(`:scope > .ge-table-col-div[data-col-index="${this.editorRendererColumn}"]`);
+    const input = cell?.querySelector('input, select') as HTMLElement | null | undefined;
+    if (input && !input.contains(document.activeElement)) {
+      input.focus();
+    }
+  }
+
+  /** Calls the cleanup functions of the cells of a row side – once (the list is emptied first). */
+  private runSideCleanups(side: RenderedRowSide, columnIndex?: number): void {
+    if (columnIndex === undefined) {
+      const fns = side.cleanups;
+      side.cleanups = [];
+      side.cleanupColumns = [];
+      for (const fn of fns) {
+        fn();
+      }
+      return;
+    }
+    // the cleanup functions of one cell (updateCells() replaces its content)
+    const fns: RendererCleanupFnType[] = [];
+    for (let i = side.cleanups.length - 1; i >= 0; i--) {
+      if (side.cleanupColumns[i] === columnIndex) {
+        fns.unshift(side.cleanups[i]);
+        side.cleanups.splice(i, 1);
+        side.cleanupColumns.splice(i, 1);
+      }
+    }
+    for (const fn of fns) {
+      fn();
+    }
+  }
+
+  private runRowCleanups(row: RenderedRow): void {
+    // the order the sides are built in
+    if (row.center) this.runSideCleanups(row.center);
+    if (row.west) this.runSideCleanups(row.west);
+    if (row.east) this.runSideCleanups(row.east);
+  }
+
+  /** After the loop of a pass that keeps rows: the rows that were not drawn left the view. */
+  private removeRowsOutOfView(): void {
+    const pass = this.bodyPass!;
+    if (!pass.keeping || pass.interrupted) {
+      return; // the areas were emptied (by this pass or one inside it): every recorded row is a row in view
+    }
+    const gone: RenderedRow[] = [];
+    this.renderedRows.forEach((row, index) => {
+      if (row.pass !== pass.id) {
+        gone.push(row);
+        this.renderedRows.delete(index);
+      }
+    });
+    for (const row of gone) {
+      row.center?.div.remove();
+      row.west?.div.remove();
+      row.east?.div.remove();
+    }
+    for (const row of gone) {
+      this.runRowCleanups(row); // after the rows left the document
+    }
+  }
+
+  /** Forgets all recorded rows and calls the cleanup functions of their cells (the areas are emptied by the caller). */
+  private dropRenderedRows(): void {
+    if (!this.renderedRows.size) {
+      return;
+    }
+    const rows: RenderedRow[] = [];
+    this.renderedRows.forEach(row => rows.push(row));
+    this.renderedRows.clear();
+    for (const row of rows) {
+      this.runRowCleanups(row);
+    }
+  }
+
+  /** The recorded side of a body row that holds a cell div. */
+  private findRenderedSide(rowIndex: number, cell: HTMLElement): RenderedRowSide | undefined {
+    const row = this.renderedRows.get(rowIndex);
+    if (!row) {
+      return undefined;
+    }
+    const parent = cell.parentNode;
+    return row.center?.div === parent ? row.center : row.west?.div === parent ? row.west : row.east?.div === parent ? row.east : undefined;
   }
 
   /** Number of visible persistent filter rows (0 without filter row; overridden in {@link TableScope}). @since 1.1.114 */
@@ -2571,6 +3287,9 @@ export class RenderScope extends EleScope {
         this.dom.domService.setStyle(cell, css, styles[css]); // own styles of the app: as given (no RTL mirroring)
       }
     }
+    if (this.buildingSide && (classes.length || styles)) {
+      this.buildingSide.customKeys[index] = RenderScope.customKeyOf(classes, styles);
+    }
     return [cell, fn];
   }
 
@@ -2775,6 +3494,9 @@ export class RenderScope extends EleScope {
         }
       }
     }
+    this.dropRenderedRows();
+    this.renderedRowsRecorded = false;
+    this.renderedFixedAreas = {};
   }
 
   protected debounce(fn: () => void, delay: number = 1000) {
@@ -2979,7 +3701,8 @@ export class RenderScope extends EleScope {
     rowIndex: number,
     index: number,
     parent: HTMLDivElement,
-    left: number, top: number, width: number, height: number) {
+    left: number, top: number, width: number, height: number,
+    before?: HTMLElement) {
     let cellSelected = false;
     if (!skip && renderSelection && areaModel.isSelectable(rowIndex, index)) {
       if (this.getSelectionModel) {
@@ -2996,6 +3719,9 @@ export class RenderScope extends EleScope {
             this.dom.setStyle(div, 'top', `${top}px`);
             this.dom.setStyle(div, 'width', `${width}px`);
             this.dom.setStyle(div, 'height', `${height}px`);
+            if (before) {
+              this.dom.insertBefore(parent, div, before); // on a kept row: behind the cell, like in a new row
+            }
           }
         }
       }
@@ -3058,7 +3784,13 @@ export class RenderScope extends EleScope {
       this.dom.domService.setAttribute(div, 'aria-selected', cellSelected ? 'true' : 'false');
     }
     if (fn) {
-      this.cleanupFunctions[areaIdent].push(fn);
+      const side = this.buildingSide;
+      if (side) {
+        side.cleanups.push(fn); // a recorded body row: called when the row leaves the view or is built again
+        side.cleanupColumns.push(columnIndex);
+      } else {
+        this.cleanupFunctions[areaIdent].push(fn);
+      }
     }
   }
 

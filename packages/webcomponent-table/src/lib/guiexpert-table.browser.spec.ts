@@ -1,8 +1,8 @@
 // Smoke test of the Web Component in Chromium: data → tableReady → rows → click → new data → disconnect/re-connect.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { FormulaBar, SpreadsheetFactory, GeBatchEditEvent, GeDetailEvent, GeEditEvent, GeUndoEvent, GeModelChangeEvent, GeMouseEvent, GeRowDragEvent, GeStateChangeEvent, TableApi, TableModelAndOptions, TableOptions, TableScope } from '@guiexpert/table';
-import type { DetailRenderContextIf, TableModelAndOptionsIf, TableModelIf } from '@guiexpert/table';
+import { ColumnDef, TableFactory, px100, FormulaBar, SpreadsheetFactory, GeBatchEditEvent, GeDetailEvent, GeEditEvent, GeUndoEvent, GeModelChangeEvent, GeMouseEvent, GeRowDragEvent, GeStateChangeEvent, TableApi, TableModelAndOptions, TableOptions, TableScope } from '@guiexpert/table';
+import type { CellRendererIf, DetailRenderContextIf, TableModelAndOptionsIf, TableModelIf } from '@guiexpert/table';
 import { GuiexpertTable } from './guiexpert-table';
 import {
   bodyCell, cellOf, clickDetailToggle, coverGridRightGap, createCoverGridFillModelAndOptions, detailRowsOf, createFillModelAndOptions, dragFillHandle, createGroupedModel, createHost, createModel, createPivotModel, createRowDragModel, dragRow, groupLabels, isDestroyed, nextFrame, overlayKind, pivotTotals, removeHosts, rowTexts, tableCount, dblClickResizeHandle, dblClickBodyCell
@@ -40,6 +40,39 @@ function data(tableModel: TableModelIf, tableOptions = new TableOptions()): Tabl
 }
 
 describe('GuiexpertTable (Web Component)', () => {
+
+  it('cells of rows that stay visible are kept while scrolling: an element a renderer created is the same (since 1.1.120)', async () => {
+    const { el } = createTableElement();
+    const created: number[] = [];
+    const renderer: CellRendererIf = {
+      render(cell: HTMLDivElement, rowIndex: number) {
+        const img = document.createElement('img');
+        img.alt = `picture ${rowIndex}`;
+        cell.appendChild(img);
+        created.push(rowIndex);
+        return undefined;
+      },
+    };
+    el.data = data(TableFactory.createTableModel({
+      rows: Array.from({ length: 300 }, (_, i) => ({ id: i, name: 'Name ' + i })),
+      columnDefs: [
+        ColumnDef.create({ property: 'id', headerLabel: 'Picture', width: px100, bodyRenderer: renderer }),
+        ColumnDef.create({ property: 'name', headerLabel: 'Name', width: px100 }),
+      ],
+    }));
+    await nextFrame();
+    const image = () => el.querySelector('.ge-table-row-div[data-row-index="5"] img');
+    const img = image()!;
+    expect(img).toBeTruthy();
+    created.length = 0;
+
+    el.querySelector<HTMLElement>('.ge-table-scroll-viewport')!.scrollTop = 2 * 34;
+    await nextFrame();
+
+    expect(image()).toBe(img);
+    expect(created.includes(5)).toBe(false); // only the rows that came into view were rendered
+    expect(created.length).toBeGreaterThan(0);
+  });
 
   it('column drag events: "columnResizeStart" / "columnResizeEnd" (bubbling) for a double click on the handle (since 1.1.110)', async () => {
     const { host, el } = createTableElement();

@@ -6,9 +6,10 @@ import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
-import { FormulaBar, SpreadsheetFactory, TableApi, TableOptions, TableScope } from '@guiexpert/table';
+import { ColumnDef, FormulaBar, SpreadsheetFactory, TableApi, TableFactory, TableOptions, TableScope, px100 } from '@guiexpert/table';
 import type { GeBatchEditEvent, GeDetailEvent, GeEditEvent, GeUndoEvent, GeModelChangeEvent, GeMouseEvent, GeRowDragEvent, GeStateChangeEvent } from '@guiexpert/table';
 import { GuiexpertTable } from './guiexpert-table';
+import { ComponentRendererWrapper } from './component-renderer-wrapper';
 import { DetailComponentRendererWrapper } from './detail-component-renderer-wrapper';
 import type { DetailComponentProps } from './detail-component-renderer-wrapper';
 import {
@@ -45,6 +46,41 @@ afterEach(() => {
 });
 
 describe('GuiexpertTable (React)', () => {
+
+  it('a React component in a cell keeps its state while its row is visible – scrolling does not mount it again (since 1.1.120)', async () => {
+    const unmounted = vi.fn();
+    function Counter({ rowIndex }: { rowIndex: number }) {
+      const [clicks, setClicks] = useState(0);
+      useEffect(() => () => unmounted(rowIndex), [rowIndex]);
+      return <button className="cell-btn" tabIndex={-1} onClick={() => setClicks(c => c + 1)}>{`row ${rowIndex}: ${clicks}`}</button>;
+    }
+    const tableModel = TableFactory.createTableModel({
+      rows: Array.from({ length: 300 }, (_, i) => ({ id: i, name: 'Name ' + i })),
+      columnDefs: [
+        ColumnDef.create({ property: 'id', headerLabel: 'Id', width: px100, bodyRenderer: new ComponentRendererWrapper(Counter) }),
+        ColumnDef.create({ property: 'name', headerLabel: 'Name', width: px100 }),
+      ],
+    });
+    const tableOptions = { ...new TableOptions(), resizeEventDebounceDelay: 10 };
+    const host = mount(<GuiexpertTable tableModel={tableModel} tableOptions={tableOptions} />);
+    await nextFrame();
+    await new Promise(resolve => setTimeout(resolve, 60)); // the first resize callback repaints (builds every cell)
+    const button = () => host.querySelector<HTMLButtonElement>('.ge-table-row-div[data-row-index="5"] .cell-btn');
+    await vi.waitFor(() => expect(button()?.textContent).toBe('row 5: 0'));
+    const element = button()!;
+    act(() => element.click());
+    expect(element.textContent).toBe('row 5: 1');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    unmounted.mockClear(); // the components of the first render pass (replaced by the resize repaint)
+
+    host.querySelector<HTMLElement>('.ge-table-scroll-viewport')!.scrollTop = 2 * 34; // rows 0 and 1 leave
+    await nextFrame();
+    await new Promise(resolve => setTimeout(resolve, 20)); // the wrapper unmounts deferred
+
+    expect(button()).toBe(element);                     // before 1.1.120: a new component, "row 5: 0"
+    expect(element.textContent).toBe('row 5: 1');
+    expect(unmounted.mock.calls.map(c => c[0]).sort()).toEqual([0, 1]);
+  });
 
   it('column drag events: a double click on the resize handle reports columnResizeStart/End (since 1.1.110)', async () => {
     const starts: unknown[] = [];

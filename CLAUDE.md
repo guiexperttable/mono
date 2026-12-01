@@ -194,8 +194,36 @@ LicenseManager.getInstance().setLicenseKey(key); // optional, setzt nur ein <met
   das Scroll-Event eines gekappten Balkens nicht zeichnet). Nicht bei Zeilennummern, Summen-Footer, berechneten Spalten,
   Master/Detail, Spannen oder wenn der senkrechte Balken kommt/geht. `ColAndRowspanModel.updateForInsertedRows` scannt
   nur neue Zeilen (`AbstractAreaModel.getMaxColspan()` meldet 31 → `init()` lief sonst je Zeilenzahl über alle Zeilen).
-- DOM wird pro Render neu aufgebaut (`innerText = ''`); Renderer können Cleanup-Funktionen zurückgeben
-  (`RendererCleanupFnType`), die vor dem nächsten Render aufgerufen werden (`cleanupFunctions[area]`).
+- **Zellen sichtbarer Zeilen bleiben** (seit 1.1.120, Prompt 029, Design `prompts/029-zellen-beim-scrollen-behalten.design.md`,
+  Option `keepCellsOnScroll`, Vorgabe `true`): Body-Zeilen werden je Durchgang **gemerkt** (`RenderScope.renderedRows`:
+  je Seite Zeilen-Div, `stateKey` = Auswahl/Fokus wie gezeichnet, `editorKey` = Editor, vorgemerkte Werte, Drag-Quelle,
+  offenes Detail, `customKeys` = eigene Klassen/Styles je Spalte, Cleanups je Zelle). **Weiße Liste**: nur ein Durchgang
+  über `renderKeepingRows()` darf behalten – `onViewportScroll`, `scrollToPixel`, `ensureColumnIsVisible`, `showBodyRow`
+  und die Wege, die nur Auswahl/Fokus ändern (Klick-Repaint `debounceRepaint(true)`, `changeFocusCell`, `setFocusCell`,
+  `extendSelectionTo`, Ziehen einer Bereichsauswahl, Kachel-Navigation, `SelectionService.onActionTriggered`,
+  `setHeaderFocus`, `setKeyboardModality`). **Jeder andere Durchgang** (`repaint()`, `repaintHard()`, direktes
+  `adjustAfterScrolling()`) leert die Bereiche und baut alles wie bisher – neue Wege, die Daten, Spalten oder Größen
+  ändern, rufen also weiter `repaint()`/`repaintHard()`. In einem behaltenden Durchgang: gleiche Höhe,
+  `lastRowOfModel`, waagerechter Versatz (nur center), `editorKey`, `stateKey` → nur `top`; anderer `stateKey` →
+  `redecorateRowSide` zeichnet Auswahl-Hintergründe, Fokusrahmen, `aria-selected` **an den behaltenen Zellen** neu
+  (an denselben DOM-Stellen wie ein Neubau; ändern sich eigene Klassen/Styles einer Zelle, wird die Seite gebaut);
+  neue Zeilen kommen per `ConvenienceDomService.prepareRowDiv` + `insertAfter` an ihre Stelle (behaltene Divs werden
+  **nie** umgehängt – Fokus/Cursor), Zeilen außerhalb der Sicht werden entfernt, ihre Cleanups laufen einmal. Kopf und
+  Fuß werden übersprungen, wenn ihr Schlüssel (waagerechter Versatz, Header-Fokus) gleich ist (`adjustFixedArea`).
+  `invalidateRenderedRows()` = der nächste Durchgang baut alles: `debounceRepaint(false)` (ein Repaint ist angefordert,
+  läuft aber später), `TableApi.setRows/addRows/addRowsAt/removeRows/updateRows` (ändern Daten ohne Repaint). Nicht
+  gemerkt: Body mit Col-/Rowspans. Hat sich Auswahl/Fokus seit dem letzten Durchgang geändert (`selectionOrFocusChanged`
+  aus `onSelectionChanged`/`onFocusChanged`), werden die `customKeys` aller behaltenen Seiten verglichen (Modelle, die
+  die aktive Zeile/Spalte markieren). `rerenderCellContent` markiert eine Seite zum Neubau (`rebuild`), wenn es
+  Eingebautes (Baumpfeil, Checkbox, Griff, Schalter) gelöscht hat, und lässt Kopf/Fuß vom nächsten Durchgang bauen.
+  Ein Durchgang im Durchgang (`BodyPass.interrupted`) und ein werfender Renderer → der nächste Durchgang baut alles.
+  **Neuer Zell-Zustand, der beim Zellbau gezeichnet wird und sich ohne vollen
+  Durchgang ändern kann, gehört in `bodyRowEditorKey` (Neubau) oder `bodyRowStateKey` + `redecorateRowSide` (Nachzeichnen).**
+  Orakel-Tests: `keep-cells-on-scroll.browser.spec.ts` (`mountPair` – DOM gleich einer Tabelle mit
+  `keepCellsOnScroll: false`).
+- Volle Durchgänge bauen das DOM neu auf (`innerText = ''`); Renderer können Cleanup-Funktionen zurückgeben
+  (`RendererCleanupFnType`): je gemerkter Zeile einmal, wenn sie die Sicht verlässt oder neu gebaut wird (auch
+  `updateCells` → sofort für die ersetzte Zelle), sonst je Bereich vor dem nächsten Render (`cleanupFunctions[area]`).
 - Col-/Rowspan-Zellen werden am Ende separat gezeichnet (`drawBigCell`), um „halb abgeschnittene" Zellen zu vermeiden.
 - Sichtbarkeits-Infos: `api.getFirstVisibleRowIndex()`, `getLastFullVisibleRowIndex()`, `getDisplayedRowCount()`.
 - Showcase „Large dataset" rendert **2 Mio. Zeilen** (`createLargeModelAndOptions(2_000_000)`).
@@ -283,6 +311,22 @@ LicenseManager.getInstance().setLicenseKey(key); // optional, setzt nur ein <met
   neu auf – vorher las der Frame den Zeilenindex des alten Elements (Bereichsauswahl zur falschen Zeile, Klick
   verschluckt; Test `live-append/live-append-drag.realmouse.browser.spec.ts`). Strg+A, Strg+C kopiert
   den sichtbaren Body, gedeckelt durch `CopyService.maxCopyCells`.
+- **Druck ohne `mouseup` (seit 1.1.119, Prompt 028)**: nimmt das System die Maus (nativer Drag aus Tauri/Electron,
+  HTML5-Drag aus einer Zelle, Systemdialog), kommt das `mouseup` nie an – vorher blieb `MouseHandler.mouseDown`/
+  `dragging` stehen (kein Hover, Bereichsauswahl und Spalten-Drag ohne Taste, nächstes `mousedown` ignoriert, Live-Daten
+  folgten nicht). Jetzt: `onMouseDown` merkt sich die Taste als Maske (`pressButtons`: 0 → 1, 1 → 4, 2 → 2) und hängt
+  je Druck Listener an Dokument/Fenster (`listenToPress`, eigener `AbortController`, weg mit `mouseup`/Ende/`destroy`):
+  `mouseup`, `mousemove` (Capture; Taste fehlt in `evt.buttons` → `isPressLost`), `pointercancel`, nicht verhindertes
+  `dragstart`, Fenster-`blur`; dazu das nächste `mousedown` derselben Taste. Alle rufen **eine** Funktion
+  `MouseHandler.releaseMouse(evt?)` (= `tableApi.releaseMouse()`; `tableApi.isMouseDown()` = `isButtonDown()`): Zustand
+  zuerst, dann `TableScope.mousePressLost()` – Spalten-Resize/-Move **abbrechen** wie Escape (`cancelColumnDrag`, Ende
+  mit `type: "cancel"`), Bereichsauswahl bleibt, kein `mouseClicked` (`pressedCell` weg), `repaintAfterMouseUp`
+  nachgeholt, `onMouseDraggingEnd` genau einmal, wenn ein Zug lief (letzte Position **mit** Taste). `pressLostCount`
+  beendet einen laufenden Drag-Frame, wenn der `onMouseDragging`-Handler `releaseMouse()` ruft. Dieselbe Prüfung in
+  `RowDragService`, `FillHandleService`, `FormulaAssist` (`pointermove` mit `buttons === 0` → Abbruch). **Synthetische
+  Züge in Specs brauchen `buttons: 1`** (`mousemove`, `pointermove`) – kein `isTrusted`-Sonderweg. Spec
+  `mouse-press-lost.realmouse.browser.spec.ts` (verlorenes `mouseup` = Capture-Listener am `window` mit
+  `stopImmediatePropagation`; auch WebKit). Folgepunkt Pointer-Events + `setPointerCapture`: `TODO.md`.
 - Tastatur: `ShortcutService` + `ActionId` (`COPY_2_CLIPBOARD`, `START_EDITING`, `TOGGLE_SELECTION`, `SELECT_ALL`,
   `DESELECT_ALL`, `NAVIGATE_*`), Mappings für Windows/OSX, überschreibbar über `shortcutActionIdMapping`.
   Mapping-Schlüssel werden mit `harmonizeShortcut` normalisiert („ctrl+c“, „meta+c“ = „cmd c“, „arrowup“ = „up“).
@@ -780,7 +824,7 @@ seit 1.1.91 `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `ariaTexts`, seit 
 `stateChangedDebounceDelay`, seit 1.1.95 `rowDragOptions`, seit 1.1.96 `fillHandle`, `batchEdit`, seit 1.1.97 `masterDetail`,
 seit 1.1.98 `direction`, seit 1.1.99 `editing`, `clipboard`, `undo`, `cellFormulas`, `spreadsheet`, seit 1.1.110
 `columnAutoWidth`, seit 1.1.114 `filterRow`, `columnFilterMenu`, `columnFilter`, `columnFilterTexts`, seit 1.1.115
-`focusFrame`, seit 1.1.117 `coverGridFill`.
+`focusFrame`, seit 1.1.117 `coverGridFill`, seit 1.1.120 `keepCellsOnScroll`.
 Muster: `const opts = { ...new TableOptions(), hoverColumnVisible: false, ... }`.
 
 ---

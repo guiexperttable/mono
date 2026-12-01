@@ -1,5 +1,5 @@
 // Visual regression (prompt 026, stage 2): pictures of a few showcases and training demos in light and dark, compared
-// with baselines/<platform>/ (toHaveScreenshot, maxDiffPixelRatio 0.01 – playwright.config.ts).
+// with baselines/<platform>/ (toHaveScreenshot, maxDiffPixelRatio 0.001 – playwright.config.ts).
 //
 //   pnpm test:e2e:visual     compare
 //   pnpm test:e2e:update     rewrite the baselines of this platform (check the diff in git before committing)

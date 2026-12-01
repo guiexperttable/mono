@@ -64,8 +64,10 @@ Never part of `pnpm test:e2e`.
   workflow `e2e.yml` by hand with `update_baselines`, download the artifact `e2e-baselines-linux-ci`, commit it as
   `apps/e2e/baselines/linux-ci/`.
 - **Stable pages** (`visual.ts`): `prepareStablePage` (theme over `localStorage.theme`, a seeded `Math.random`),
-  `gotoWithFonts` (a showcase is loaded twice: on the first load the web font may arrive after the table has measured
-  its texts), no hover. **No fake clock** (`page.clock`): the core measures with `Date.now()` and works in animation
+  `gotoWithFonts` (a table that is built before its web font is loaded measures the fallback font – the row number
+  column of `large` is 83 instead of 85 px; the init script notes that for every table, the page is loaded again until
+  no table was built too early, at most 5 times, then a clear error), `settle` refuses a picture of such a table, no
+  hover. **No fake clock** (`page.clock`): the core measures with `Date.now()` and works in animation
   frames – frozen, a context menu never opens; with the emulated `requestAnimationFrame` a dragged range selection
   ended too early in 10 of 30 runs under load. Live pages (`logtail`, `crypto`, `fps`, the `live-*` demos) are left out.
 - A red test attaches expected, actual and diff to the report (`pnpm --filter e2e report`).

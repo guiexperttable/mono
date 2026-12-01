@@ -6,7 +6,7 @@
 // specs/targets.spec.ts fails until it has one.
 import type { Locator, Page } from '@playwright/test';
 import { appUrl } from './apps.mjs';
-import { prepareStablePage, settle, type Theme } from './visual.ts';
+import { fontsReady, prepareStablePage, settle, type Theme } from './visual.ts';
 
 type Cell = [row: number, col: number];
 
@@ -100,6 +100,7 @@ export async function showTrainingDemo(page: Page, name: string, theme: Theme): 
   await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important }' });   // only with E2E_DEV
   const demo = page.locator(`.training-demo[data-demo="${name}"]`);
   await demo.scrollIntoViewIfNeeded();
+  await fontsReady(page);                               // the demo is built by the click: it measures with the web font
   await demo.locator('.td-run').click();
   await page.waitForSelector(`.training-demo[data-demo="${name}"][data-ready]`, { timeout: 30_000 });
   await page.waitForTimeout(step.wait ?? 500);

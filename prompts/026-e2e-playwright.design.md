@@ -158,8 +158,15 @@ Core-Code, kein Versionssprung, Lockfile unverändert.
   laufender Fake-Uhr (`clock.install`, emuliertes `requestAnimationFrame`) endete die gezogene Bereichsauswahl von
   `selection-and-copy` unter Last in 10 von 30 Läufen zu früh (ohne: 0 von 30). Kein Bild zeigt das heutige Datum.
   Stattdessen `Math.random` mit Seed (37 Showcases erzeugen Daten zufällig) und Showcases zweimal laden
-  (`gotoWithFonts`: kommt die Webschrift nach der Textmessung, ist die Zeilennummern-Spalte von `large` 1 px breiter –
-  5 von 30 Läufen).
+  (`gotoWithFonts`: kommt die Webschrift nach der Textmessung, ist die Zeilennummern-Spalte von `large` 83 statt
+  85 px breit – 5 von 30 Läufen). **Nachtrag 01.12.2026:** „zweimal laden“ entscheidet den Wettlauf nicht – nach einem
+  vollen `ci:local --e2e` verlor ihn auch die Schrift aus dem Cache (`showcase large light`, 25.527 Pixel, der
+  Release-Block von 1.1.121 brach ab). Jetzt wird geprüft statt gehofft: das Init-Skript von `prepareStablePage`
+  notiert je Tabelle, ob `document.fonts.check()` beim Bau wahr war (MutationObserver, läuft im Microtask nach dem
+  Skript, das die Tabelle baut); `gotoWithFonts` lädt neu, bis keine Tabelle zu früh gebaut wurde (höchstens 5-mal,
+  dann Fehler mit Klartext), `settle` verweigert das Bild sonst, `showTrainingDemo` wartet vor dem Klick auf
+  `document.fonts.ready`. Belegt mit verzögerter Schrift (0/1/3 Ladevorgänge → 85 px, immer → Fehler bei 83 px) und
+  300 Bildern unter CPU-Last.
 - Toleranz `maxDiffPixelRatio` **0,001** statt 0,01: mit 0,01 (14.400 Pixel) blieb ein geändertes Wort im Hinweistext
   grün. 300 Wiederholungen (10 × 30, 5 Worker) ohne Fehlalarm.
 - Ein Viewport für Regression **und** Poster (1440 × 1000, wie die Poster schon immer): das Regressionsbild einer

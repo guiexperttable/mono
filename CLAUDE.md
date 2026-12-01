@@ -1020,8 +1020,10 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
   Baselines **je Plattform** eingecheckt (`baselines/macos-local/`, `baselines/linux-ci/` – wie `perf/baseline.json`,
   `E2E_BASELINE` überschreibt); Plattform ohne Baselines = übersprungen, einzelnes fehlendes Bild = rot. Stabil durch
   `visual.ts`: `prepareStablePage` (Theme über `localStorage.theme`, `Math.random` mit Seed) und `gotoWithFonts`
-  (Showcase zweimal laden – beim ersten Laden kann die Webschrift nach der Textmessung der Tabelle kommen: Breite der
-  Zeilennummern-Spalte 1 px anders). **Keine gefälschte Uhr** (`page.clock`): der Core misst mit `Date.now()` (Throttle,
+  (wird eine Tabelle gebaut, bevor ihre Webschrift geladen ist, misst sie die Ersatzschrift: Zeilennummern-Spalte von
+  `large` 83 statt 85 px. Das Init-Skript merkt das je Tabelle – `tablesBuiltBeforeFont`; die Seite wird neu geladen,
+  bis keine Tabelle zu früh gebaut wurde, höchstens 5-mal, dann klarer Fehler; `settle` verweigert das Bild einer zu
+  früh gebauten Tabelle. „Zweimal laden“ ohne Prüfung reichte nicht: 1 von 30 Bildern nach `ci:local --e2e`). **Keine gefälschte Uhr** (`page.clock`): der Core misst mit `Date.now()` (Throttle,
   Doppelklick, Kontextmenü-Sperre) und arbeitet in Animation-Frames – eingefroren fehlt das Kontextmenü, mit emuliertem
   `requestAnimationFrame` endete eine gezogene Bereichsauswahl unter Last in 10 von 30 Läufen zu früh. Live-Seiten (`logtail`, `crypto`, `fps`, `live-*`) sind ausgenommen. (2) `posters` (`specs/posters.spec.ts`):
   die Poster der `<LiveDemo>`s; **eine** Tabelle `training-demos.ts` (`TRAINING_DEMOS`, Schritte je Demo,

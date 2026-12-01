@@ -782,11 +782,12 @@ je ~30 s).
 - [x] Toleranz: mit `maxDiffPixelRatio: 0.01` (14.400 Pixel) blieb ein geändertes Wort grün → **0,001**; 300
       Wiederholungen unter Last ohne Fehlalarm. Nach den ersten CI-Wochen prüfen, ob das auch für `linux-ci` hält.
 - [ ] **Core/Website: Spaltenbreiten werden mit der Ersatzschrift gemessen, wenn die Webschrift später lädt** –
-      gefunden als schwankendes Bild von `large` (5 von 30 Läufen unter Last): die Zeilennummern-Spalte ist dann 1 px
-      breiter bzw. schmaler, und sie korrigiert sich nicht (gemessen wird nur, wenn sich der Text der größten Nummer
+      gefunden als schwankendes Bild von `large` (5 von 30 Läufen unter Last): die Zeilennummern-Spalte ist dann 83
+      statt 85 px breit, und sie korrigiert sich nicht (gemessen wird nur, wenn sich der Text der größten Nummer
       ändert). Dasselbe gilt vermutlich für `autoResizeColumns`. Idee: nach `document.fonts.ready` einmal neu messen
-      (`RenderScope.adjustRowNumberColumnWidth`) – roter Vitest-Test zuerst. Die Regression lädt Showcases deshalb
-      zweimal (`gotoWithFonts`).
+      (`RenderScope.adjustRowNumberColumnWidth`) – roter Vitest-Test zuerst. Die Regression prüft deshalb je Tabelle,
+      ob die Schrift beim Bau geladen war, und lädt sonst neu (`gotoWithFonts`, `tablesBuiltBeforeFont` in
+      `apps/e2e/visual.ts`) – fällt mit dem Core-Fix weg.
 - [ ] Playwrights Fake-Uhr (`page.clock.install`) emuliert `requestAnimationFrame`: eine gezogene Bereichsauswahl
       endete damit unter Last zu früh (10 von 30). Nicht verwenden; falls doch einmal nötig, vorher klären, ob der Core
       beim `mouseup` die letzte Mausposition verliert, wenn der Drag-Frame noch aussteht.

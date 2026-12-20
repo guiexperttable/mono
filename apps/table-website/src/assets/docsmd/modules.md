@@ -573,7 +573,9 @@
 - [getAreaIdentByString](modules.md#getareaidentbystring)
 - [getEntityName](modules.md#getentityname)
 - [getFillRange](modules.md#getfillrange)
+- [getFilterPlaceholder](modules.md#getfilterplaceholder)
 - [getInsertBeforeIndex](modules.md#getinsertbeforeindex)
+- [getInvalidFilterText](modules.md#getinvalidfiltertext)
 - [getLeadingRowNumberColumnCount](modules.md#getleadingrownumbercolumncount)
 - [getLogicalScrollLeft](modules.md#getlogicalscrollleft)
 - [getPasteSize](modules.md#getpastesize)
@@ -2417,6 +2419,85 @@ formatFilterNumber(1234.5, "de-DE"); // "1234,5"
 #### Defined in
 
 [src/lib/table/column-filter/parse-filter-input.ts:215](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/parse-filter-input.ts#L215)
+
+___
+
+### getFilterPlaceholder
+
+▸ **getFilterPlaceholder**(`type`, `texts`, `columnPlaceholder?`, `rowPlaceholder?`): `string`
+
+The placeholder of a filter row input ([TableOptionsIf.filterRow](interfaces/TableOptionsIf.md#filterrow)). Order: the placeholder of the column
+([ColumnFilterColumnOptionsIf.placeholder](interfaces/ColumnFilterColumnOptionsIf.md#placeholder)), the one of the row ([FilterRowOptionsIf.placeholder](interfaces/FilterRowOptionsIf.md#placeholder) – for
+every type, as up to 1.1.121), the text of the column type (`numberPlaceholder`, `datePlaceholder`,
+`booleanPlaceholder` of [ColumnFilterTextsIf](interfaces/ColumnFilterTextsIf.md): it shows the syntax), then `searchPlaceholder`.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `type` | [`ColumnFilterType`](modules.md#columnfiltertype) | the filter type of the column |
+| `texts` | [`ColumnFilterTextsIf`](interfaces/ColumnFilterTextsIf.md) | the texts of the table ([TableOptionsIf.columnFilterTexts](interfaces/TableOptionsIf.md#columnfiltertexts)) |
+| `columnPlaceholder?` | `string` | the placeholder of the column (`""` switches it off) |
+| `rowPlaceholder?` | `string` | the placeholder of the filter row |
+
+#### Returns
+
+`string`
+
+the placeholder, `""` for none
+
+**`Example`**
+
+```ts
+getFilterPlaceholder("number", new ColumnFilterTexts());              // ">100, 10..20"
+getFilterPlaceholder("number", new ColumnFilterTexts(), "min. seats"); // "min. seats"
+```
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/column-filter/filter-row-texts.ts:24](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-texts.ts#L24)
+
+___
+
+### getInvalidFilterText
+
+▸ **getInvalidFilterText**(`type`, `texts`, `appliedFilterText?`): `string`
+
+The text that says that the text typed into a filter row input is not applied – incomplete (`>`, `10..`) or
+invalid for the column type (`abc` in a number column). If a filter of the column is still applied, it is named.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `type` | [`ColumnFilterType`](modules.md#columnfiltertype) | the filter type of the column |
+| `texts` | [`ColumnFilterTextsIf`](interfaces/ColumnFilterTextsIf.md) | the texts of the table (missing members: the English defaults) |
+| `appliedFilterText?` | `string` | the filter that is still applied, as [formatFilterCondition](modules.md#formatfiltercondition) writes it |
+
+#### Returns
+
+`string`
+
+e.g. `"Not a number filter – try 100, >100, 10..20. Still applied: > 40"`
+
+**`Example`**
+
+```ts
+getInvalidFilterText("number", new ColumnFilterTexts(), "> 40");
+// "Not a number filter – try 100, >100, 10..20. Still applied: > 40"
+```
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/column-filter/filter-row-texts.ts:59](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-texts.ts#L59)
 
 ___
 

@@ -5,6 +5,7 @@ import {
   AutoRestoreOptions,
   CheckboxColumnDef,
   ColumnDef,
+  ColumnFilterTexts,
   EventAdapter,
   FocusModel,
   GeFilterEvent,
@@ -14,6 +15,7 @@ import {
   TableFactory,
   TableOptions,
   TrueFn,
+  formatFilterCondition,
   px100,
   px120,
   px80,
@@ -23,7 +25,7 @@ import {
 } from '@guiexpert/table';
 import { axeViolations } from '../../../../test-utils/axe';
 import { memoryStorage } from '../../../../test-utils/memory-storage';
-import { destroyAllTables, mountTable, nextFrame } from '../../../../test-utils/mount-table';
+import { destroyAllTables, DIRECTIONS, mountTable, nextFrame } from '../../../../test-utils/mount-table';
 import { countRenders } from '../../../../test-utils/perf-counters';
 
 interface Account {
@@ -642,5 +644,368 @@ describe('Filter row (Etappe B, real browser)', () => {
     expect(events.length).toBe(1);
     expect(events[0].filters['a']?.condition?.value).toBe('hello');
     expect(events[0].source).toBe('row');
+  });
+});
+
+// Prompt 030, stage C: text that is no valid filter is shown as such. The table keeps the last valid filter (no
+// jumping while typing), but the field and the data no longer contradict each other silently.
+describe.each(DIRECTIONS)('Filter row: invalid input and placeholders (prompt 030, %s)', direction => {
+  const DEBOUNCE = 40;
+  const INVALID = 'ge-table-filter-input-invalid';
+
+  async function mountAccounts(opts: { tableOptions?: Partial<TableOptionsIf>; columnDefs?: ColumnDefIf[]; width?: number } = {}) {
+    const events: GeFilterEvent[] = [];
+    const eventListener = new EventAdapter();
+    eventListener.onFilterChanged = e => events.push(e);
+    const model = TableFactory.createTableModel({ rows: sampleAccounts(), columnDefs: opts.columnDefs ?? accountColumns() });
+    const table = mountTable(model, {
+      tableOptions: { direction, resizeEventDebounceDelay: 10, filterRow: { debounce: DEBOUNCE }, ...opts.tableOptions },
+      eventListener, width: opts.width ?? 720, height: 320,
+    });
+    await nextFrame();
+    await sleep(40); // the first ResizeObserver callback renders once
+    await nextFrame();
+    const input = (property: string) => getFilterInput(table.host, property);
+    const rowCount = () => model.getBodyModel().getRowCount();
+    const announced = vi.spyOn(table.scope, 'announce');
+    return { ...table, model, events, input, rowCount, announced };
+  }
+
+  /** The visible hint below a filter input (a popover outside the grid), or null. */
+  function shownHint(): HTMLElement | null {
+    const all = Array.from(document.querySelectorAll<HTMLElement>('.ge-table-filter-hint'));
+    return all.find(h => h.getBoundingClientRect().height > 0) ?? null;
+  }
+
+  function isInvalid(input: HTMLInputElement) {
+    return input.classList.contains(INVALID);
+  }
+
+  /** Focuses the input, types and waits until the debounced commit ran. */
+  async function typeAndWait(input: HTMLInputElement, text: string) {
+    input.focus();
+    typeInInput(input, text);
+    await sleep(DEBOUNCE + 40);
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('1: a number filter, then letters – class, aria-invalid, hint with the filter still applied; nothing is filtered or rendered', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, '>40');
+    expect(t.rowCount()).toBe(2);                         // 50 and 120
+    expect(isInvalid(seats)).toBe(false);
+    const filters = JSON.stringify(t.api.getColumnFilters());
+    const eventCount = t.events.length;
+    const renders = countRenders(t.scope);
+    t.announced.mockClear();
+
+    typeInInput(seats, 'abc');
+    expect(isInvalid(seats)).toBe(false);                 // not per keystroke
+    expect(shownHint()).toBeNull();
+    await sleep(DEBOUNCE + 40);
+
+    expect(isInvalid(seats)).toBe(true);
+    expect(seats.getAttribute('aria-invalid')).toBe('true');
+    const texts = new ColumnFilterTexts();
+    const applied = formatFilterCondition(t.api.getColumnFilter('seats'), texts);
+    const expected = `${texts.invalidNumber}. Still applied: ${applied}`;
+    expect(applied).toContain('40');
+    expect(seats.getAttribute('title')).toBe(expected);
+    const hint = shownHint()!;
+    expect(hint).not.toBeNull();
+    expect(hint.textContent).toBe(expected);
+    expect(hint.getAttribute('role')).toBe('tooltip');
+    expect(seats.getAttribute('aria-describedby')).toBe(hint.id);
+    expect(hint.id).not.toBe('');
+    expect(t.host.contains(hint)).toBe(false);            // outside the role="grid"
+    expect(t.announced).toHaveBeenCalledTimes(1);
+    expect(t.announced).toHaveBeenCalledWith(expected);
+
+    expect(seats.value).toBe('abc');                      // the text stays
+    expect(JSON.stringify(t.api.getColumnFilters())).toBe(filters);
+    expect(t.rowCount()).toBe(2);
+    expect(t.events.length).toBe(eventCount);
+    await nextFrame();
+    expect(renders.count()).toBe(0);
+  });
+
+  it('2: a correction applies the filter and ends the state; an empty field removes the filter', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, '>40');
+    await typeAndWait(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+    const eventCount = t.events.length;
+
+    await typeAndWait(seats, '>100');
+    expect(isInvalid(seats)).toBe(false);
+    expect(seats.hasAttribute('aria-invalid')).toBe(false);
+    expect(seats.hasAttribute('aria-describedby')).toBe(false);
+    expect(seats.hasAttribute('title')).toBe(false);
+    expect(shownHint()).toBeNull();
+    expect(t.rowCount()).toBe(1);
+    expect(t.events.length).toBe(eventCount + 1);
+
+    await typeAndWait(seats, 'x');
+    expect(isInvalid(seats)).toBe(true);
+    await typeAndWait(seats, '');
+    expect(isInvalid(seats)).toBe(false);
+    expect(shownHint()).toBeNull();
+    expect(t.rowCount()).toBe(5);
+    expect(t.api.getColumnFilter('seats')).toBeUndefined();
+  });
+
+  it('3: incomplete text (">", "10..") is the same state – after the debounce, not right after the key', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    for (const text of ['>', '10..']) {
+      seats.focus();
+      typeInInput(seats, text);
+      expect(isInvalid(seats)).toBe(false);
+      await sleep(DEBOUNCE + 40);
+      expect(isInvalid(seats)).toBe(true);
+      expect(shownHint()!.textContent).toBe(new ColumnFilterTexts().invalidNumber); // no filter is applied
+      await typeAndWait(seats, '');
+      expect(isInvalid(seats)).toBe(false);
+    }
+    expect(t.events).toHaveLength(0);
+  });
+
+  it('3: while the user keeps typing, a red field stays red until the next commit decides (no flicker)', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'ab');
+    expect(isInvalid(seats)).toBe(true);
+    typeInInput(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+    typeInInput(seats, '>4');
+    expect(isInvalid(seats)).toBe(true);                  // not yet committed
+    await sleep(DEBOUNCE + 40);
+    expect(isInvalid(seats)).toBe(false);
+    expect(t.rowCount()).toBe(5);
+  });
+
+  it('4: Enter and leaving the field show it at once; Escape and "×" empty the field and end the state', async () => {
+    const t = await mountAccounts({ tableOptions: { filterRow: { debounce: 5_000 } } });
+    const seats = t.input('seats');
+    seats.focus();
+    typeInInput(seats, 'abc');
+    seats.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    expect(isInvalid(seats)).toBe(true);
+    expect(shownHint()).not.toBeNull();
+
+    seats.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(seats.value).toBe('');
+    expect(isInvalid(seats)).toBe(false);
+    expect(shownHint()).toBeNull();
+
+    typeInInput(seats, '1..');
+    expect(isInvalid(seats)).toBe(false);
+    t.input('company').focus();                           // focusout of "seats"
+    expect(isInvalid(seats)).toBe(true);
+    expect(seats.getAttribute('aria-invalid')).toBe('true');
+    expect(seats.getAttribute('title')).toBe(new ColumnFilterTexts().invalidNumber);
+    expect(shownHint()).toBeNull();                       // the hint is shown only while the field has the focus
+    seats.focus();
+    expect(shownHint()).not.toBeNull();
+
+    getClearButton(t.host, 'seats').click();
+    expect(seats.value).toBe('');
+    expect(isInvalid(seats)).toBe(false);
+    expect(shownHint()).toBeNull();
+    expect(t.events).toHaveLength(0);
+  });
+
+  it('4: leaving the field with a valid text does not filter at once (the debounce applies it as before)', async () => {
+    const t = await mountAccounts({ tableOptions: { filterRow: { debounce: 80 } } });
+    const seats = t.input('seats');
+    seats.focus();
+    typeInInput(seats, '>40');
+    t.input('company').focus();
+    expect(t.rowCount()).toBe(5);
+    expect(isInvalid(seats)).toBe(false);
+    await sleep(140);
+    expect(t.rowCount()).toBe(2);
+  });
+
+  it('5: a rebuilt cell (scrolled away and back, repaintHard) shows the text and the state again', async () => {
+    const columnDefs = accountColumns();
+    for (let i = 0; i < 30; i++) {
+      columnDefs.push(ColumnDef.create({ property: 'x' + i, headerLabel: 'X' + i, width: px100 }));
+    }
+    const t = await mountAccounts({ columnDefs, width: 500 });
+    const seats = t.input('seats');
+    await typeAndWait(seats, '>40');
+    await typeAndWait(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+    seats.blur();
+    t.announced.mockClear();
+
+    t.api.scrollToIndex(30, 0);
+    await nextFrame();
+    expect(t.host.querySelector('.ge-table-filter-cell[data-col-property="seats"]')).toBeNull();
+    t.api.scrollToIndex(0, 0);
+    await nextFrame();
+    const rebuilt = t.input('seats');
+    expect(rebuilt).not.toBe(seats);
+    expect(rebuilt.value).toBe('abc');
+    expect(isInvalid(rebuilt)).toBe(true);
+    expect(rebuilt.getAttribute('aria-invalid')).toBe('true');
+    expect(t.announced).not.toHaveBeenCalled();           // announced once, when the state began
+    rebuilt.focus();
+    expect(shownHint()!.textContent).toContain('Still applied');
+    expect(rebuilt.getAttribute('aria-describedby')).toBe(shownHint()!.id);
+
+    t.api.repaintHard();
+    await nextFrame();
+    expect(isInvalid(t.input('seats'))).toBe(true);
+    expect(t.input('seats').value).toBe('abc');
+    expect(t.rowCount()).toBe(2);
+  });
+
+  it('6: setColumnFilter from outside, applyState and a value list end the state', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+
+    t.api.setColumnFilter('seats', { condition: { operator: 'greaterThan', value: 100 } });
+    expect(isInvalid(seats)).toBe(false);
+    expect(seats.hasAttribute('aria-invalid')).toBe(false);
+    expect(seats.value).toContain('100');
+    expect(shownHint()).toBeNull();
+    expect(t.rowCount()).toBe(1);
+
+    await typeAndWait(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+    const state = t.api.getState(['filters']);
+    t.api.applyState({ ...state, filters: { seats: { condition: { operator: 'lessThan', value: 20 } } } }, ['filters']);
+    expect(isInvalid(seats)).toBe(false);
+    expect(seats.value).toContain('20');
+    expect(t.rowCount()).toBe(2);
+
+    const region = t.input('region');
+    await typeAndWait(region, '=');
+    expect(isInvalid(region)).toBe(true);
+    t.api.setColumnFilter('region', { values: ['EMEA', 'APAC'] });
+    expect(region.readOnly).toBe(true);
+    expect(isInvalid(region)).toBe(false);
+    expect(region.hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('7: date, text and boolean columns have their own texts', async () => {
+    const t = await mountAccounts();
+    const texts = new ColumnFilterTexts();
+    const cases: [string, string, string][] = [
+      ['created', 'xyz', texts.invalidDate],
+      ['company', '=', texts.invalidText],
+      ['active', 'maybe', texts.invalidBoolean],
+    ];
+    for (const [property, text, expected] of cases) {
+      const input = t.input(property);
+      await typeAndWait(input, text);
+      expect(isInvalid(input)).toBe(true);
+      expect(shownHint()!.textContent).toBe(expected);
+      expect(input.getAttribute('title')).toBe(expected);
+    }
+    expect(t.events).toHaveLength(0);
+    expect(document.querySelectorAll('.ge-table-filter-hint')).toHaveLength(1); // one hint element per table
+  });
+
+  it('8: placeholders show the syntax of the column type', async () => {
+    const t = await mountAccounts();
+    const texts = new ColumnFilterTexts();
+    expect(t.input('seats').placeholder).toBe(texts.numberPlaceholder);
+    expect(t.input('mrr').placeholder).toBe(texts.numberPlaceholder);
+    expect(t.input('created').placeholder).toBe(texts.datePlaceholder);
+    expect(t.input('active').placeholder).toBe(texts.booleanPlaceholder);
+    expect(t.input('company').placeholder).toBe('Search');
+  });
+
+  it('8: placeholder order – the column, filterRow.placeholder (as up to 1.1.121), own texts per type', async () => {
+    const columnDefs = accountColumns();
+    columnDefs[3] = ColumnDef.create({ property: 'seats', headerLabel: 'Seats', width: px80, filter: { placeholder: 'min. seats' } });
+    const perRow = await mountAccounts({ columnDefs, tableOptions: { filterRow: { debounce: DEBOUNCE, placeholder: 'Filter…' } } });
+    expect(perRow.input('seats').placeholder).toBe('min. seats');
+    expect(perRow.input('mrr').placeholder).toBe('Filter…');
+    expect(perRow.input('created').placeholder).toBe('Filter…');
+    expect(perRow.input('company').placeholder).toBe('Filter…');
+    perRow.destroy();
+
+    const own = await mountAccounts({
+      tableOptions: { columnFilterTexts: { numberPlaceholder: 'z. B. >100', searchPlaceholder: 'Suchen' } },
+    });
+    expect(own.input('mrr').placeholder).toBe('z. B. >100');
+    expect(own.input('created').placeholder).toBe(new ColumnFilterTexts().datePlaceholder);
+    expect(own.input('company').placeholder).toBe('Suchen');
+  });
+
+  it('9: HTML in the texts is shown as text', async () => {
+    const xss = '<img src="x" onerror="window.__geFilterHintXss=1">';
+    (window as unknown as Record<string, unknown>)['__geFilterHintXss'] = 0;
+    const t = await mountAccounts({
+      tableOptions: { columnFilterTexts: { invalidNumber: xss, stillApplied: f => `<b>${f}</b>` } },
+    });
+    const seats = t.input('seats');
+    await typeAndWait(seats, '>40');
+    await typeAndWait(seats, 'abc');
+    const hint = shownHint()!;
+    expect(hint.querySelector('img')).toBeNull();
+    expect(hint.querySelector('b')).toBeNull();
+    expect(hint.textContent).toContain(xss);
+    expect(hint.textContent).toContain('<b>');
+    expect(seats.getAttribute('title')).toContain(xss);
+    expect((window as unknown as Record<string, unknown>)['__geFilterHintXss']).toBe(0);
+  });
+
+  it('10: no axe finding with the visible hint; the hint sits below its field', async () => {
+    const t = await mountAccounts({ tableOptions: { ariaLabel: 'Accounts' } });
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');
+    const hint = shownHint()!;
+    expect(await axeViolations(t.host)).toEqual([]);
+    expect(await axeViolations(hint)).toEqual([]);
+    const field = seats.getBoundingClientRect();
+    const box = hint.getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(field.bottom - 1);
+    expect(box.top).toBeLessThan(field.bottom + 12);
+    expect(box.width).toBeGreaterThan(40);
+    expect(hint.getAttribute('dir')).toBe(direction);
+    // it overlaps the column of its field
+    expect(box.left).toBeLessThan(field.right);
+    expect(box.right).toBeGreaterThan(field.left);
+  });
+
+  it('10: the hint follows its field and is gone when the table is destroyed', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');
+    const before = shownHint()!.getBoundingClientRect().top;
+    t.host.style.top = '60px';
+    t.api.repaint();
+    await nextFrame();
+    expect(Math.round(shownHint()!.getBoundingClientRect().top - before)).toBe(60);
+    t.destroy();
+    expect(document.querySelector('.ge-table-filter-hint')).toBeNull();
+  });
+
+  it('11: invariant – invalid text runs no filter and renders nothing', async () => {
+    const t = await mountAccounts();
+    const filterRuns = vi.spyOn(t.model, 'externalFilterChanged');
+    const renders = countRenders(t.scope);
+    const seats = t.input('seats');
+    for (const text of ['a', 'ab', '>', '1..', 'abc']) {
+      await typeAndWait(seats, text);
+      expect(isInvalid(seats)).toBe(true);
+    }
+    seats.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await nextFrame();
+    expect(filterRuns).not.toHaveBeenCalled();
+    expect(renders.count()).toBe(0);
+    expect(t.events).toHaveLength(0);
   });
 });

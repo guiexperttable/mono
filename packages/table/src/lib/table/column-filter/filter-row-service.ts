@@ -4,6 +4,8 @@ import type { ColumnDefIf } from "../data/tablemodel/column/column-def.if";
 import type { ConvenienceDomService } from "../service/convenience-dom.service";
 import type { TableScope } from "../table-scope";
 import type { ColumnFilterColumnOptionsIf, FilterRowOptionsIf } from "./column-filter-options.if";
+import { FilterInputHint } from "./filter-input-hint";
+import { getFilterPlaceholder, getInvalidFilterText } from "./filter-row-texts";
 import { formatFilterCondition, parseFilterInput } from "./parse-filter-input";
 
 interface FilterRowCell {
@@ -21,7 +23,11 @@ interface FilterRowCell {
   lastColIndex: number;
   lastLabel: string;
   lastNarrow: boolean;
+  /** The text that says why the typed text is not applied – set while the input is drawn as invalid (else ""). */
+  invalidText: string;
 }
+
+const INVALID_CLASS = "ge-table-filter-input-invalid";
 
 interface SideSlot {
   side: SideIdent;
@@ -34,14 +40,12 @@ interface SideSlot {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-function getColumnPlaceholder(def: ColumnDefIf | undefined, fallback: string): string {
+/** The placeholder a column sets itself (`ColumnDef.filter.placeholder`), or undefined. */
+function getColumnPlaceholder(def: ColumnDefIf | undefined): string | undefined {
   if (def?.filter && typeof def.filter === "object") {
-    const ph = (def.filter as Partial<ColumnFilterColumnOptionsIf>).placeholder;
-    if (ph !== undefined) {
-      return ph;
-    }
+    return (def.filter as Partial<ColumnFilterColumnOptionsIf>).placeholder;
   }
-  return fallback;
+  return undefined;
 }
 
 function createFilterGlyphSvg(doc: Document): SVGSVGElement {
@@ -86,6 +90,8 @@ export class FilterRowService {
   private lastLayerHeight = -1;
   private lastLayerVisible = false;
   private destroyed = false;
+  /** The hint below an invalid input – created with the first invalid input (since 1.1.122). */
+  private hint?: FilterInputHint;
 
   constructor(
     private readonly scope: TableScope,
@@ -257,6 +263,9 @@ export class FilterRowService {
     }
 
     this.updateSideRoles(filterRowIdx);
+    if (this.hint?.getAnchor() || this.drafts.size > 0) {
+      this.syncHint(); // the field moved, was parked or is back
+    }
   }
 
   /**
@@ -285,7 +294,9 @@ export class FilterRowService {
         }
       }
       this.applyCellFilterState(cell, filter !== undefined, isValuesFilter);
+      this.refreshInvalidState(cell);
     });
+    this.syncHint();
   }
 
   /**
@@ -343,6 +354,8 @@ export class FilterRowService {
     this.abortController.abort();
     this.cells.clear();
     this.layer.remove();
+    this.hint?.destroy();
+    this.hint = undefined;
   }
 
   // ------------------------------------------------------------------ internals
@@ -379,6 +392,7 @@ export class FilterRowService {
   }
 
   private hideLayer(): void {
+    this.hint?.hide();
     if (this.lastLayerVisible) {
       this.dom.applyDisplayNoneStyle(this.layer);
       this.lastLayerVisible = false;
@@ -525,6 +539,7 @@ export class FilterRowService {
       lastColIndex: -1,
       lastLabel: label,
       lastNarrow: false,
+      invalidText: "",
     };
 
     if (!filterable) {
@@ -533,7 +548,10 @@ export class FilterRowService {
 
     const texts = this.scope.columnFilterService.getTexts();
     const def = this.scope.tableModel.getColumnDef(columnIndex);
-    const placeholder = getColumnPlaceholder(def, this.options.placeholder ?? texts.searchPlaceholder);
+    // the type is cached by the filter service; it is read once per cell, not per render
+    const placeholder = getFilterPlaceholder(
+      this.scope.columnFilterService.getColumnFilterType(columnIndex, key, def),
+      texts, getColumnPlaceholder(def), this.options.placeholder);
     const signal = this.abortController.signal;
 
     const input = ds.createElement<HTMLInputElement>("input");
@@ -581,13 +599,23 @@ export class FilterRowService {
       input.value = formatFilterCondition(filter, texts, this.scope.columnFilterService.getOptions().locale);
     }
     this.applyCellFilterState(cell, filter !== undefined, isValuesFilter);
+    this.refreshInvalidState(cell); // a rebuilt cell: the text that was not applied is still not applied
 
     // Event listeners (no stopPropagation – TableScope.isEventInFilterUI isolates events cleanly)
     input.addEventListener("focus", () => {
       this.scope.clearHeaderFocusForFilterRow();
+      this.syncHint();
     }, { signal });
 
     input.addEventListener("focusout", () => {
+      if (this.timers.has(cell.key) && !input.readOnly && this.parseCellText(cell, input.value) === null) {
+        // text that is no filter: say so now. Valid text is applied by the timer as always – filtering here would
+        // render between the mousedown and the mouseup of a click into the body.
+        this.cancelTimer(cell.key);
+        this.commitCellInput(cell);
+      }
+      this.hint?.hide(input);
+      this.setDescribedBy(cell, false);
       if (cell.parked && !this.isCellFocused(cell)) {
         cell.el.remove();
         this.cells.delete(cell.key);
@@ -748,22 +776,110 @@ export class FilterRowService {
     const raw = this.drafts.has(cell.key) ? (this.drafts.get(cell.key) ?? "") : (cell.input?.value ?? "");
     this.drafts.delete(cell.key);
     const svc = this.scope.columnFilterService;
-    const resolved = svc.resolveColumn(cell.key);
-    const colIdx = resolved?.columnIndex ?? cell.columnIndex;
-    const colType = svc.getColumnFilterType(colIdx, cell.key, resolved?.columnDef);
-    const locale = svc.getOptions().locale;
-    const condition = parseFilterInput(raw, colType, locale);
+    const condition = this.parseCellText(cell, raw);
     if (condition === null) {
       // incomplete or invalid (">", "1..", "abc" in a number column): the active filter stays until the text is valid
       if (cell.input) {
         this.drafts.set(cell.key, raw); // the text survives a rebuild of the cell
       }
+      // … and the field says so (since 1.1.122): nothing is filtered, nothing rendered
+      this.refreshInvalidState(cell, true);
+      this.syncHint();
       return;
     }
     if (condition) {
       svc.setColumnFilter(cell.key, { condition }, "row");
     } else {
       svc.setColumnFilter(cell.key, undefined, "row");
+    }
+    // (setColumnFilter → syncFromFilters ends the state; without a change of the filter it reports nothing)
+    this.refreshInvalidState(cell);
+    this.syncHint();
+  }
+
+  /** The condition a text means for the column of a cell: `undefined` = no filter, `null` = incomplete or invalid. */
+  private parseCellText(cell: FilterRowCell, raw: string) {
+    const svc = this.scope.columnFilterService;
+    return parseFilterInput(raw, this.getCellFilterType(cell), svc.getOptions().locale);
+  }
+
+  private getCellFilterType(cell: FilterRowCell) {
+    const svc = this.scope.columnFilterService;
+    const resolved = svc.resolveColumn(cell.key);
+    return svc.getColumnFilterType(resolved?.columnIndex ?? cell.columnIndex, cell.key, resolved?.columnDef);
+  }
+
+  /**
+   * Draws an input as invalid or not (since 1.1.122). The state is derived, there is no flag: a text that was not
+   * applied stays in `drafts` after its commit, a valid commit, Escape, "×" and every change from outside remove it.
+   * While the debounce timer runs the next commit decides – the input keeps how it looks until then.
+   *
+   * @param cell - the filter cell
+   * @param announce - true: a screen reader hears the text when the state begins (the commit path only – a
+   *   rebuilt cell does not repeat it)
+   */
+  private refreshInvalidState(cell: FilterRowCell, announce: boolean = false): void {
+    const input = cell.input;
+    if (!input || this.timers.has(cell.key)) {
+      return;
+    }
+    const invalid = !input.readOnly && this.drafts.has(cell.key);
+    const ds = this.dom.domService;
+    if (!invalid) {
+      if (cell.invalidText) {
+        cell.invalidText = "";
+        this.dom.removeClass(INVALID_CLASS, input as unknown as HTMLDivElement);
+        this.dom.removeAttribute(input, "aria-invalid");
+        this.dom.removeAttribute(input, "title");
+        this.setDescribedBy(cell, false);
+        this.hint?.hide(input);
+      }
+      return;
+    }
+    const svc = this.scope.columnFilterService;
+    const texts = svc.getTexts();
+    const filter = svc.getColumnFilter(cell.key);
+    const applied = filter ? formatFilterCondition(filter, texts, svc.getOptions().locale) : "";
+    const text = getInvalidFilterText(this.getCellFilterType(cell), texts, applied);
+    const began = !cell.invalidText;
+    if (cell.invalidText !== text) {
+      cell.invalidText = text;
+      this.dom.addClass(INVALID_CLASS, input as unknown as HTMLDivElement);
+      ds.setAttribute(input, "aria-invalid", "true");
+      ds.setAttribute(input, "title", text);
+    }
+    if (began && announce) {
+      this.scope.announce(text);
+    }
+  }
+
+  /** `aria-describedby` of an input points to the hint only while the hint shows the text of this input. */
+  private setDescribedBy(cell: FilterRowCell, described: boolean): void {
+    if (!cell.input) {
+      return;
+    }
+    const ds = this.dom.domService;
+    if (described && this.hint) {
+      ds.setAttribute(cell.input, "aria-describedby", this.hint.getId());
+    } else if (cell.input.hasAttribute("aria-describedby")) {
+      this.dom.removeAttribute(cell.input, "aria-describedby");
+    }
+  }
+
+  /** Shows the hint below the focused input if it is invalid (and not scrolled out), hides it otherwise. */
+  private syncHint(): void {
+    let shownFor: FilterRowCell | undefined;
+    this.cells.forEach((cell) => {
+      if (!shownFor && cell.input && cell.invalidText && !cell.parked && this.isCellFocused(cell)) {
+        shownFor = cell;
+      }
+    });
+    if (shownFor?.input) {
+      this.hint ??= new FilterInputHint(this.scope);
+      this.hint.show(shownFor.input, shownFor.invalidText);
+      this.setDescribedBy(shownFor, true);
+    } else {
+      this.hint?.hide();
     }
   }
 
@@ -775,6 +891,7 @@ export class FilterRowService {
       cell.input.readOnly = false;
     }
     this.applyCellFilterState(cell, false, false);
+    this.refreshInvalidState(cell);
     this.scope.columnFilterService.setColumnFilter(cell.key, undefined, "row");
     if (refocus && cell.input && cell.input.isConnected) {
       cell.input.focus();

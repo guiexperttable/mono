@@ -436,7 +436,7 @@ tableApi.autoResizeColumn("message");   // what a double click on the border doe
     problem: "Per-column filter inputs, Excel-style distinct-value checklists and a column visibility picker had to be " +
       "built by every app – or bought in an Enterprise tier.",
     points: [
-      "filterRow: true – persistent filter inputs below the header with shorthand (>100, 10..20, 2025-01..2025-06, tri-state boolean)",
+      "filterRow: true – persistent filter inputs below the header with shorthand (>100, 10..20, 2025-01..2025-06, true/false)",
       "columnFilterMenu: true – funnel button per column with operators and a virtualized unique-value checklist (async getValues for servers)",
       "tableApi.showColumnChooser(btn) – searchable column picker anchored to any button, with ColumnDef.hideable: false locks",
       "composes with externalFilterFunction (AND) and appendRows, persists via autoRestoreFilterState, server-side mode (managed: false)"

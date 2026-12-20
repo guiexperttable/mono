@@ -118,6 +118,9 @@ This is the UI-agnostic table component for your next web app. 😊
   with the next mouse movement without the button). `tableApi.isMouseDown()` tells the state.
 - **Sort on a double click again, or not by the mouse at all:** `tableOptions.columnSortTrigger: "doubleClick"`
   resp. `"none"` – since 1.1.122 a single click on the header of a sortable column sorts.
+- **Typed into the filter row and nothing changed:** the text is no filter for that column yet (`>` alone, `abc` in a
+  number column) – the last valid filter stays. Since 1.1.122 the field is red with a hint, and placeholders show the
+  syntax (`>100, 10..20`).
 - **Own area model with other row heights:** return them from `getRowHeight(i)` and, if all are equal,
   `getConstantRowHeight()` – the scroll height follows them (since 1.1.107; `defaultRowHeights` is only the default).
 - **`repaint()` or `repaintHard()`?** `repaint()` for changed values, `repaintHard()` when rows were added or removed.

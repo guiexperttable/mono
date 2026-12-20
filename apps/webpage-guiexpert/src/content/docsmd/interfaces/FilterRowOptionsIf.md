@@ -42,7 +42,7 @@ Show a small clear (`×`) button when a column filter input is non-empty or acti
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:99](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L99)
+[src/lib/table/column-filter/column-filter-options.if.ts:103](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L103)
 
 ___
 
@@ -66,7 +66,7 @@ Height of the filter row in pixels. Default `34`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:97](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L97)
+[src/lib/table/column-filter/column-filter-options.if.ts:101](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L101)
 
 ___
 
@@ -78,7 +78,7 @@ Below this column width (px) a compact button is shown instead of a cramped inpu
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:101](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L101)
+[src/lib/table/column-filter/column-filter-options.if.ts:105](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L105)
 
 ___
 
@@ -86,11 +86,13 @@ ___
 
 • `Optional` **placeholder**: `string`
 
-Placeholder shown in filter inputs (defaults to `columnFilterTexts.searchPlaceholder`).
+One placeholder for the filter inputs of every column. Without it each input shows the syntax of its column type
+(since 1.1.122: `columnFilterTexts.numberPlaceholder`, `datePlaceholder`, `booleanPlaceholder`, text columns
+`searchPlaceholder`). Per column: [ColumnFilterColumnOptionsIf.placeholder](ColumnFilterColumnOptionsIf.md#placeholder).
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:95](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L95)
+[src/lib/table/column-filter/column-filter-options.if.ts:99](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L99)
 
 ___
 

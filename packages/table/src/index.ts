@@ -424,6 +424,7 @@ export * from './lib/table/column-filter/collect-distinct-values';
 export * from './lib/table/column-filter/column-filter-state';
 export * from './lib/table/column-filter/column-filter-keymap';
 export * from './lib/table/column-filter/column-filter-service';
+export * from './lib/table/column-filter/filter-row-texts';
 export * from './lib/table/column-filter/filter-row-service';
 export * from './lib/table/column-filter/filter-popup-shell';
 export * from './lib/table/column-filter/column-filter-menu-service';

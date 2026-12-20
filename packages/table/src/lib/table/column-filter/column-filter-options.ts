@@ -143,8 +143,20 @@ export class ColumnFilterTexts implements ColumnFilterTextsIf {
     notBlank: "Not blank",
   };
 
+  numberPlaceholder = ">100, 10..20";
+  datePlaceholder = "2026-03, >2026-01-01";
+  booleanPlaceholder = "true, false";
+  invalidNumber = "Not a number filter – try 100, >100, 10..20";
+  invalidDate = "Not a date filter – try 2026-03, >2026-01-01, 2026-01..2026-06";
+  invalidText = "Incomplete filter – try abc, =abc, ^abc, abc$";
+  invalidBoolean = "Not a yes/no filter – try true, false, yes, no";
+
   selectedValuesCount(count: number): string {
     return count === 1 ? "(1 value)" : `(${count} values)`;
+  }
+
+  stillApplied(filterText: string): string {
+    return `Still applied: ${filterText}`;
   }
 
   valuesTruncated(max: number): string {
@@ -171,6 +183,14 @@ export class ColumnFilterTexts implements ColumnFilterTextsIf {
       columnsTitle: partial.columnsTitle ?? def.columnsTitle,
       searchColumnsPlaceholder: partial.searchColumnsPlaceholder ?? def.searchColumnsPlaceholder,
       operators: { ...def.operators, ...(partial.operators ?? {}) },
+      numberPlaceholder: partial.numberPlaceholder ?? def.numberPlaceholder,
+      datePlaceholder: partial.datePlaceholder ?? def.datePlaceholder,
+      booleanPlaceholder: partial.booleanPlaceholder ?? def.booleanPlaceholder,
+      invalidNumber: partial.invalidNumber ?? def.invalidNumber,
+      invalidDate: partial.invalidDate ?? def.invalidDate,
+      invalidText: partial.invalidText ?? def.invalidText,
+      invalidBoolean: partial.invalidBoolean ?? def.invalidBoolean,
+      stillApplied: partial.stillApplied ?? def.stillApplied.bind(def),
     };
   }
 }

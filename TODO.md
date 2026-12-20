@@ -503,6 +503,11 @@ gemeinsame Regeln: `prompts/000-arbeitsweise.md`.
       (`flatMap`) und `rowgroup/row-group-internals.ts:121` (`Symbol.description`) – nicht fatal (Build-Exit 0), aber
       Rauschen; `lib` der Preact-tsconfig anheben oder die Stelle ohne `flatMap` schreiben (gefunden bei 002).
 
+- [ ] **Nach dem Release 1.1.122 (Prompt 030)**: Video 16 (`videos/16-spaltenfilter/`) zeigt die Filterzeile mit den
+      alten Platzhaltern („Search“) – neu aufnehmen (`pnpm record:video 16-spaltenfilter`), ggf. die ungültige Eingabe
+      als Szene ergänzen. Die Bild-Baselines `apps/e2e/baselines/linux-ci/` (Showcase `columnfilter`, Training-Demo
+      `filtering`: neue Platzhalter) über den Workflow `e2e.yml` mit `update_baselines` erneuern und das Artefakt
+      committen – `macos-local` ist im Branch erneuert.
 - [ ] **Nach dem Release 1.1.122 (Prompt 030)**: `apps/angular-table-demo` – Demo `sorting/headerdblclick` (Route
       `/demo/headerdblclick`, Kachel „Header Dblclick“) sortiert mit den neuen Paketen schon per Klick: Demo und Text
       in `apps/angular-table-demo/instructions.md` auf Klick umstellen (bzw. `columnSortTrigger: "doubleClick"` zeigen);
@@ -1180,6 +1185,20 @@ Zeilen/s). Umgesetzt mit Prompt `prompts/017-ein-render-je-update-und-scrollhoeh
   - Der Klick auf den Kopf leert die Auswahl (wie bisher der Doppelklick). Das `click`-Ereignis wird nicht angehalten.
   - **Für Tests mit synthetischen Ereignissen**: ein `click` auf einen sortierbaren Kopf sortiert jetzt; ein bloßes
     `dblclick` nicht mehr (nur mit `columnSortTrigger: "doubleClick"`).
+  - **Neu: die Filterzeile zeigt Text, der kein Filter ist.** Unvollständig (`>`, `10..`) oder ungültig (`abc` in einer
+    Zahlspalte): wie bisher bleibt der letzte gültige Filter – jetzt mit rotem Rahmen
+    (`ge-table-filter-input-invalid`, `aria-invalid`), sichtbarem Hinweis unter dem Feld, solange es fokussiert ist
+    („Not a number filter – try 100, >100, 10..20. Still applied: > 40“, `role="tooltip"`, auch als `title`) und einer
+    Ansage. Nach der Entprellung, bei Enter und beim Verlassen des Feldes – nie je Tastendruck. Kein Filterlauf, kein
+    Render, kein `onFilterChanged`.
+  - **Verhaltensänderung: Platzhalter der Filterzeile je Spaltentyp** – Zahl `>100, 10..20`, Datum
+    `2026-03, >2026-01-01`, Boolean `true, false`, Text weiter `Search`. Wer `filterRow.placeholder` oder
+    `ColumnDef.filter.placeholder` setzt, sieht keinen Unterschied. Neue optionale Texte in `columnFilterTexts`:
+    `numberPlaceholder`, `datePlaceholder`, `booleanPlaceholder`, `invalidNumber`, `invalidDate`, `invalidText`,
+    `invalidBoolean`, `stillApplied(filterText)`; Farben `--ge-table-filter-input-invalid-border/-bg/-text`.
+    Neue Helfer `getFilterPlaceholder`, `getInvalidFilterText`.
+  - Doku-Korrektur: Boolean-Spalten haben in der Filterzeile ein Textfeld (`true`/`false`/`yes`/`no`), kein
+    „tri-state select“ (stand so in `instructions.md`, `llms.txt`, Showcase-Text).
 
 - **1.1.120**, Core (Prompt 029, gefunden in keyframe-notes):
   - **Neu: Zellen sichtbarer Zeilen bleiben erhalten** (`tableOptions.keepCellsOnScroll`, Vorgabe `true`). Ein

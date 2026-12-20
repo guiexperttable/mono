@@ -62,7 +62,7 @@ import {
   FilterPopupOpenOptionsIf, ColumnFilterMenuService, ColumnChooserService,
   isBlankFilterValue, filterValueKey, dateSetKey, toDateDayKey, CompileColumnFilterOptionsIf, compileSingleColumnFilter,
   ColumnFilterResolverIf, compileColumnFilterPredicate, inferColumnFilterType,
-  parseFilterInput, formatFilterCondition, formatFilterNumber, CollectDistinctValuesOptionsIf, DistinctValuesResultIf,
+  parseFilterInput, formatFilterCondition, formatFilterNumber, getFilterPlaceholder, getInvalidFilterText, ColumnSortTrigger, CollectDistinctValuesOptionsIf, DistinctValuesResultIf,
   collectDistinctValues, normalizeColumnFilter, serializeColumnFilters, deserializeColumnFilters,
   areColumnFiltersEqual, ColumnFilterService, GeFilterEvent, GeFilterEventSource,
   GeCellActivateEvent, GeCellActivateSource, TileLayoutIf, TileNavigationAction, TileNavigationLayoutIf, navigateTiles,

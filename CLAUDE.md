@@ -806,9 +806,20 @@ LicenseManager.getInstance().setLicenseKey(key); // optional, setzt nur ein <met
   `filterRowVisible`, `autoRestoreFilterState`), 1 Filterlauf + 1 Render je Änderung, Live-`appendRows` filtert nur neue Zeilen.
   **Teil B** `FilterRowService` (`tableOptions.filterRow: true | FilterRowOptionsIf`): dauerhafte Ebene `ge-table-filter-row-layer`
   unter dem Header (west/center/east, Spalten-Virtualisierung, `clip-path`-Parken für Fokus/Caret/IME über Live-Append/Scroll),
-  Kurzschreibweisen (`>100`, `10..20`, `=x`, `!=x`, `^a`, `z$`, `""`, `!=""`, Datum, Monat `2026-03`, Boolean-Select;
+  Kurzschreibweisen (`>100`, `10..20`, `=x`, `!=x`, `^a`, `z$`, `""`, `!=""`, Datum, Monat `2026-03`, Boolean `true`/`false`;
   `formatFilterCondition` schreibt dieselbe Syntax, die `parseFilterInput` liest – auch Zahlen mit Dezimalkomma;
-  unvollständige Eingabe = `null` → der aktive Filter bleibt), Spaltenfilter behalten die waagerechte Scrollposition
+  unvollständige Eingabe = `null` → der aktive Filter bleibt; **seit 1.1.122 sichtbar** (Prompt 030): Zustand
+  *abgeleitet* – nach einem Commit mit `null` bleibt der Text in `drafts`, also „ungültig = Entwurf vorhanden und kein
+  Entprell-Timer offen“ (`refreshInvalidState`, auch beim Neuaufbau der Zelle; kein eigenes Flag) → Klasse
+  `ge-table-filter-input-invalid`, `aria-invalid`, `title`, **eine** Ansage beim Wechsel (nur aus dem Commit-Weg),
+  sichtbarer Hinweis `FilterInputHint` (`role="tooltip"`, `popover="manual"` außerhalb des `role="grid"` wie
+  `FilterPopupShell`, ein Element je Tabelle, nur solange das Feld fokussiert ist – nur dann zeigt `aria-describedby`
+  darauf; `syncHint()` in `update()`); `focusout` mit ungültigem Text wertet sofort aus, wendet aber **nie** einen
+  Filter an (ein Filterlauf dort würde zwischen `mousedown` und `mouseup` rendern). Texte optional in
+  `ColumnFilterTextsIf` (`invalidNumber/Date/Text/Boolean`, `stillApplied(f)`, `number-/date-/booleanPlaceholder`),
+  DOM-frei `getFilterPlaceholder` (Spalte → `filterRow.placeholder` → Typ → `searchPlaceholder`) und
+  `getInvalidFilterText` (`filter-row-texts.ts`); Boolean-Spalten haben in der Zeile ein Textfeld (`true`/`false`),
+  kein Select), Spaltenfilter behalten die waagerechte Scrollposition
   (`applyFilterFunction(…, keepHorizontalScroll)`), `recalcPadding` addiert
   `getHeaderExtraHeight`, `AriaGridInfo.filterRowCount`, Ereignis-Isolation über `isEventInFilterUi()` ohne `stopPropagation`,
   Tasten `FOCUS_COLUMN_FILTER` (`Ctrl/⌘+Shift+F`), `OPEN_COLUMN_FILTER_MENU` (`Alt+ArrowDown`).

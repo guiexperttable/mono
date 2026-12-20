@@ -79,6 +79,16 @@ export class AriaIds {
   }
 
   /**
+   * The id of the hint below a filter input whose text is not a valid filter (`aria-describedby` of the input,
+   * since 1.1.122).
+   *
+   * @returns {string} e.g. `"ge-t1-filter-hint"`
+   */
+  filterHint(): string {
+    return `${this.prefix}-filter-hint`;
+  }
+
+  /**
    * The ID of the row group of the detail rows (master/detail), referenced by `aria-owns` of the host.
    *
    * @returns {string} e.g. `"ge-t1-rg-detail"`

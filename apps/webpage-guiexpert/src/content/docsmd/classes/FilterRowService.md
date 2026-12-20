@@ -55,7 +55,7 @@ Only visible columns are kept in the DOM; a focused input that scrolls out of vi
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:90](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L90)
+[src/lib/table/column-filter/filter-row-service.ts:96](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L96)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Only visible columns are kept in the DOM; a focused input that scrolls out of vi
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:92](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L92)
+[src/lib/table/column-filter/filter-row-service.ts:98](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L98)
 
 ## Methods
 
@@ -81,7 +81,7 @@ Releases all timers, event listeners and DOM nodes.
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:336](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L336)
+[src/lib/table/column-filter/filter-row-service.ts:347](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L347)
 
 ___
 
@@ -103,7 +103,7 @@ Focuses the filter input of `columnIndex`, or falls back to the first shown filt
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:319](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L319)
+[src/lib/table/column-filter/filter-row-service.ts:330](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L330)
 
 ___
 
@@ -126,7 +126,7 @@ Returns `false` if the filter row is hidden or the column is not filterable/visi
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:295](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L295)
+[src/lib/table/column-filter/filter-row-service.ts:306](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L306)
 
 ___
 
@@ -142,7 +142,7 @@ Extra height (px) reserved in `TableModel.recalcPadding()` below the header rows
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:128](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L128)
+[src/lib/table/column-filter/filter-row-service.ts:134](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L134)
 
 ___
 
@@ -158,7 +158,7 @@ Configured visibility flag (independent of `setHeaderVisible(false)`).
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:123](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L123)
+[src/lib/table/column-filter/filter-row-service.ts:129](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L129)
 
 ___
 
@@ -180,7 +180,7 @@ True if a DOM event originated inside the filter row layer (used for event isola
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:146](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L146)
+[src/lib/table/column-filter/filter-row-service.ts:152](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L152)
 
 ___
 
@@ -196,7 +196,7 @@ Whether the filter row is currently shown (configured, supported, visible and he
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:118](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L118)
+[src/lib/table/column-filter/filter-row-service.ts:124](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L124)
 
 ___
 
@@ -218,7 +218,7 @@ Shows or hides the filter row without clearing active filters; returns `true` if
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:133](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L133)
+[src/lib/table/column-filter/filter-row-service.ts:139](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L139)
 
 ___
 
@@ -241,7 +241,7 @@ Changes from `"row"` leave the currently focused input untouched so caret and li
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:266](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L266)
+[src/lib/table/column-filter/filter-row-service.ts:275](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L275)
 
 ___
 
@@ -258,4 +258,4 @@ Called from `TableScope.afterRenderPass()`.
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:161](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L161)
+[src/lib/table/column-filter/filter-row-service.ts:167](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L167)

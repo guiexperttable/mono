@@ -91,7 +91,11 @@ export interface FilterRowOptionsIf {
   visible: boolean;
   /** Debounce delay in milliseconds while typing (`0` applies immediately). Default `200`. */
   debounce: number;
-  /** Placeholder shown in filter inputs (defaults to `columnFilterTexts.searchPlaceholder`). */
+  /**
+   * One placeholder for the filter inputs of every column. Without it each input shows the syntax of its column type
+   * (since 1.1.122: `columnFilterTexts.numberPlaceholder`, `datePlaceholder`, `booleanPlaceholder`, text columns
+   * `searchPlaceholder`). Per column: {@link ColumnFilterColumnOptionsIf.placeholder}.
+   */
   placeholder?: string;
   /** Height of the filter row in pixels. Default `34`. */
   height: number;
@@ -178,4 +182,42 @@ export interface ColumnFilterTextsIf {
   columnsTitle: string;
   searchColumnsPlaceholder: string;
   operators: Record<ColumnFilterOperator, string>;
+  /**
+   * Placeholder of a filter row input of a **number** column – it shows the syntax. Default `">100, 10..20"`.
+   * Order: {@link ColumnFilterColumnOptionsIf.placeholder} of the column, {@link FilterRowOptionsIf.placeholder}
+   * (for every type), this text, then `searchPlaceholder`.
+   * @since 1.1.122
+   */
+  numberPlaceholder?: string;
+  /** Placeholder of a filter row input of a **date** column. Default `"2026-03, >2026-01-01"`. @since 1.1.122 */
+  datePlaceholder?: string;
+  /** Placeholder of a filter row input of a **boolean** column. Default `"true, false"`. @since 1.1.122 */
+  booleanPlaceholder?: string;
+  /**
+   * Shown (hint below the field, `title`, announcement) when the text typed into the filter row of a **number**
+   * column is no filter – incomplete (`>`, `10..`) or invalid (`abc`). The table keeps the last valid filter.
+   * Default `"Not a number filter – try 100, >100, 10..20"`.
+   * @since 1.1.122
+   */
+  invalidNumber?: string;
+  /** The same for a **date** column. Default `"Not a date filter – try 2026-03, >2026-01-01, 2026-01..2026-06"`. @since 1.1.122 */
+  invalidDate?: string;
+  /** The same for a **text** column (a lone operator like `=`). Default `"Incomplete filter – try abc, =abc, ^abc, abc$"`. @since 1.1.122 */
+  invalidText?: string;
+  /** The same for a **boolean** column. Default `"Not a yes/no filter – try true, false, yes, no"`. @since 1.1.122 */
+  invalidBoolean?: string;
+  /**
+   * Appended to the text above while a filter of the column is still applied; gets the filter as the filter row
+   * writes it ({@link formatFilterCondition}). Default `"Still applied: > 40"`.
+   *
+   * @example
+   * const tableOptions: TableOptionsIf = {
+   *   ...new TableOptions(),
+   *   filterRow: true,
+   *   columnFilterTexts: { invalidNumber: "Kein Zahlenfilter – z. B. 100, >100, 10..20", stillApplied: f => `Noch aktiv: ${f}` }
+   * };
+   *
+   * @since 1.1.122
+   */
+  stillApplied?: (filterText: string) => string;
 }

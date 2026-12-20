@@ -40,7 +40,7 @@ Apply changes immediately instead of waiting for the OK button. Default `false`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:122](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L122)
+[src/lib/table/column-filter/column-filter-options.if.ts:126](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L126)
 
 ___
 
@@ -52,7 +52,7 @@ Maximum distinct values collected for the checklist (defaults to `columnFilter.m
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:124](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L124)
+[src/lib/table/column-filter/column-filter-options.if.ts:128](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L128)
 
 ___
 
@@ -64,7 +64,7 @@ Show the operator selector and condition input(s). Default `true`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:118](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L118)
+[src/lib/table/column-filter/column-filter-options.if.ts:122](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L122)
 
 ___
 
@@ -76,4 +76,4 @@ Show the searchable distinct-values checkbox list. Default `true`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:120](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L120)
+[src/lib/table/column-filter/column-filter-options.if.ts:124](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L124)

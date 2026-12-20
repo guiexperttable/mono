@@ -182,6 +182,10 @@ html, html[data-theme="light"] {
   --ge-table-filter-popup-muted: #555;
   --ge-table-filter-popup-border: #c4c7c5;
   --ge-table-filter-popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  /* a filter input whose text is not applied (since 1.1.122) */
+  --ge-table-filter-input-invalid-border: var(--ge-table-cell-invalid-border);
+  --ge-table-filter-input-invalid-bg: var(--ge-table-cell-invalid-bg);
+  --ge-table-filter-input-invalid-text: var(--ge-table-cell-invalid-text);
 
   /* hover hint of a sortable header (since 1.1.122): how strong the arrow of the next sort state is */
   --ge-table-sort-hint-opacity: 0.45;
@@ -358,6 +362,10 @@ html[data-theme="dark"] {
   --ge-table-filter-popup-muted: #9ca3af;
   --ge-table-filter-popup-border: #4b5563;
   --ge-table-filter-popup-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  /* a filter input whose text is not applied (since 1.1.122) */
+  --ge-table-filter-input-invalid-border: var(--ge-table-cell-invalid-border);
+  --ge-table-filter-input-invalid-bg: var(--ge-table-cell-invalid-bg);
+  --ge-table-filter-input-invalid-text: var(--ge-table-cell-invalid-text);
 
   /* hover hint of a sortable header (since 1.1.122) */
   --ge-table-sort-hint-opacity: 0.55;

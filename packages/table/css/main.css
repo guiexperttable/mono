@@ -642,6 +642,10 @@
   --ge-table-filter-popup-muted: #555;
   --ge-table-filter-popup-border: #c4c7c5;
   --ge-table-filter-popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  /* a filter input whose text is not applied (since 1.1.122) */
+  --ge-table-filter-input-invalid-border: var(--ge-table-cell-invalid-border);
+  --ge-table-filter-input-invalid-bg: var(--ge-table-cell-invalid-bg);
+  --ge-table-filter-input-invalid-text: var(--ge-table-cell-invalid-text);
 
   /* hover hint of a sortable header (since 1.1.122): how strong the arrow of the next sort state is */
   --ge-table-sort-hint-opacity: 0.45;
@@ -818,6 +822,10 @@ html[data-theme="dark"] {
   --ge-table-filter-popup-muted: #9ca3af;
   --ge-table-filter-popup-border: #4b5563;
   --ge-table-filter-popup-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  /* a filter input whose text is not applied (since 1.1.122) */
+  --ge-table-filter-input-invalid-border: var(--ge-table-cell-invalid-border);
+  --ge-table-filter-input-invalid-bg: var(--ge-table-cell-invalid-bg);
+  --ge-table-filter-input-invalid-text: var(--ge-table-cell-invalid-text);
 
   /* hover hint of a sortable header (since 1.1.122) */
   --ge-table-sort-hint-opacity: 0.55;
@@ -890,6 +898,43 @@ html[data-theme="dark"] {
 
 .ge-table-filter-cell-active .ge-table-filter-input {
   border-color: var(--ge-table-filter-active-color);
+}
+
+/* Text that is no valid filter for the column (since 1.1.122): the table keeps the last valid filter, the field
+   says so – red frame, aria-invalid, a hint below it while it has the focus. */
+.ge-table-filter-input.ge-table-filter-input-invalid {
+  border-color: var(--ge-table-filter-input-invalid-border);
+  background: var(--ge-table-filter-input-invalid-bg);
+  color: var(--ge-table-filter-input-invalid-text);
+}
+
+.ge-table-filter-input.ge-table-filter-input-invalid:focus-visible {
+  outline-color: var(--ge-table-filter-input-invalid-border);
+  border-color: var(--ge-table-filter-input-invalid-border);
+}
+
+/* The hint below an invalid filter input: a popover outside the grid (top layer), placed by the table. */
+.ge-table-filter-hint {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(340px, calc(100vw - 8px));
+  padding-block: 4px;
+  padding-inline: 8px;
+  border: 1px solid var(--ge-table-filter-input-invalid-border);
+  border-radius: 4px;
+  background: var(--ge-table-filter-popup-bg);
+  color: var(--ge-table-filter-popup-text);
+  box-shadow: var(--ge-table-filter-popup-shadow);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.ge-table-filter-hint-fallback {
+  z-index: 10000;
 }
 
 .ge-table-filter-input-readonly {

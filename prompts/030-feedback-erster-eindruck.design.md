@@ -89,6 +89,13 @@ Entscheidungen 1–6 des Prompts gelten. Umsetzung:
   weil der Satzteil sonst nicht übersetzbar wäre).
 - **Platzhalter** (DOM-frei `getFilterPlaceholder`): `ColumnDef.filter.placeholder` → `filterRow.placeholder` →
   Text je Typ → `searchPlaceholder`. Typ aus `getColumnFilterType` (gecacht), nur beim Bau der Zelle.
+- **Abweichung vom Prompt – Boolean** („Boolean-Auswahl kann nicht ungültig sein“): die Filterzeile hat für
+  Boolean-Spalten **kein Select**, sondern ein Textfeld (`true`/`false`/`yes`/`no` …; die Doku behauptete ein
+  „tri-state select“ – korrigiert). `maybe` ist dort also ungültig. Darum zwei weitere optionale Texte:
+  `booleanPlaceholder` („true, false“) und `invalidBoolean` („Not a yes/no filter – try true, false, yes, no“).
+- **`aria-describedby`** zeigt nur auf den Hinweis, solange er den Text **dieses** Feldes zeigt (ein Element je
+  Tabelle; ein verstecktes, referenziertes Element würde sonst den Text eines anderen Feldes beschreiben). Der
+  `title` trägt die Beschreibung immer.
 
 ## Etappe D – Get-started
 
@@ -110,3 +117,8 @@ Kapitel `sorting` und die Nachbarn textlich auf Klick umstellen. Demo-Repo unber
   WebKit), Invariante, Wrapper-Smoke (React, Web Component); 9 bestehende Tests angepasst (alte Fälle mit
   `"doubleClick"`); Doku, Training, Showcase-Texte, Videoskripte, `CLAUDE.md`, `TODO.md`. Offen bis Phase 10:
   Website-Build, E2E, Bild-Baselines.
+- 20.12.2026: **Etappe C fertig**: `filter-row-texts.ts` (+ Unit-Spec, 16 Tests), `FilterInputHint`,
+  `refreshInvalidState`/`syncHint` im `FilterRowService`; 28 neue Browser-Tests in `filter-row.browser.spec.ts`
+  (ltr + rtl); CSS + Website-Kopie; Doku, FAQ, `CLAUDE.md`, `TODO.md`. Im Browser nachgestellt (Showcase
+  `columnfilter`: „Seats“ `>50`, dann `abc` → rot, Hinweis, 111.457 Zeilen bleiben). Baselines `macos-local` und
+  Poster kommen mit dem E2E-Build nach Etappe D (ein Build für beides).

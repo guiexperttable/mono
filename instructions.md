@@ -2653,6 +2653,12 @@ of a sortable column sorts. `tableOptions.columnSortTrigger: "doubleClick"` rest
 wrappers if you sort in `(mouseClicked)`, otherwise the column is sorted twice per click. Enter on the focused header
 cell and `sortByColumn()` sort in every mode. → 6.2
 
+**I typed into the filter row and the table did not change – why?** The text is no filter for that column yet:
+incomplete (`>`, `10..`) or invalid (`abc` in a number column). The table keeps the last valid filter so it does not
+jump while you type. Since 1.1.122 the field shows it: red frame, `aria-invalid`, and a hint with the syntax and the
+filter that is still applied; the placeholder of a number or date column shows the syntax up front. Own texts:
+`tableOptions.columnFilterTexts`. → 6.28
+
 **Why is the scroll content 1 px taller than the rows?** On purpose: the line below the last row is drawn below it and
 the focus frame is 1 px taller than its cell. If the rows fill the body exactly, there is a 1 px scroll range. → 6.12
 
@@ -2947,11 +2953,22 @@ non-filterable). Typing in a filter-row input parses shorthand expressions direc
 | `text` | `berlin`, `=berlin`, `!=berlin`, `^ber`, `lin$`, `""` | contains (default), exact, not equal, starts with, ends with, blank |
 | `number` | `>100`, `>=100`, `<50`, `<=50`, `!=0`, `10..20`, `""` | comparisons, inclusive range, blank (respects `columnFilter.locale`, e.g. `1.234,50` for `"de"`) |
 | `date` | `2026-03`, `>2026-01-15`, `2026-01-01..2026-03-31`, `2026-01..2026-03` | a whole month, before/after, inclusive date range (months: first to last day) |
-| `boolean` | tri-state select: all / true / false | exact boolean match |
+| `boolean` | `true`, `false` (also `yes` / `no`, `1` / `0`, `ja` / `nein`), `""` | exact boolean match, blank |
 
 `""` means blank and `!=""` not blank in every column type. While the text is incomplete or invalid (`>`, `1..`, `abc`
 in a number column) the filter that is active stays – it changes with the next valid text and is removed when the input
-is empty. A filter set by the menu or the API is shown in the same syntax (`= EMEA`, `^Ac`, `> 1,5` in a locale with a
+is empty. **The field says so (since 1.1.122):** after the debounce, on Enter and when the field is left, it gets a red
+frame (`ge-table-filter-input-invalid`, `aria-invalid="true"`), a hint below it while it has the focus
+(`role="tooltip"`, also the `title`) and one announcement for screen readers – e.g. *“Not a number filter – try 100,
+>100, 10..20. Still applied: > 40”*. Nothing is filtered or rendered for such a text, no `onFilterChanged`. A valid
+text, an empty field, Escape, “×”, `setColumnFilter()` and `applyState()` end the state.
+
+**Placeholders show the syntax (since 1.1.122):** number columns `>100, 10..20`, date columns `2026-03, >2026-01-01`,
+boolean columns `true, false`, text columns `Search`. Order: `ColumnDef.filter.placeholder` → `filterRow.placeholder`
+(one text for every column, as before) → the text of the type → `searchPlaceholder`. All texts are in
+`tableOptions.columnFilterTexts` (`numberPlaceholder`, `datePlaceholder`, `booleanPlaceholder`, `invalidNumber`,
+`invalidDate`, `invalidText`, `invalidBoolean`, `stillApplied(filterText)`); colors:
+`--ge-table-filter-input-invalid-border` / `-bg` / `-text`. A filter set by the menu or the API is shown in the same syntax (`= EMEA`, `^Ac`, `> 1,5` in a locale with a
 decimal comma), so the text in the input can be edited and confirmed. Changing a column filter scrolls to the first row
 and keeps the horizontal scroll position. The filter menu stays open while the table scrolls vertically (live data) and
 closes when it scrolls horizontally. With a search text in the value list, OK keeps what is checked in the search result

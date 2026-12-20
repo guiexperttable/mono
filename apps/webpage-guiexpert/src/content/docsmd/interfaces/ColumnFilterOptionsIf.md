@@ -40,7 +40,7 @@ Case-sensitive text comparisons. Default `false`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:147](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L147)
+[src/lib/table/column-filter/column-filter-options.if.ts:151](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L151)
 
 ___
 
@@ -52,7 +52,7 @@ BCP 47 locale used when parsing numbers and dates from filter input (default: br
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:149](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L149)
+[src/lib/table/column-filter/column-filter-options.if.ts:153](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L153)
 
 ___
 
@@ -66,7 +66,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:145](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L145)
+[src/lib/table/column-filter/column-filter-options.if.ts:149](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L149)
 
 ___
 
@@ -78,4 +78,4 @@ Maximum distinct values collected for a column filter menu. Default `10_000`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-options.if.ts:151](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L151)
+[src/lib/table/column-filter/column-filter-options.if.ts:155](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-options.if.ts#L155)

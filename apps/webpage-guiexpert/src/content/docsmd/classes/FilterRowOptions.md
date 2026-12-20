@@ -117,7 +117,9 @@ ___
 
 • `Optional` **placeholder**: `string` = `undefined`
 
-Placeholder shown in filter inputs (defaults to `columnFilterTexts.searchPlaceholder`).
+One placeholder for the filter inputs of every column. Without it each input shows the syntax of its column type
+(since 1.1.122: `columnFilterTexts.numberPlaceholder`, `datePlaceholder`, `booleanPlaceholder`, text columns
+`searchPlaceholder`). Per column: [ColumnFilterColumnOptionsIf.placeholder](../interfaces/ColumnFilterColumnOptionsIf.md#placeholder).
 
 #### Implementation of
 

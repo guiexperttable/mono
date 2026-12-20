@@ -24,7 +24,7 @@ listener.onFilterChanged = evt => {
 columnsBtn.addEventListener("click", () => tableApi.showColumnChooser(columnsBtn));
 ```
 
-- **Filter-row shorthand:** `>50000`, `10000..50000`, `=Berlin`, `!=APAC`, `^Ac`, `""` (blanks), `2025-01..2025-06`, plus a tri-state boolean select.
+- **Filter-row shorthand:** `>50000`, `10000..50000`, `=Berlin`, `!=APAC`, `^Ac`, `""` (blanks), `2025-01..2025-06`, `true` / `false`. Text that is no filter yet (`abc` in a number column, `>` alone) is not applied: the field turns red and a hint shows the syntax and the filter that is still active (since 1.1.122).
 - **Excel-style value checklist:** virtualized list of distinct values cascading across other active filters; supports async `ColumnDef.filter.getValues` for server-side datasets.
 - **Column chooser:** searchable checkbox list anchored to any button; lock essential columns with `ColumnDef.hideable: false`.
 - **Plain-HTML status bar:** the table stays lean without built-in status bar chrome — wire record count, filter row toggle, Columns chooser, Clear filters and Fullscreen in a few lines of HTML.

@@ -37,6 +37,7 @@ ids.liveRegion();                 // "ge-orders-live"
 
 - [cell](AriaIds.md#cell)
 - [detailRowGroup](AriaIds.md#detailrowgroup)
+- [filterHint](AriaIds.md#filterhint)
 - [filterRowGroup](AriaIds.md#filterrowgroup)
 - [liveRegion](AriaIds.md#liveregion)
 - [rowGroup](AriaIds.md#rowgroup)
@@ -118,6 +119,25 @@ e.g. `"ge-t1-rg-detail"`
 
 #### Defined in
 
+[src/lib/table/aria/aria-ids.ts:97](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/aria/aria-ids.ts#L97)
+
+___
+
+### filterHint
+
+▸ **filterHint**(): `string`
+
+The id of the hint below a filter input whose text is not a valid filter (`aria-describedby` of the input,
+since 1.1.122).
+
+#### Returns
+
+`string`
+
+e.g. `"ge-t1-filter-hint"`
+
+#### Defined in
+
 [src/lib/table/aria/aria-ids.ts:87](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/aria/aria-ids.ts#L87)
 
 ___
@@ -165,7 +185,7 @@ e.g. `"ge-t1-live"`
 
 #### Defined in
 
-[src/lib/table/aria/aria-ids.ts:96](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/aria/aria-ids.ts#L96)
+[src/lib/table/aria/aria-ids.ts:106](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/aria/aria-ids.ts#L106)
 
 ___
 

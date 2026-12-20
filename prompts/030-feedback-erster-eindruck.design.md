@@ -122,3 +122,9 @@ Kapitel `sorting` und die Nachbarn textlich auf Klick umstellen. Demo-Repo unber
   (ltr + rtl); CSS + Website-Kopie; Doku, FAQ, `CLAUDE.md`, `TODO.md`. Im Browser nachgestellt (Showcase
   `columnfilter`: „Seats“ `>50`, dann `abc` → rot, Hinweis, 111.457 Zeilen bleiben). Baselines `macos-local` und
   Poster kommen mit dem E2E-Build nach Etappe D (ein Build für beides).
+- 20.12.2026: **Etappe D fertig**: `components/home/framework-examples.ts` (eine Liste für Startseiten-Tabs und
+  Leitfäden), `components/getstarted/guide.astro` + `alternatives.astro`, sieben Seiten
+  `pages/getstarted/<fw>.astro`; die Markdown-Leitfäden und `GetStartedLayout.astro` sind entfernt;
+  `training-examples/home/preact.tsx` (mit `tsc` geprüft) und `orders.ts` neu. Alle sieben Stackblitz-Links waren
+  veraltet (1.0.x) oder tot (Svelte: 404) → entfernt, Liste in `TODO.md`. READMEs: nur Verweis auf den Leitfaden und
+  Tippfehler (fehlendes Komma, „react project“ in Vue/Solid), der Rest ist in `TODO.md` aufgelistet.

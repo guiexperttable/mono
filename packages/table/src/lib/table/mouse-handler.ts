@@ -297,7 +297,8 @@ export class MouseHandler {
       colIdx = Number(cellElement.getAttribute('data-col-index'));
       action = target?.closest('[data-ge-action]')?.getAttribute('data-ge-action');
     }
-    if (areaIdent !== 'header' || (action && action !== 'drag-column') || this.isInteractiveCellElement(target)) {
+    // (also a detached button: the pressed element of a click that survived a render)
+    if (areaIdent !== 'header' || (action && action !== 'drag-column') || target?.closest(MouseHandler.INTERACTIVE)) {
       return -1;
     }
     return this.tableScope.isSortHeaderCell(rowIdx, colIdx) ? colIdx : -1;
@@ -551,10 +552,12 @@ export class MouseHandler {
    * a custom cell renderer or the cell editor). Such a click must not repaint: the repaint re-creates the cells,
    * the element would lose the focus and the user's input.
    */
+  private static readonly INTERACTIVE =
+    'input, select, textarea, button, a[href], [contenteditable]:not([contenteditable="false"])';
+
   private isInteractiveCellElement(target: EventTarget | null): boolean {
     const element = target instanceof Element ? target : null;
-    const interactive = element?.closest(
-      'input, select, textarea, button, a[href], [contenteditable]:not([contenteditable="false"])');
+    const interactive = element?.closest(MouseHandler.INTERACTIVE);
     return !!interactive && this.tableScope.hostElement.contains(interactive);
   }
 

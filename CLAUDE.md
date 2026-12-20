@@ -1217,6 +1217,13 @@ nur Anzeige (`<Snippet file="examples/…" />`), wird nicht kompiliert. Er liegt
 Astro scannt beim Dev-Start `src/**` nach Abhängigkeiten, und die Frameworks sind keine Dependencies der Website
 (sonst: „Failed to run dependency scan … react … could not be resolved“).
 
+- **Startseite und Get-started-Leitfäden zeigen denselben ersten Code** (seit Prompt 030): eine Liste
+  `src/components/home/framework-examples.ts` (Datei unter `training-examples/home/`, Install-Befehl, Leitfaden,
+  Kapitel) speist die Tabs der Startseite (`home/code-tabs.astro`, `homeTab: true`) **und** die sieben Leitfäden
+  `/getstarted/<fw>/` (`components/getstarted/guide.astro`: Install → Komponente → Höhe → Next steps →
+  „Alternatives“ aus `alternatives.astro` – CDN-CSS, Arrays, ganze Seite). Preact hat nur einen Leitfaden
+  (`home/preact.tsx`). Keine Markdown-Leitfäden mehr, kein `@astrojs/mdx`. Stackblitz-Links erst wieder aufnehmen,
+  wenn die Projekte aktuell sind (`TODO.md`).
 - **Code auf der Seite = Code der Demo**: `<Snippet file="demos/x.ts" region="r" />` zeigt den Bereich zwischen
   `// #region r` und `// #endregion r` (mehrere gleichnamige Blöcke werden zusammengefügt). Anzeige-Umschreibungen:
   `… // @show: <code>` ersetzt die Zeile, `// @hide` blendet sie aus, `./shared/orders` → `./data/orders`.

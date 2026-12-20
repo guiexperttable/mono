@@ -1,0 +1,61 @@
+---
+/**
+ * The "Alternatives" of a get-started guide that are the same in every framework: CSS without a bundler import, data
+ * as arrays, a table that fills the page. Framework specific variants go into the slot.
+ */
+import { Code } from "astro-expressive-code/components";
+
+interface Props {
+  /** false: the framework wrapper ships the styles (Angular) */
+  cssImport?: boolean;
+  /** the element the app is mounted into, for the full-page CSS */
+  root?: string;
+  /** how the container of the example gets its height, e.g. `style="height: 100%"` */
+  fullHeight?: string;
+}
+
+const { cssImport = true, root = "#root", fullHeight = "height: 100%" } = Astro.props;
+
+const LINK = `<link href="https://cdn.jsdelivr.net/npm/@guiexpert/table/css/main.css" rel="stylesheet" />`;
+const ARRAYS = `import { TableFactory } from "@guiexpert/table";
+
+const tableModel = TableFactory.createTableModel({
+  headerData: [["Column 1", "Column 2", "Column 3"]],          // arrays of arrays
+  bodyData: Array.from({ length: 100 }, (_, i) => ["Row " + i, "simple", "demo"]),
+  overridingColumnWidth: 110
+});`;
+const FULL_PAGE = `html, body, ${root} {
+  height: 100%;
+  margin: 0;
+}`;
+---
+{cssImport && (
+  <Fragment>
+    <h4 id="css">The CSS without an import</h4>
+    <p>
+      The example imports <code>@guiexpert/table/css/main.css</code> – your bundler adds it to the page. Without a
+      bundler (or if you prefer a link) put this into the <code>&lt;head&gt;</code> of your <code>index.html</code>:
+    </p>
+    <Code code={LINK} lang="html" />
+    <p>
+      The same file is in the npm package: <code>node_modules/@guiexpert/table/css/main.css</code> – copy or serve it
+      from there if you don't want a CDN.
+    </p>
+  </Fragment>
+)}
+
+<h4 id="arrays">Data as arrays instead of objects</h4>
+<p>
+  No row objects? Pass the cells as arrays of arrays – <code>headerData</code>, <code>bodyData</code> and, if you
+  need one, <code>footerData</code>. The component stays the same, only the model changes:
+</p>
+<Code code={ARRAYS} lang="ts" />
+
+<h4 id="full-page">A table that fills the page</h4>
+<p>
+  Give every ancestor of the table a height, then replace the <code>500px</code> of the example by
+  <code>{fullHeight}</code>:
+</p>
+<Code code={FULL_PAGE} lang="css" />
+
+<slot />

@@ -1,8 +1,9 @@
 ---
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import Header from "../../components/header.astro";
-import React from "../../components/getstarted/react.md";
 import GetStartedSection from "../../components/getstarted/common/get-started-section.astro";
+import Guide from "../../components/getstarted/guide.astro";
+import Alternatives from "../../components/getstarted/alternatives.astro";
 
 const title = 'Get started (React)';
 ---
@@ -13,6 +14,14 @@ const title = 'Get started (React)';
     <Fragment slot="lead">
       React
     </Fragment>
-    <React title={title}/>
+    <Guide framework="react">
+      <Fragment slot="component-note">
+        <p>
+          Create model and options <strong>once</strong> – outside the component, or with <code>useMemo</code> if they
+          depend on props or state. A new model or options object rebuilds the table.
+        </p>
+      </Fragment>
+      <Alternatives root="#root" />
+    </Guide>
   </GetStartedSection>
 </IndexLayout>

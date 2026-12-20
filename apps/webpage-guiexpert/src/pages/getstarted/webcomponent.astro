@@ -1,10 +1,11 @@
 ---
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import Header from "../../components/header.astro";
-import Webcomponent from "../../components/getstarted/webcomponent.md";
 import GetStartedSection from "../../components/getstarted/common/get-started-section.astro";
+import Guide from "../../components/getstarted/guide.astro";
+import Alternatives from "../../components/getstarted/alternatives.astro";
 
-const title = 'Get started (web component)';
+const title = 'Get started (Web Component)';
 ---
 <IndexLayout title={title}>
   <Header splashMode={false}  smallGap={false} />
@@ -13,6 +14,23 @@ const title = 'Get started (web component)';
     <Fragment slot="lead">
       Web Component
     </Fragment>
-    <Webcomponent title={title}/>
+    <Guide framework="wc">
+      <Fragment slot="component-note">
+        <p>
+          The package does not register the element – you choose the tag name with
+          <code>customElements.define()</code>. Events are bubbling <code>CustomEvent</code>s, the payload is in
+          <code>detail</code>. The element is <code>display: inline</code> by default: give it
+          <code>display: block</code> and a height.
+        </p>
+      </Fragment>
+      <Alternatives root="body" fullHeight="height: 100%">
+        <h4 id="cdn">Without npm</h4>
+        <p>
+          A page without a build step can load the table from a CDN –
+          <a href="/training/web-component-and-cdn/">the training chapter “Web Component and CDN”</a> shows the complete
+          <code>index.html</code>.
+        </p>
+      </Alternatives>
+    </Guide>
   </GetStartedSection>
 </IndexLayout>

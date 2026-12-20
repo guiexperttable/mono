@@ -1,8 +1,9 @@
 ---
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import Header from "../../components/header.astro";
-import Vue from "../../components/getstarted/vue.md";
 import GetStartedSection from "../../components/getstarted/common/get-started-section.astro";
+import Guide from "../../components/getstarted/guide.astro";
+import Alternatives from "../../components/getstarted/alternatives.astro";
 
 const title = 'Get started (Vue)';
 ---
@@ -13,6 +14,14 @@ const title = 'Get started (Vue)';
     <Fragment slot="lead">
       Vue
     </Fragment>
-    <Vue title={title}/>
+    <Guide framework="vue">
+      <Fragment slot="component-note">
+        <p>
+          Model and options are plain objects – no <code>ref()</code> needed. A new model or options object rebuilds the
+          table; if you replace the model, keep it in a <code>shallowRef</code>.
+        </p>
+      </Fragment>
+      <Alternatives root="#app" />
+    </Guide>
   </GetStartedSection>
 </IndexLayout>

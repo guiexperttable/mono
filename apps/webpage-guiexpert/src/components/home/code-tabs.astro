@@ -2,30 +2,16 @@
 /**
  * Home page "Get started": the same table in every framework, one tab each.
  * The code lives in training-examples/home/ (display only, type-checked against the published 1.1.90 packages).
+ * The list of examples is shared with the get-started guides: ./framework-examples.ts.
  */
 import ContentSection from "~/components/content-section.astro";
 import Snippet from "../training/Snippet.astro";
 import { Icon } from "astro-icon/components";
 import { CHAPTERS } from "../../training/chapters";
+import { FRAMEWORK_EXAMPLES } from "./framework-examples";
 import "../../styles/home.css";
 
-const TABS = [
-  { id: "react", label: "React", icon: "frameworks/react", file: "examples/home/react.tsx", title: "OrderTable.tsx",
-    install: "npm i @guiexpert/table @guiexpert/react-table", guide: "/getstarted/react/", chapter: "/training/react/" },
-  { id: "angular", label: "Angular", icon: "frameworks/angular", file: "examples/home/angular.ts", title: "order-table.component.ts",
-    install: "npm i @guiexpert/table @guiexpert/angular-table@22   # major = your Angular major (14 – 22)",
-    guide: "/getstarted/angular/", chapter: "/training/angular/" },
-  { id: "vue", label: "Vue", icon: "frameworks/vue", file: "examples/home/vue.vue", title: "OrderTable.vue",
-    install: "npm i @guiexpert/table @guiexpert/vue3-table", guide: "/getstarted/vue/", chapter: "/training/vue/" },
-  { id: "svelte", label: "Svelte", icon: "frameworks/svelte", file: "examples/home/svelte.svelte", title: "OrderTable.svelte",
-    install: "npm i @guiexpert/table @guiexpert/svelte-table", guide: "/getstarted/svelte/",
-    chapter: "/training/one-model-every-framework/" },
-  { id: "wc", label: "Web Component", icon: "frameworks/lit", file: "examples/home/web-component.ts", title: "main.ts",
-    install: "npm i @guiexpert/table @guiexpert/webcomponent-table", guide: "/getstarted/webcomponent/",
-    chapter: "/training/web-component-and-cdn/" },
-  { id: "ts", label: "TypeScript", icon: "frameworks/js", file: "examples/home/typescript.ts", title: "main.ts",
-    install: "npm i @guiexpert/table", guide: "/getstarted/plainjs/", chapter: "/training/first-table/" }
-];
+const TABS = FRAMEWORK_EXAMPLES.filter(e => e.homeTab);
 ---
 
 <ContentSection title="Get started" id="getstarted">

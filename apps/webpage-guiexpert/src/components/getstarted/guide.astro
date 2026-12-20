@@ -1,0 +1,100 @@
+---
+/**
+ * A get-started guide (/getstarted/<framework>/). Every guide starts with the example of the home page – the same
+ * file and the same install command (components/home/framework-examples.ts), so the two cannot drift apart.
+ *
+ *   <Guide framework="react">
+ *     <Fragment slot="install-note">…</Fragment>      optional, below the install command
+ *     <Fragment slot="component-note">…</Fragment>    optional, below the component
+ *     <Alternatives root="#root" />                   everything else: CDN CSS, arrays, full page …
+ *   </Guide>
+ */
+import Snippet from "../training/Snippet.astro";
+import { getFrameworkExample } from "../home/framework-examples";
+import { CHAPTERS } from "../../training/chapters";
+import "../../styles/home.css";
+
+interface Props {
+  framework: string;
+}
+
+const example = getFrameworkExample(Astro.props.framework);
+const chapterSlug = example.chapter.split("/").filter(Boolean).pop();
+const chapter = CHAPTERS.find(c => c.slug === chapterSlug);
+if (!chapter) throw new Error(`getstarted/guide: no training chapter "${chapterSlug}"`);
+---
+<div class="getstarted">
+  <p>
+    The example of the <a href="/#getstarted">home page</a>, step by step: install, one component, a container with a
+    height. Other ways to do it are at the end under <a href="#alternatives">Alternatives</a>.
+  </p>
+
+  <h3 id="install">1. Install</h3>
+  <p class="home-code-install"><span aria-hidden="true">$</span> <code>{example.install}</code></p>
+  <slot name="install-note" />
+
+  <h3 id="component">2. The component</h3>
+  <Snippet file={example.file} title={example.title} />
+  <p>
+    <code>orders</code> is any array of objects – <code>properties</code> names the fields that become columns
+    (<code>orders.ts</code>):
+  </p>
+  <Snippet file="examples/home/orders.ts" title="orders.ts" />
+  <slot name="component-note" />
+
+  <h3 id="height">3. The container needs a height</h3>
+  <p>
+    The table fills its container and draws only the rows that fit into it (virtual scrolling). A container without a
+    height has room for no row – you would see nothing. The example gives it <code>500px</code>; any height works,
+    also <code>100%</code> of a parent that has one.
+  </p>
+
+  <h3 id="next">4. Next steps</h3>
+  <ul class="getstarted-next">
+    <li><a href={example.chapter}>Training: {chapter.title}</a> – this example explained, with a live demo</li>
+    <li><a href="/training/">The training from the start</a> – {CHAPTERS.length} short chapters: columns, sorting, filtering,
+      renderers, editing …</li>
+    <li><a href="/showcase/">Showcases</a> – what the table can do, with source code</li>
+    <li><a href="/doc/">Documentation</a> – options, API and events at a glance</li>
+  </ul>
+
+  <h3 id="alternatives">Alternatives</h3>
+  <p>The example above is the shortest way. These variants do the same differently:</p>
+  <slot />
+</div>
+
+<style is:global>
+  .getstarted { font-size: 15px; max-width: 54rem; }
+  .getstarted h3 {
+      font-size: 1.4em;
+      font-weight: bold;
+      margin-top: 1.6em;
+      margin-bottom: 0.8em;
+      scroll-margin-top: 6rem;
+  }
+  .getstarted h4 {
+      font-size: 1.15em;
+      font-weight: bold;
+      margin-top: 1.4em;
+      margin-bottom: 0.5em;
+      scroll-margin-top: 6rem;
+  }
+  .getstarted p {
+      margin-top: 1em;
+      margin-bottom: 1em;
+  }
+  .getstarted a {
+      text-decoration: underline;
+  }
+  .getstarted p code, .getstarted li code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+  }
+  .getstarted ul {
+      list-style: disc;
+      padding-inline-start: 1.4em;
+  }
+  .getstarted li {
+      margin: 0.4em 0;
+  }
+</style>

@@ -1,8 +1,9 @@
 ---
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import Header from "../../components/header.astro";
-import React from "../../components/getstarted/svelte.md";
 import GetStartedSection from "../../components/getstarted/common/get-started-section.astro";
+import Guide from "../../components/getstarted/guide.astro";
+import Alternatives from "../../components/getstarted/alternatives.astro";
 
 const title = 'Get started (Svelte)';
 ---
@@ -13,6 +14,15 @@ const title = 'Get started (Svelte)';
     <Fragment slot="lead">
       Svelte
     </Fragment>
-    <React title={title}/>
+    <Guide framework="svelte">
+      <Fragment slot="component-note">
+        <p>
+          The package ships the component as Svelte source – it runs under Svelte 4 and Svelte 5. Create the model once
+          (not in a reactive statement): a new model rebuilds the table. Svelte 4: use the events instead of the
+          callback props – <code>on:mouseClicked=&#123;e =&gt; …&#125;</code>, the payload is in <code>e.detail</code>.
+        </p>
+      </Fragment>
+      <Alternatives root="#app" />
+    </Guide>
   </GetStartedSection>
 </IndexLayout>

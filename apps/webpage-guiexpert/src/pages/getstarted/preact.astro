@@ -1,8 +1,9 @@
 ---
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import Header from "../../components/header.astro";
-import Preact from "../../components/getstarted/preact.md";
 import GetStartedSection from "../../components/getstarted/common/get-started-section.astro";
+import Guide from "../../components/getstarted/guide.astro";
+import Alternatives from "../../components/getstarted/alternatives.astro";
 
 const title = 'Get started (Preact)';
 ---
@@ -13,6 +14,14 @@ const title = 'Get started (Preact)';
     <Fragment slot="lead">
       Preact
     </Fragment>
-    <Preact title={title}/>
+    <Guide framework="preact">
+      <Fragment slot="component-note">
+        <p>
+          The Preact component works like the React one: callback props, and a new model or options object rebuilds the
+          table – create both once, outside the component.
+        </p>
+      </Fragment>
+      <Alternatives root="#app" />
+    </Guide>
   </GetStartedSection>
 </IndexLayout>

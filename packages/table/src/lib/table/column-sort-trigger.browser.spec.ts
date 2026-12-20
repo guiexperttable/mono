@@ -386,6 +386,45 @@ describe('5: handles and buttons of a header cell keep their own action', () => 
   });
 });
 
+describe('9: a click that survives a render (synthetic)', () => {
+
+  /** mousedown on `target`, a render through the API, mouseup at the same point on the rebuilt header cell. */
+  async function pressRenderRelease(t: Awaited<ReturnType<typeof mountSortTable>>, target: Element, column: number) {
+    const r = target.getBoundingClientRect();
+    const init: MouseEventInit = { bubbles: true, cancelable: true, button: 0, detail: 1, clientX: r.left + 4, clientY: r.top + 4 };
+    target.dispatchEvent(new MouseEvent('mousedown', { ...init, buttons: 1 }));
+    t.api.repaintHard();
+    expect(target.isConnected).toBe(false);
+    t.header(column).dispatchEvent(new MouseEvent('mouseup', init)); // no native click: the pressed element is gone
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+
+  it('the table reports the click for the pressed header cell and sorts once', async () => {
+    const t = await mountSortTable();
+    await pressRenderRelease(t, t.header(1).querySelector('.ge-table-label')!, 1);
+    expect(t.state(1)).toBe('asc');
+    expect(t.sorts.count()).toBe(1);
+    expect(t.clicked.map(e => [e.areaIdent, e.columnIndex, e.clickCount])).toEqual([['header', 1, 1]]);
+  });
+
+  it('pressed on the resize handle or on a button of a header renderer: no sort', async () => {
+    const columnDefs = sortColumns();
+    columnDefs[1].rendererMap.header = {
+      render: (cellDiv: HTMLDivElement) => {
+        const button = document.createElement('button');
+        button.textContent = 'Menu';
+        button.setAttribute('tabindex', '-1');
+        cellDiv.appendChild(button);
+        return undefined;
+      },
+    };
+    const t = await mountSortTable({ columnDefs });
+    await pressRenderRelease(t, t.header(1).querySelector('button')!, 1);
+    await pressRenderRelease(t, t.host.querySelector('.ge-table-column-resize-handle[data-col-index="2"]')!, 2);
+    expect(t.sorts.count()).toBe(0);
+  });
+});
+
 describe('7: modifiers and other buttons', () => {
 
   it.each(PLATFORMS)('Shift, Ctrl/⌘ and Alt do not sort (%s)', async platform => {

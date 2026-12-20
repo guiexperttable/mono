@@ -1,19 +1,34 @@
 ---
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import Header from "../../components/header.astro";
-import PlainJS from "../../components/getstarted/plainjs.md";
 import GetStartedSection from "../../components/getstarted/common/get-started-section.astro";
+import Guide from "../../components/getstarted/guide.astro";
+import Alternatives from "../../components/getstarted/alternatives.astro";
 
-const title = 'Get started (plain JS)';
+const title = 'Get started (Plain JS / TypeScript)';
 ---
 <IndexLayout title={title}>
-  <Header splashMode={false} smallGap={false} />
+  <Header splashMode={false}  smallGap={false} />
 
   <GetStartedSection title="Get started" id="getstarted">
     <Fragment slot="lead">
-      Plain JavaScript / TypeScript
+      Plain JS / TypeScript
     </Fragment>
-    <PlainJS title={title}/>
+    <Guide framework="ts">
+      <Fragment slot="component-note">
+        <p>
+          Plain JavaScript: remove the type annotations (<code>: void</code>, <code>&lt;HTMLDivElement&gt;</code>, the
+          <code>!</code>) – everything else is the same. The core has no runtime dependencies.
+        </p>
+      </Fragment>
+      <Alternatives root="body">
+        <h4 id="cdn">Without npm</h4>
+        <p>
+          A page without a build step can load the table from a CDN –
+          <a href="/training/web-component-and-cdn/">the training chapter “Web Component and CDN”</a> shows the complete
+          <code>index.html</code>.
+        </p>
+      </Alternatives>
+    </Guide>
   </GetStartedSection>
 </IndexLayout>
-

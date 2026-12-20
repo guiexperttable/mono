@@ -1238,6 +1238,13 @@ Astro scannt beim Dev-Start `src/**` nach Abhängigkeiten, und die Frameworks si
   „Alternatives“ aus `alternatives.astro` – CDN-CSS, Arrays, ganze Seite). Preact hat nur einen Leitfaden
   (`home/preact.tsx`). Keine Markdown-Leitfäden mehr, kein `@astrojs/mdx`. Stackblitz-Links erst wieder aufnehmen,
   wenn die Projekte aktuell sind (`TODO.md`).
+- **Social-Bild** (`public/social.jpg`, `og:image` aller Seiten, zugleich Banner der Root-`README.md`): Vorlage
+  `scripts/social/social.html` (Farbverlauf und Claim der Startseite, Logo, Screenshot `thumbs/pivot.png`), gerendert
+  mit `pnpm --filter webpage-guiexpert social:image` (Playwright aus `apps/e2e`, 1200 × 630 mit Faktor 2).
+- **Root-`README.md`** (seit Dez. 2026 als Aushängeschild aufgebaut: Banner, Badges, Galerie mit Showcase-Links,
+  Quick Start, Feature-Tabelle mit ag-Grid-Vergleich wie `home/why.astro`, „This repository“ für Mitwirkende): die
+  ```` ```ts ````-Blöcke kompiliert `pnpm check:llms` mit; Bilder sind Dateien des Repos (relative Pfade). Zahlen
+  (Kapitel, Tests) und die Vergleichstabelle bei Änderungen mitziehen.
 - **Code auf der Seite = Code der Demo**: `<Snippet file="demos/x.ts" region="r" />` zeigt den Bereich zwischen
   `// #region r` und `// #endregion r` (mehrere gleichnamige Blöcke werden zusammengefügt). Anzeige-Umschreibungen:
   `… // @show: <code>` ersetzt die Zeile, `// @hide` blendet sie aus, `./shared/orders` → `./data/orders`.

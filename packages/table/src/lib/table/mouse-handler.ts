@@ -297,8 +297,11 @@ export class MouseHandler {
       colIdx = Number(cellElement.getAttribute('data-col-index'));
       action = target?.closest('[data-ge-action]')?.getAttribute('data-ge-action');
     }
-    // (also a detached button: the pressed element of a click that survived a render)
-    if (areaIdent !== 'header' || (action && action !== 'drag-column') || target?.closest(MouseHandler.INTERACTIVE)) {
+    // a button, link or input of a header renderer keeps its click – inside the host, or detached (the pressed
+    // element of a click that survived a render). An editable or linked ancestor of the table itself does not count.
+    const interactive = target?.closest(MouseHandler.INTERACTIVE);
+    if (areaIdent !== 'header' || (action && action !== 'drag-column')
+      || (interactive && (!interactive.isConnected || this.tableScope.hostElement.contains(interactive)))) {
       return -1;
     }
     return this.tableScope.isSortHeaderCell(rowIdx, colIdx) ? colIdx : -1;
@@ -592,10 +595,11 @@ export class MouseHandler {
       this.repaintAfterMouseUp = true;
     }
     this.pressedCell = pressedCell;
-    this.pressSpoiled = false; // a new press
-    this.pressCount++;
 
     if (start) {
+      // a new press (not a second button on top of a running drag: that one stays a drag)
+      this.pressSpoiled = false;
+      this.pressCount++;
       this.mouseEvent = evt;
       this.startMouseEvent = start;
       // The end of the previous drag must be handled before this one starts: its frame may come later on a busy
@@ -743,6 +747,10 @@ export class MouseHandler {
     if (!this.mouseDown && (this.tableScope.isEventInDetail?.(evt) || this.tableScope.isEventInFilterUI?.(evt))) {
       this.tableScope.hideHover?.(); // over a detail row or filter UI: no stale hover of body/header cells
       return;
+    }
+    if (!this.mouseDown && this.pressSpoiled && evt.buttons === 0) {
+      // the mouse moves freely again after a press that ended without a mouseup: no click of that press can come
+      this.pressSpoiled = false;
     }
     if (!this.mouseDown && this.isBlocked(evt)) {
       return; // no hover under a loading overlay; a running drag (started in the header) keeps following the mouse

@@ -81,7 +81,7 @@ Unknown column properties are ignored. Returns `true` if the filter set changed.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:277](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L277)
+[src/lib/table/column-filter/column-filter-service.ts:280](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L280)
 
 ___
 
@@ -127,7 +127,7 @@ Collects distinct values of one column over all source rows filtered by all **ot
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:358](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L358)
+[src/lib/table/column-filter/column-filter-service.ts:362](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L362)
 
 ___
 
@@ -173,7 +173,7 @@ Returns the effective [ColumnFilterType](../modules.md#columnfiltertype) of a co
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:331](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L331)
+[src/lib/table/column-filter/column-filter-service.ts:335](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L335)
 
 ___
 
@@ -207,7 +207,7 @@ column filters with AND. When no column filters are active (or `managed: false`)
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:298](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L298)
+[src/lib/table/column-filter/column-filter-service.ts:302](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L302)
 
 ___
 
@@ -243,7 +243,7 @@ Snapshot of all filters excluding `excludeProperty`.
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:381](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L381)
+[src/lib/table/column-filter/column-filter-service.ts:385](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L385)
 
 ___
 
@@ -289,7 +289,7 @@ Clears cached column types (called after `setRows` or model changes).
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:314](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L314)
+[src/lib/table/column-filter/column-filter-service.ts:318](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L318)
 
 ___
 
@@ -365,7 +365,7 @@ Called by `TableApi.setRows()`: invalidates cached types and re-applies active c
 
 #### Defined in
 
-[src/lib/table/column-filter/column-filter-service.ts:320](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L320)
+[src/lib/table/column-filter/column-filter-service.ts:324](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter-service.ts#L324)
 
 ___
 

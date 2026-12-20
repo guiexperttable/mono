@@ -265,6 +265,9 @@ export class ColumnFilterService {
   /** Clears all active column filters. */
   clearColumnFilters(source: GeFilterEventSource = "api"): void {
     if (!this.hasActiveFilters()) {
+      if (source !== "row") {
+        this.scope.onColumnFiltersChanged(source); // text in the filter row that was never applied goes, too
+      }
       return;
     }
     this.commitFilters({}, undefined, source);
@@ -284,7 +287,8 @@ export class ColumnFilterService {
       this.runManagedFilter(false, false);
       this.scope.onColumnFiltersChanged("state");
       this.emitFilterEvent(undefined, "state");
-    } else if (changed) {
+    } else {
+      // also without a change: text in the filter row that was never applied is replaced by the restored state
       this.scope.onColumnFiltersChanged("state");
     }
     return changed;
@@ -408,6 +412,11 @@ export class ColumnFilterService {
     const hadFilters = this.hasActiveFilters();
     const equal = areColumnFiltersEqual(this.filters, next);
     if (equal && (!hadFilters || Object.keys(next).length > 0)) {
+      if (source !== "row") {
+        // nothing to filter – but text in the filter row that was never applied (a draft, shown as invalid since
+        // 1.1.122) is replaced by what the caller asked for: no filter run, no render, no event
+        this.scope.onColumnFiltersChanged(source);
+      }
       return;
     }
 

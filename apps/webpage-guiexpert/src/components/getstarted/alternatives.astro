@@ -24,7 +24,7 @@ const tableModel = TableFactory.createTableModel({
   bodyData: Array.from({ length: 100 }, (_, i) => ["Row " + i, "simple", "demo"]),
   overridingColumnWidth: 110
 });`;
-const FULL_PAGE = `html, body, ${root} {
+const FULL_PAGE = `html, body${root === "body" ? "" : ", " + root} {
   height: 100%;
   margin: 0;
 }`;

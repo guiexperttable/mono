@@ -51,6 +51,7 @@ Herkunft: Abgleich mit ag-Grid 36.2 (Okt. 2026). Die Lücken sind in `TODO.md` (
 024 umgesetzt (Branch `feat/cover-grid-tastatur`, Design `024-cover-grid-tastatur.design.md`, Zielversion 1.1.115).
 028 umgesetzt (Branch `fix/press-ohne-mouseup`, ohne Design-Dokument, Zielversion 1.1.119).
 029 umgesetzt (Branch `feat/zellen-beim-scrollen-behalten`, Design `029-zellen-beim-scrollen-behalten.design.md`, Zielversion 1.1.120).
+030 umgesetzt (Branch `feat/feedback-erster-eindruck`, Design `030-feedback-erster-eindruck.design.md`, Zielversion 1.1.122).
 
 **Nächste Reihenfolge (ab 09.11.2026):** 016 (prüfen, ob erledigt) → 018 → **021** → 019 → 020. 021 kommt vor 019, weil
 019 seine Geschwindigkeits-, Klick- und Tastatur-Checks in die Infrastruktur von 021 einhängt; 020 beschreibt den Stand

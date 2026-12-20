@@ -897,6 +897,44 @@ describe.each(DIRECTIONS)('Filter row: invalid input and placeholders (prompt 03
     expect(region.hasAttribute('aria-invalid')).toBe(false);
   });
 
+  it('6: a filter typed into another column does not replace the text of a red field (review)', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, '>40');
+    await typeAndWait(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+    await typeAndWait(t.input('company'), 'a');              // a valid filter of another column → the row is synced
+    expect(t.api.getColumnFilter('company')).toBeDefined();
+    expect(seats.value).toBe('abc');                          // red and "abc" – not red and "> 40"
+    expect(isInvalid(seats)).toBe(true);
+    expect(seats.getAttribute('title')).toContain('Still applied');
+  });
+
+  it('6: an API call that changes no filter still ends the state: clearColumnFilters(), the same filter again (review)', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');                          // no filter is active
+    expect(isInvalid(seats)).toBe(true);
+    const eventCount = t.events.length;
+    const renders = countRenders(t.scope);
+    t.api.clearColumnFilters();
+    expect(isInvalid(seats)).toBe(false);
+    expect(seats.value).toBe('');
+    expect(seats.hasAttribute('aria-invalid')).toBe(false);
+    expect(shownHint()).toBeNull();
+    expect(t.events.length).toBe(eventCount);                 // nothing changed: no event, no render
+    await nextFrame();
+    expect(renders.count()).toBe(0);
+
+    t.api.setColumnFilter('seats', { condition: { operator: 'greaterThan', value: 40 } });
+    await typeAndWait(seats, 'abc');
+    expect(isInvalid(seats)).toBe(true);
+    t.api.setColumnFilter('seats', { condition: { operator: 'greaterThan', value: 40 } }); // the filter that is active
+    expect(isInvalid(seats)).toBe(false);
+    expect(seats.value).toContain('40');
+    expect(t.rowCount()).toBe(2);
+  });
+
   it('7: date, text and boolean columns have their own texts', async () => {
     const t = await mountAccounts();
     const texts = new ColumnFilterTexts();
@@ -991,6 +1029,111 @@ describe.each(DIRECTIONS)('Filter row: invalid input and placeholders (prompt 03
     expect(Math.round(shownHint()!.getBoundingClientRect().top - before)).toBe(60);
     t.destroy();
     expect(document.querySelector('.ge-table-filter-hint')).toBeNull();
+  });
+
+  it('10: the hint flips above the field without room below, and follows on window resize and scroll', async () => {
+    const t = await mountAccounts();
+    t.host.style.position = 'fixed';
+    t.host.style.left = '20px';
+    t.host.style.top = `${window.innerHeight - 80}px`;       // the filter row lies at the bottom edge of the window
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');
+    const hint = shownHint()!;
+    expect(hint.getBoundingClientRect().bottom).toBeLessThanOrEqual(seats.getBoundingClientRect().top + 1);
+
+    t.host.style.top = '100px';                                // room below again
+    window.dispatchEvent(new Event('resize'));
+    expect(hint.getBoundingClientRect().top).toBeGreaterThanOrEqual(seats.getBoundingClientRect().bottom - 1);
+    t.host.style.top = '140px';
+    document.dispatchEvent(new Event('scroll'));               // any scroller of the page (capture at the window)
+    expect(Math.round(hint.getBoundingClientRect().top - seats.getBoundingClientRect().bottom)).toBe(2);
+
+    seats.blur();
+    t.host.style.top = '200px';
+    window.dispatchEvent(new Event('resize'));                 // hidden: no listener left, nothing to place
+    expect(shownHint()).toBeNull();
+  });
+
+  it('10: in a shadow root the hint is mounted there (aria-describedby stays in one tree)', async () => {
+    const t = await mountAccounts();
+    const outer = document.createElement('div');
+    document.body.appendChild(outer);
+    const shadow = outer.attachShadow({ mode: 'open' });
+    shadow.appendChild(t.host);
+    try {
+      const seats = t.input('seats');
+      await typeAndWait(seats, 'abc');
+      const hint = shadow.querySelector<HTMLElement>('.ge-table-filter-hint')!;
+      expect(hint).not.toBeNull();
+      expect(hint.parentNode).toBe(shadow);
+      expect(seats.getAttribute('aria-describedby')).toBe(hint.id);
+      expect(shadow.getElementById(hint.id)).toBe(hint);
+      t.destroy();
+      expect(shadow.querySelector('.ge-table-filter-hint')).toBeNull();
+    } finally {
+      outer.remove();
+    }
+  });
+
+  it('10: without the Popover API (or if showPopover fails) the hint is a fixed element', async () => {
+    const show = vi.spyOn(HTMLElement.prototype, 'showPopover').mockImplementation(() => {
+      throw new Error('not supported here');
+    });
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');
+    const hint = shownHint()!;
+    expect(show).toHaveBeenCalled();
+    expect(hint.hasAttribute('popover')).toBe(false);
+    expect(hint.classList.contains('ge-table-filter-hint-fallback')).toBe(true);
+    expect(getComputedStyle(hint).position).toBe('fixed');
+    expect(hint.textContent).toBe(new ColumnFilterTexts().invalidNumber);
+    seats.blur();
+    expect(hint.style.display).toBe('none');
+    seats.focus();
+    expect(hint.style.display).toBe('');
+    expect(shownHint()).toBe(hint);
+    t.destroy();
+    show.mockRestore();
+
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'popover')!;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)['popover'];
+    try {
+      const old = await mountAccounts();
+      await typeAndWait(old.input('seats'), 'abc');
+      const fallback = shownHint()!;
+      expect(fallback.classList.contains('ge-table-filter-hint-fallback')).toBe(true);
+      expect(fallback.hasAttribute('popover')).toBe(false);
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'popover', descriptor);
+    }
+  });
+
+  it('10: hiding the filter row hides the hint; showing it again brings the state back', async () => {
+    const t = await mountAccounts();
+    const seats = t.input('seats');
+    await typeAndWait(seats, 'abc');
+    expect(shownHint()).not.toBeNull();
+    t.api.setFilterRowVisible(false);
+    await nextFrame();
+    expect(shownHint()).toBeNull();
+    t.api.setFilterRowVisible(true);
+    await nextFrame();
+    expect(isInvalid(t.input('seats'))).toBe(true);
+    expect(t.input('seats').value).toBe('abc');
+  });
+
+  it('debounce 0: every keystroke is a commit – the state follows at once', async () => {
+    const t = await mountAccounts({ tableOptions: { filterRow: { debounce: 0 } } });
+    const seats = t.input('seats');
+    seats.focus();
+    typeInInput(seats, '>');
+    expect(isInvalid(seats)).toBe(true);
+    typeInInput(seats, '>4');
+    expect(isInvalid(seats)).toBe(false);
+    expect(t.rowCount()).toBe(5);
+    typeInInput(seats, '>40');
+    expect(t.rowCount()).toBe(2);
   });
 
   it('11: invariant – invalid text runs no filter and renders nothing', async () => {

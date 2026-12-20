@@ -3642,9 +3642,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
     if (!colDef) {
       return false;
     }
-    const states: SortState[] = colDef.sortStatesOrder ? colDef.sortStatesOrder : this.tableOptions.sortOrder;
-    const currentState: SortState = colDef.sortState ?? '';
-    const newState: SortState = sortState ?? states[(states.indexOf(currentState) + 1) % states.length];
+    const newState: SortState = sortState ?? this.getNextSortState(colDef);
 
     const sortItem = new SortItem(colIdx, newState);
     const done = this.tableModel.doSort([sortItem]);

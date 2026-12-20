@@ -305,13 +305,13 @@ Schwerpunkte für das Abschluss-Review durch einen Agenten, der den Code nicht g
 
 ## Fertig, wenn
 
-- [ ] Design-Dokument mit den Entscheidungen und einem Abschnitt „Fortschritt“
-- [ ] A: Startseite, `/license/`, Vergleichstabellen; geänderte Sätze im Abschlussbericht
-- [ ] B: Tests 1–14 erst rot, dann grün; bestehende Specs angepasst (alte Fälle mit `"doubleClick"`); Export-Snapshot
+- [x] Design-Dokument mit den Entscheidungen und einem Abschnitt „Fortschritt“
+- [x] A: Startseite, `/license/`, Vergleichstabellen; geänderte Sätze im Abschlussbericht
+- [x] B: Tests 1–14 erst rot, dann grün; bestehende Specs angepasst (alte Fälle mit `"doubleClick"`); Export-Snapshot
       nur Zugänge; Doku, Training, Showcases, `CLAUDE.md`, Release-Notiz in `TODO.md`
-- [ ] C: Tests 1–11 erst rot, dann grün; CSS auch in der Website-Kopie; Baselines `macos-local` und Poster erneuert,
+- [x] C: Tests 1–11 erst rot, dann grün; CSS auch in der Website-Kopie; Baselines `macos-local` und Poster erneuert,
       `linux-ci` in `TODO.md`
-- [ ] D: sieben Leitfäden auf dem Startseiten-Beispiel, „Alternatives“, Stackblitz-Liste, READMEs verglichen
-- [ ] Phase 10 grün (inkl. `test:browser:scrollbars`, `test:browser:webkit`, `test:e2e`, `test:e2e:visual`);
+- [x] D: sieben Leitfäden auf dem Startseiten-Beispiel, „Alternatives“, Stackblitz-Liste, READMEs verglichen
+- [x] Phase 10 grün (inkl. `test:browser:scrollbars`, `test:browser:webkit`, `test:e2e`, `test:e2e:visual`);
       Zeile und Status in `prompts/README.md` auf „umgesetzt“ mit Branch und Zielversion
-- [ ] Abschlussbericht mit dem Merge- und Release-Block (Phase 10) – ausführen tut ihn Marc
+- [x] Abschlussbericht mit dem Merge- und Release-Block (Phase 10) – ausführen tut ihn Marc

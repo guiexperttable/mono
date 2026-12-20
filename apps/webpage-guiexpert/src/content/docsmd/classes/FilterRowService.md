@@ -81,7 +81,7 @@ Releases all timers, event listeners and DOM nodes.
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:347](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L347)
+[src/lib/table/column-filter/filter-row-service.ts:349](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L349)
 
 ___
 
@@ -103,7 +103,7 @@ Focuses the filter input of `columnIndex`, or falls back to the first shown filt
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:330](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L330)
+[src/lib/table/column-filter/filter-row-service.ts:332](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L332)
 
 ___
 
@@ -126,7 +126,7 @@ Returns `false` if the filter row is hidden or the column is not filterable/visi
 
 #### Defined in
 
-[src/lib/table/column-filter/filter-row-service.ts:306](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L306)
+[src/lib/table/column-filter/filter-row-service.ts:308](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/filter-row-service.ts#L308)
 
 ___
 

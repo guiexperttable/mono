@@ -10,6 +10,7 @@ import { AddColumnDivPara, ConvenienceDomService } from './service/convenience-d
 import { TableOptionsIf } from './data/options/table-options.if';
 import type { ColumnSortTrigger } from './data/options/column-sort-trigger.type';
 import type { SortState } from './data/common/sort-state.type';
+import type { ColumnDefIf } from './data/tablemodel/column/column-def.if';
 import { CellRange } from './data/common/cell-range';
 import { RendererCleanupFnType } from './renderer/renderer-cleanup-fn.type';
 import { AreaIdent } from './data/tablemodel/area-ident.type';
@@ -2505,6 +2506,21 @@ export class RenderScope extends EleScope {
   }
 
   /**
+   * The sort state the next click on the header of a column leads to (also Enter and
+   * {@link TableApi.sortByColumn} without a state): the state behind the current one in
+   * {@link ColumnDefIf.sortStatesOrder} resp. {@link TableOptionsIf.sortOrder}.
+   *
+   * @param {ColumnDefIf} columnDef - the column
+   * @returns {SortState} "asc", "desc" or "" (unsorted)
+   * @since 1.1.122
+   */
+  getNextSortState(columnDef: ColumnDefIf): SortState {
+    const states: SortState[] = columnDef.sortStatesOrder ? columnDef.sortStatesOrder : this.tableOptions.sortOrder;
+    const current: SortState = columnDef.sortState ?? '';
+    return states[(states.indexOf(current) + 1) % states.length];
+  }
+
+  /**
    * True if a header cell is the one that sorts its column: the lowest header cell of a sortable column
    * ({@link ColumnDefIf.sortable}) – not a group cell over several columns and not a column letter of a spreadsheet.
    * The same cell carries `aria-sort`, takes Enter, shows the hover hint and (with `columnSortTrigger: "click"`)
@@ -3187,8 +3203,8 @@ export class RenderScope extends EleScope {
       const trigger = this.getColumnSortTrigger();
       if (trigger !== 'none' && this.isSortHeaderCell(rowIndex, index)) {
         sortClick = trigger === 'click';
-        if (iconVisible && !columnDef?.sortState) {
-          sortHint = (columnDef?.sortStatesOrder ?? this.tableOptions.sortOrder)?.[0];
+        if (iconVisible && columnDef && !columnDef.sortState) {
+          sortHint = this.getNextSortState(columnDef) || undefined; // "": a click changes nothing – no hint
         }
       }
     }

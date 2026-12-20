@@ -425,6 +425,57 @@ describe('9: a click that survives a render (synthetic)', () => {
   });
 });
 
+describe('review: the surroundings of the table', () => {
+
+  it('a table inside an editable or linked ancestor still sorts on a click', async () => {
+    const t = await mountSortTable();
+    const editor = document.createElement('div');
+    editor.setAttribute('contenteditable', 'true');
+    const wrapper = document.createElement('div');
+    wrapper.setAttribute('contenteditable', 'false');
+    document.body.appendChild(editor);
+    editor.appendChild(wrapper);
+    wrapper.appendChild(t.host);
+    try {
+      click(t.header(0));
+      expect(t.state(0)).toBe('asc');
+    } finally {
+      document.body.appendChild(t.host);
+      editor.remove();
+    }
+  });
+
+  it('a second mouse button during a drag does not make the drag a click again', async () => {
+    const t = await mountSortTable();
+    const cell = t.header(0);
+    const r = cell.getBoundingClientRect();
+    const at = (dx: number, more: MouseEventInit = {}): MouseEventInit =>
+      ({ bubbles: true, cancelable: true, clientX: r.left + 20 + dx, clientY: r.top + 10, ...more });
+    cell.dispatchEvent(new MouseEvent('mousedown', at(0, { button: 0, buttons: 1 })));
+    cell.dispatchEvent(new MouseEvent('mousemove', at(30, { buttons: 1 })));          // a drag
+    await nextFrame();
+    t.header(0).dispatchEvent(new MouseEvent('mousedown', at(30, { button: 2, buttons: 3 }))); // the right button on top
+    t.header(0).dispatchEvent(new MouseEvent('mousemove', at(1, { buttons: 1 })));    // back to the start
+    await nextFrame();
+    t.header(0).dispatchEvent(new MouseEvent('mouseup', at(1, { button: 0 })));
+    t.header(0).dispatchEvent(new MouseEvent('click', at(1, { button: 0, detail: 1 })));
+    await nextFrame();
+    expect(t.sorts.count()).toBe(0);
+  });
+
+  it('after a lost press (releaseMouse, no mouseup) the next mouse movement makes clicks count again', async () => {
+    const t = await mountSortTable();
+    const cell = t.header(1);
+    const r = cell.getBoundingClientRect();
+    const init: MouseEventInit = { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10 };
+    cell.dispatchEvent(new MouseEvent('mousedown', { ...init, button: 0, buttons: 1 }));
+    t.api.releaseMouse();                                                             // the mouseup never comes
+    t.header(1).dispatchEvent(new MouseEvent('mousemove', { ...init, buttons: 0 }));  // the mouse is free again
+    t.header(1).click();                                                              // e.g. a test tool, assistive technology
+    expect(t.state(1)).toBe('asc');
+  });
+});
+
 describe('7: modifiers and other buttons', () => {
 
   it.each(PLATFORMS)('Shift, Ctrl/⌘ and Alt do not sort (%s)', async platform => {
@@ -626,9 +677,17 @@ describe.each(DIRECTIONS)('11: the hover hint (%s)', direction => {
     expect(ascIcon.style.fontWeight).toBe('bold');
   });
 
-  it('no hint if the first sort state is "" (nothing to show)', async () => {
-    const t = await mountSortTable({ direction, tableOptions: { sortOrder: ['', 'asc'] } });
-    expect(hints(t.host)).toEqual([]);
+  it('the hint shows the state the click leads to – also if "" is part of the order (review)', async () => {
+    const t = await mountSortTable({ direction, tableOptions: { sortOrder: ['desc', '', 'asc'] } });
+    expect(t.header(0).querySelector('.ge-table-sort-hint-div')!.textContent).toBe('↑'); // "" → asc
+    await userEvent.click(t.header(0));
+    expect(t.state(0)).toBe('asc');
+    t.destroy();
+    const first = await mountSortTable({ direction, tableOptions: { sortOrder: ['', 'asc'] } });
+    expect(hints(first.host).map(h => h.textContent)).toEqual(['↑', '↑', '↑']);
+    first.destroy();
+    const none = await mountSortTable({ direction, tableOptions: { sortOrder: [''] } });
+    expect(hints(none.host)).toEqual([]);                                                 // a click changes nothing
   });
 
   it('no hint where the sort icon is switched off (sortIconVisible) – the click still sorts', async () => {

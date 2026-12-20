@@ -940,7 +940,7 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
   (Snippets extrahieren → `tsc` mit `paths` auf `packages/*/src`).
 - **API-Doc (JSDoc → https://gui.expert/api)**: `pnpm --filter @guiexpert/table docs:check` kompiliert jedes `@example`
   (und ```` ```ts ````-Blöcke in Beschreibungen) einzeln gegen `src/` (Prelude: `packages/table/scripts/doc-examples-prelude.ts`).
-  Stand Nov. 2026: 729 Beispiele, 0 Fehler – **bei jeder JSDoc-Änderung laufen lassen.** Jedes exportierte Symbol hat ein
+  Stand Dez. 2026: 804 Beispiele, 0 Fehler – **bei jeder JSDoc-Änderung laufen lassen.** Jedes exportierte Symbol hat ein
   `@category` (Gruppierung im typedoc-Index, Reihenfolge in `packages/table/typedoc.json`); neue Exporte bekommen eins.
   Interna, die öffentlich sein müssen: `@category Internals`; gar nicht dokumentieren: `@internal`.
 - **API-Doc erzeugen**: `pnpm --filter @guiexpert/table typedoc:website` → HTML/JSON/MD nach `apps/table-website/src/assets`,
@@ -951,8 +951,8 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
   | Befehl (`pnpm --filter @guiexpert/table …`) | Was |
   |---|---|
   | `test` | Unit + Browser |
-  | `test:unit` / `test:watch` | nur Node, ~3 s (~2.170 Tests) |
-  | `test:browser` | echtes Chromium, ~930 Tests in 30 Dateien (einmalig: `pnpm --filter @guiexpert/table exec playwright install chromium`; im Container `CHROMIUM_PATH=/opt/pw-browsers/chromium`) – plus Projekt `browser-scrollbars` (`*.scrollbars.browser.spec.ts`) |
+  | `test:unit` / `test:watch` | nur Node, ~3 s (~2.820 Tests in 135 Dateien, Stand Dez. 2026) |
+  | `test:browser` | echtes Chromium, ~2.020 Tests in 69 Dateien (Stand Dez. 2026; einmalig: `pnpm --filter @guiexpert/table exec playwright install chromium`; im Container `CHROMIUM_PATH=/opt/pw-browsers/chromium`) – plus Projekt `browser-scrollbars` (`*.scrollbars.browser.spec.ts`) |
   | `test:browser:webkit` | die Specs mit echter Maus (`*.realmouse.browser.spec.ts`) zusätzlich in WebKit (einmalig `playwright install webkit`) |
   | `test:browser:scrollbars` | **alle** Browser-Specs mit klassischen Scrollbalken (Headless-Chromium versteckt sie sonst: 0 px). Neue Layout-Specs so schreiben, dass sie in beiden Modi grün sind |
   | `test:coverage` | v8-Coverage → `packages/table/coverage/` (git-ignored) |

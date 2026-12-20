@@ -13,7 +13,7 @@
 | `MouseHandler.releaseMouse`, `onMouseMove` | verlorener Druck / Ziehen sortiert nicht | **erweitern**: Merker `pressSpoiled` (Bewegung > `clickMoveTolerance` oder Druck verloren), gilt für den Klick dieses Drucks |
 | `TableScope.sortByColumn` | sortiert, Symbol, Zustand, Ansage | passt; **neu** Zähler `sortRequestCount` (Schutz, Entscheidung B4) |
 | `TableScope.onHeaderDblClicked` | alter Weg | bleibt unverändert (Modus `"doubleClick"` bit-gleich) |
-| `RenderScope.applyCellAria` (Bedingung für `aria-sort`) | „unterste Kopfzelle einer sortierbaren Spalte“ | **herausziehen** als `RenderScope.isSortHeaderCell(row, col)` – eine Bedingung für `aria-sort`, Klick, Hinweis, Cursor |
+| `RenderScope.applyCellAria` (Bedingung für `aria-sort`) | „unterste Kopfzelle einer sortierbaren Spalte“ | dieselbe Bedingung neu als `RenderScope.isSortHeaderCell(row, col)` für Klick, Hinweis, Cursor (zusätzlich: keine Buchstabenzeile). `applyCellAria` selbst bleibt unverändert – `aria-sort` und Enter gelten dort weiter wie in 1.1.121 |
 | `ConvenienceDomService.addColumnDiv` / `addSortedIcon` | Sortier-Symbol | **erweitern**: `sortHint` → `addSortHint` (eigenes Element), `iconPlaceholder` bleibt unberührt |
 | `TableOptionsIf` / `TableOptions` | Option | **additiv**: `columnSortTrigger?: ColumnSortTrigger` (eigene Datei `column-sort-trigger.type.ts`) |
 | `FilterRowService` (`drafts`, `timers`, `commitCellInput`) | ungültige Eingabe | **erweitern**: abgeleiteter Zustand, Klasse, `aria-invalid`, `title`, Hinweis, Ansage |
@@ -128,3 +128,12 @@ Kapitel `sorting` und die Nachbarn textlich auf Klick umstellen. Demo-Repo unber
   `training-examples/home/preact.tsx` (mit `tsc` geprüft) und `orders.ts` neu. Alle sieben Stackblitz-Links waren
   veraltet (1.0.x) oder tot (Svelte: 404) → entfernt, Liste in `TODO.md`. READMEs: nur Verweis auf den Leitfaden und
   Tippfehler (fehlendes Komma, „react project“ in Vue/Solid), der Rest ist in `TODO.md` aufgelistet.
+- 20.12.2026: **Phase 10 und Review** (Agent, der den Code nicht geschrieben hat). Behoben, je mit rotem Test:
+  (1) ein Filter in einer anderen Spalte überschrieb den Text eines roten Feldes mit dem angewendeten Filter – das
+  Feld blieb rot; (2) `clearColumnFilters()` / derselbe Filter noch einmal / `applyState` ohne Änderung beendeten den
+  roten Zustand nicht (`commitFilters` kehrte vor dem Abgleich zurück); (3) lag die Tabelle in einem
+  `contenteditable`- oder `<a href>`-Vorfahren, sortierte kein Klick; (4) eine zweite Maustaste während eines Zugs
+  machte ihn wieder zum Klick; (5) nach einem verlorenen Druck blieb ein späteres `element.click()` einmal ohne
+  Wirkung; (6) der Hinweis zeigte `sortOrder[0]` statt des Zustands, zu dem der Klick führt
+  (`RenderScope.getNextSortState`, auch von `sortByColumn` genutzt); dazu eine Doku-Stelle in `/doc/` und zwei Sätze
+  der Get-started-Seiten. Nicht geändert: `aria-sort` nutzt weiter seine eigene Bedingung (s. Tabelle oben).

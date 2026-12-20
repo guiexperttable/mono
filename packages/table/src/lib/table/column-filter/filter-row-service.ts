@@ -287,7 +287,9 @@ export class FilterRowService {
       }
       const filter = this.scope.columnFilterService.getColumnFilter(cell.key);
       const isValuesFilter = !!(filter?.values && filter.values.length > 0) || (filter?.values !== undefined && filter.values.length === 0);
-      if (source !== "row" || !this.isCellFocused(cell)) {
+      // (a text that was not applied stays in its field – also when another column filters: it is red, and a red
+      // field that shows the applied filter would contradict itself)
+      if (source !== "row" || (!this.isCellFocused(cell) && !this.drafts.has(cell.key))) {
         const formatted = filter ? formatFilterCondition(filter, texts, this.scope.columnFilterService.getOptions().locale) : "";
         if (cell.input.value !== formatted) {
           cell.input.value = formatted;

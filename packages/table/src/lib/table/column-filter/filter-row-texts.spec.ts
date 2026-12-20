@@ -62,6 +62,13 @@ describe("getFilterPlaceholder", () => {
   });
 });
 
+describe("getFilterPlaceholder – incomplete texts", () => {
+  it("no text at all is an empty placeholder", () => {
+    expect(getFilterPlaceholder("text", {} as ColumnFilterTextsIf)).toBe("");
+    expect(getFilterPlaceholder("number", {} as ColumnFilterTextsIf)).toBe("");
+  });
+});
+
 describe("getInvalidFilterText", () => {
   it.each<[ColumnFilterType, string]>([
     ["number", texts.invalidNumber],
@@ -77,6 +84,14 @@ describe("getInvalidFilterText", () => {
     expect(getInvalidFilterText("number", texts, "> 40"))
       .toBe("Not a number filter – try 100, >100, 10..20. Still applied: > 40");
     expect(getInvalidFilterText("number", texts, "")).toBe(texts.invalidNumber);
+  });
+
+  it("an object without the new members: English defaults for every type", () => {
+    const old = { searchPlaceholder: "Suchen" } as ColumnFilterTextsIf;
+    expect(getInvalidFilterText("date", old)).toBe(texts.invalidDate);
+    expect(getInvalidFilterText("boolean", old)).toBe(texts.invalidBoolean);
+    expect(getInvalidFilterText("text", old)).toBe(texts.invalidText);
+    expect(getInvalidFilterText("set", old)).toBe(texts.invalidText);
   });
 
   it("own texts; an object without the new members gets the English defaults", () => {

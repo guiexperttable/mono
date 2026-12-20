@@ -151,6 +151,7 @@
 - [getLastVisibleRowIndex](RenderScope.md#getlastvisiblerowindex)
 - [getLayoutHeight](RenderScope.md#getlayoutheight)
 - [getLayoutWidth](RenderScope.md#getlayoutwidth)
+- [getNextSortState](RenderScope.md#getnextsortstate)
 - [getNumberByAttr](RenderScope.md#getnumberbyattr)
 - [getRowHeights](RenderScope.md#getrowheights)
 - [getScrollerRangeY](RenderScope.md#getscrollerrangey)
@@ -238,7 +239,7 @@
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:313](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L313)
+[src/lib/table/render-scope.ts:314](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L314)
 
 ## Properties
 
@@ -250,7 +251,7 @@ true while the containers are adjusted to a new row number width (no second chan
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3045](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3045)
+[src/lib/table/render-scope.ts:3061](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3061)
 
 ___
 
@@ -438,7 +439,7 @@ Area heights read once at the start of adjustAfterScrolling() (before the DOM is
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:201](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L201)
+[src/lib/table/render-scope.ts:202](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L202)
 
 ___
 
@@ -474,7 +475,7 @@ Texts for screen readers (English defaults + `tableOptions.ariaTexts`).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:210](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L210)
+[src/lib/table/render-scope.ts:211](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L211)
 
 ___
 
@@ -490,7 +491,7 @@ Batch edit of this table (pending values, shown in the cells) – created by [Ta
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:236](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L236)
+[src/lib/table/render-scope.ts:237](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L237)
 
 ___
 
@@ -563,7 +564,7 @@ Excel-style editing of this table (the editor above the cell) – created by [Ta
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:255](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L255)
+[src/lib/table/render-scope.ts:256](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L256)
 
 ___
 
@@ -581,7 +582,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:172](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L172)
+[src/lib/table/render-scope.ts:173](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L173)
 
 ___
 
@@ -591,7 +592,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:182](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L182)
+[src/lib/table/render-scope.ts:183](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L183)
 
 ___
 
@@ -607,7 +608,7 @@ Per-column filter menu ([TableOptionsIf.columnFilterMenu](../interfaces/TableOpt
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:242](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L242)
+[src/lib/table/render-scope.ts:243](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L243)
 
 ___
 
@@ -633,7 +634,7 @@ Content pixels scrolled out at the top, i.e. the offset that is actually rendere
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:186](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L186)
+[src/lib/table/render-scope.ts:187](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L187)
 
 ___
 
@@ -657,7 +658,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:203](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L203)
+[src/lib/table/render-scope.ts:204](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L204)
 
 ___
 
@@ -688,7 +689,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:156](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L156)
+[src/lib/table/render-scope.ts:157](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L157)
 
 ___
 
@@ -712,7 +713,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:161](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L161)
+[src/lib/table/render-scope.ts:162](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L162)
 
 ___
 
@@ -736,7 +737,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:183](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L183)
+[src/lib/table/render-scope.ts:184](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L184)
 
 ___
 
@@ -746,7 +747,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:162](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L162)
+[src/lib/table/render-scope.ts:163](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L163)
 
 ___
 
@@ -762,7 +763,7 @@ Fill handle of this table – created by [TableScope](TableScope.md).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:248](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L248)
+[src/lib/table/render-scope.ts:249](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L249)
 
 ___
 
@@ -772,7 +773,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:154](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L154)
+[src/lib/table/render-scope.ts:155](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L155)
 
 ___
 
@@ -782,7 +783,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:152](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L152)
+[src/lib/table/render-scope.ts:153](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L153)
 
 ___
 
@@ -792,7 +793,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:167](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L167)
+[src/lib/table/render-scope.ts:168](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L168)
 
 ___
 
@@ -802,7 +803,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:166](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L166)
+[src/lib/table/render-scope.ts:167](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L167)
 
 ___
 
@@ -815,7 +816,7 @@ first body row, see `TableScope`. `undefined`: the focus is in the body ([FocusM
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:224](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L224)
+[src/lib/table/render-scope.ts:225](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L225)
 
 ___
 
@@ -890,7 +891,7 @@ The last input in the table was a key – with `focusFrame: "keyboard"` the focu
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3048](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3048)
+[src/lib/table/render-scope.ts:3064](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3064)
 
 ___
 
@@ -900,7 +901,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:155](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L155)
+[src/lib/table/render-scope.ts:156](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L156)
 
 ___
 
@@ -910,7 +911,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:153](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L153)
+[src/lib/table/render-scope.ts:154](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L154)
 
 ___
 
@@ -920,7 +921,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:159](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L159)
+[src/lib/table/render-scope.ts:160](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L160)
 
 ___
 
@@ -937,7 +938,7 @@ Master/detail of this table (detail rows below master rows) – created by [Tabl
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:268](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L268)
+[src/lib/table/render-scope.ts:269](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L269)
 
 ___
 
@@ -947,7 +948,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:184](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L184)
+[src/lib/table/render-scope.ts:185](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L185)
 
 ___
 
@@ -966,7 +967,7 @@ Exact content position requested by scrollToPixel() for a capped scroll height (
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:188](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L188)
+[src/lib/table/render-scope.ts:189](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L189)
 
 ___
 
@@ -976,7 +977,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:158](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L158)
+[src/lib/table/render-scope.ts:159](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L159)
 
 ___
 
@@ -988,7 +989,7 @@ The width % and weight columns were last computed for (`TableModelIf.setParentWi
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3063](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3063)
+[src/lib/table/render-scope.ts:3079](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3079)
 
 ___
 
@@ -1011,7 +1012,7 @@ offset into it, last (partly) visible row, and whether the view was at the end.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:198](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L198)
+[src/lib/table/render-scope.ts:199](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L199)
 
 ___
 
@@ -1021,7 +1022,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:199](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L199)
+[src/lib/table/render-scope.ts:200](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L200)
 
 ___
 
@@ -1034,7 +1035,7 @@ that is already rendered (`repaintHard({ py })`, `scrollToPixel()` render it at 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:193](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L193)
+[src/lib/table/render-scope.ts:194](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L194)
 
 ___
 
@@ -1050,7 +1051,7 @@ Row drag of this table (drag handles, pointer and keyboard drag) – created by 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:230](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L230)
+[src/lib/table/render-scope.ts:231](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L231)
 
 ___
 
@@ -1060,7 +1061,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:171](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L171)
+[src/lib/table/render-scope.ts:172](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L172)
 
 ___
 
@@ -1070,7 +1071,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:170](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L170)
+[src/lib/table/render-scope.ts:171](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L171)
 
 ___
 
@@ -1080,7 +1081,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:168](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L168)
+[src/lib/table/render-scope.ts:169](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L169)
 
 ___
 
@@ -1118,7 +1119,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:169](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L169)
+[src/lib/table/render-scope.ts:170](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L170)
 
 ___
 
@@ -1131,7 +1132,7 @@ Selection or focus changed since the last render pass ([TableScope](TableScope.m
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:304](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L304)
+[src/lib/table/render-scope.ts:305](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L305)
 
 ___
 
@@ -1145,7 +1146,7 @@ since 1.1.92 – no longer used, see [TableStateService](TableStateService.md).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:165](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L165)
+[src/lib/table/render-scope.ts:166](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L166)
 
 ___
 
@@ -1155,7 +1156,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:163](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L163)
+[src/lib/table/render-scope.ts:164](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L164)
 
 ___
 
@@ -1219,7 +1220,7 @@ Cell formulas of this table – created by [TableScope](TableScope.md) with `tab
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:274](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L274)
+[src/lib/table/render-scope.ts:275](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L275)
 
 ___
 
@@ -1229,7 +1230,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:181](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L181)
+[src/lib/table/render-scope.ts:182](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L182)
 
 ___
 
@@ -1285,7 +1286,7 @@ and GPU rasterization loses precision long before (1px borders disappear and tex
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3131](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3131)
+[src/lib/table/render-scope.ts:3147](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3147)
 
 ___
 
@@ -1306,7 +1307,7 @@ to the table's appearance and behavior after a scroll event occurs.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1038](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1038)
+[src/lib/table/render-scope.ts:1039](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1039)
 
 ___
 
@@ -1330,7 +1331,7 @@ This method is used internally and should not be called directly.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1693](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1693)
+[src/lib/table/render-scope.ts:1694](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1694)
 
 ___
 
@@ -1344,7 +1345,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1642](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1642)
+[src/lib/table/render-scope.ts:1643](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1643)
 
 ___
 
@@ -1366,7 +1367,7 @@ Adjusts the columns to fit the width of the row's parent element.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2872](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2872)
+[src/lib/table/render-scope.ts:2888](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2888)
 
 ___
 
@@ -1420,7 +1421,7 @@ The detail layer (master/detail) covers the visible body.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1560](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1560)
+[src/lib/table/render-scope.ts:1561](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1561)
 
 ___
 
@@ -1444,7 +1445,7 @@ Adjusts the dragging column during a mouse move event.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3572](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3572)
+[src/lib/table/render-scope.ts:3588](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3588)
 
 ___
 
@@ -1466,7 +1467,7 @@ Adjusts the position and size of the hover column based on the mouse move event.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3459](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3459)
+[src/lib/table/render-scope.ts:3475](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3475)
 
 ___
 
@@ -1488,7 +1489,7 @@ Adjusts the position and size of the hover row based on the mouse move event.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3407](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3407)
+[src/lib/table/render-scope.ts:3423](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3423)
 
 ___
 
@@ -1507,7 +1508,7 @@ they are computed again (once – the flag stops a second pass) with the width t
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:988](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L988)
+[src/lib/table/render-scope.ts:989](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L989)
 
 ___
 
@@ -1530,7 +1531,7 @@ true if the width changed (the containers must be adjusted)
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3074](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3074)
+[src/lib/table/render-scope.ts:3090](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3090)
 
 ___
 
@@ -1551,7 +1552,7 @@ table state as changed here (stored and reported debounced, see [TableStateServi
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1194](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1194)
+[src/lib/table/render-scope.ts:1195](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1195)
 
 ___
 
@@ -1579,7 +1580,7 @@ rowspan and colspan of the cell (≥ 1)
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2536](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2536)
+[src/lib/table/render-scope.ts:2552](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2552)
 
 ___
 
@@ -1602,7 +1603,7 @@ Applies CSS classes to an HTML element.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3355](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3355)
+[src/lib/table/render-scope.ts:3371](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3371)
 
 ___
 
@@ -1628,7 +1629,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2460](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2460)
+[src/lib/table/render-scope.ts:2461](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2461)
 
 ___
 
@@ -1648,7 +1649,7 @@ Hook at the start of every render pass (before anything is drawn).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3057](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3057)
+[src/lib/table/render-scope.ts:3073](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3073)
 
 ___
 
@@ -1668,7 +1669,7 @@ since 1.1.92 – the table does this after every render pass.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1236](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1236)
+[src/lib/table/render-scope.ts:1237](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1237)
 
 ___
 
@@ -1690,7 +1691,7 @@ Clears the selection in the component.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:655](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L655)
+[src/lib/table/render-scope.ts:656](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L656)
 
 ___
 
@@ -1744,7 +1745,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3554](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3554)
+[src/lib/table/render-scope.ts:3570](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3570)
 
 ___
 
@@ -1761,7 +1762,7 @@ Cancels a pending debounced rendering and calls all renderer cleanup functions
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3536](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3536)
+[src/lib/table/render-scope.ts:3552](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3552)
 
 ___
 
@@ -1788,7 +1789,7 @@ Draws big cells (rowspan and or colspan) in body/center
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2746](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2746)
+[src/lib/table/render-scope.ts:2762](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2762)
 
 ___
 
@@ -1814,7 +1815,7 @@ Finds the row index of an important rowspan cell in a given area model.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2851](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2851)
+[src/lib/table/render-scope.ts:2867](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2867)
 
 ___
 
@@ -1843,7 +1844,7 @@ Retrieves the specified area from the grid layout.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1515](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1515)
+[src/lib/table/render-scope.ts:1516](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1516)
 
 ___
 
@@ -1863,7 +1864,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1495](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1495)
+[src/lib/table/render-scope.ts:1496](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1496)
 
 ___
 
@@ -1912,7 +1913,7 @@ the counts
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2452](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2452)
+[src/lib/table/render-scope.ts:2453](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2453)
 
 ___
 
@@ -1936,7 +1937,7 @@ the width in px (0 if the host has no width yet, e.g. while it is hidden)
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1028](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1028)
+[src/lib/table/render-scope.ts:1029](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1029)
 
 ___
 
@@ -1966,7 +1967,7 @@ row and column index, `[-1, -1]` without rows or columns
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:434](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L434)
+[src/lib/table/render-scope.ts:435](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L435)
 
 ___
 
@@ -2008,7 +2009,7 @@ the geometry
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:392](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L392)
+[src/lib/table/render-scope.ts:393](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L393)
 
 ___
 
@@ -2034,7 +2035,7 @@ px
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1570](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1570)
+[src/lib/table/render-scope.ts:1571](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1571)
 
 ___
 
@@ -2063,7 +2064,7 @@ display index
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:553](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L553)
+[src/lib/table/render-scope.ts:554](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L554)
 
 ___
 
@@ -2087,7 +2088,7 @@ the layout of the body rows
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:481](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L481)
+[src/lib/table/render-scope.ts:482](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L482)
 
 ___
 
@@ -2118,7 +2119,7 @@ px from the top of the first body row
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:540](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L540)
+[src/lib/table/render-scope.ts:541](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L541)
 
 ___
 
@@ -2149,7 +2150,7 @@ the geometry
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:370](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L370)
+[src/lib/table/render-scope.ts:371](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L371)
 
 ___
 
@@ -2172,7 +2173,7 @@ Name of a row checkbox: "Select row 5" (body) resp. "Select all rows" (header).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2675](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2675)
+[src/lib/table/render-scope.ts:2691](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2691)
 
 ___
 
@@ -2201,7 +2202,7 @@ e.g. "Total"
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2657](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2657)
+[src/lib/table/render-scope.ts:2673](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2673)
 
 ___
 
@@ -2226,7 +2227,7 @@ the left position in px
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3484](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3484)
+[src/lib/table/render-scope.ts:3500](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3500)
 
 ___
 
@@ -2249,7 +2250,7 @@ What sorts a column with the mouse ([TableOptionsIf.columnSortTrigger](../interf
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2503](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2503)
+[src/lib/table/render-scope.ts:2504](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2504)
 
 ___
 
@@ -2274,7 +2275,7 @@ An array containing the widths of the columns within the specified range.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3376](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3376)
+[src/lib/table/render-scope.ts:3392](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3392)
 
 ___
 
@@ -2291,7 +2292,7 @@ Content pixels of the center columns scrolled out on the left – the offset tha
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3504](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3504)
+[src/lib/table/render-scope.ts:3520](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3520)
 
 ___
 
@@ -2307,7 +2308,7 @@ Scrollable range of the content in content pixels (content height minus visible 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1576](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1576)
+[src/lib/table/render-scope.ts:1577](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1577)
 
 ___
 
@@ -2321,7 +2322,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1477](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1477)
+[src/lib/table/render-scope.ts:1478](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1478)
 
 ___
 
@@ -2343,7 +2344,7 @@ the service
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:359](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L359)
+[src/lib/table/render-scope.ts:360](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L360)
 
 ___
 
@@ -2363,7 +2364,7 @@ Number of visible persistent filter rows (0 without filter row; overridden in [T
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2442](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2442)
+[src/lib/table/render-scope.ts:2443](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2443)
 
 ___
 
@@ -2386,7 +2387,7 @@ The checkbox of `showCheckboxWihoutExtraColumn` and the tree arrow are bound to 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3018](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3018)
+[src/lib/table/render-scope.ts:3034](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3034)
 
 ___
 
@@ -2400,7 +2401,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1469](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1469)
+[src/lib/table/render-scope.ts:1470](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1470)
 
 ___
 
@@ -2414,7 +2415,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1461](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1461)
+[src/lib/table/render-scope.ts:1462](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1462)
 
 ___
 
@@ -2462,7 +2463,7 @@ display row and model column, `undefined` without such an editor
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:582](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L582)
+[src/lib/table/render-scope.ts:583](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L583)
 
 ___
 
@@ -2476,7 +2477,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1473](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1473)
+[src/lib/table/render-scope.ts:1474](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1474)
 
 ___
 
@@ -2490,7 +2491,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1465](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1465)
+[src/lib/table/render-scope.ts:1466](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1466)
 
 ___
 
@@ -2548,6 +2549,36 @@ px
 
 ___
 
+### getNextSortState
+
+▸ **getNextSortState**(`columnDef`): [`SortState`](../modules.md#sortstate)
+
+The sort state the next click on the header of a column leads to (also Enter and
+[TableApi.sortByColumn](TableApi.md#sortbycolumn) without a state): the state behind the current one in
+[ColumnDefIf.sortStatesOrder](../interfaces/ColumnDefIf.md#sortstatesorder) resp. [TableOptionsIf.sortOrder](../interfaces/TableOptionsIf.md#sortorder).
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `columnDef` | [`ColumnDefIf`](../interfaces/ColumnDefIf.md) | the column |
+
+#### Returns
+
+[`SortState`](../modules.md#sortstate)
+
+"asc", "desc" or "" (unsorted)
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/render-scope.ts:2517](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2517)
+
+___
+
 ### getNumberByAttr
 
 ▸ **getNumberByAttr**(`srcElement`, `key`): `number`
@@ -2569,7 +2600,7 @@ Returns a number value extracted from the specified attribute of the source elem
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1659](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1659)
+[src/lib/table/render-scope.ts:1660](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1660)
 
 ___
 
@@ -2595,7 +2626,7 @@ Retrieves the heights of rows within a specified range.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3392](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3392)
+[src/lib/table/render-scope.ts:3408](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3408)
 
 ___
 
@@ -2611,7 +2642,7 @@ Scrollable range of the scroll viewport in scroll bar pixels.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1581](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1581)
+[src/lib/table/render-scope.ts:1582](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1582)
 
 ___
 
@@ -2633,7 +2664,7 @@ the factor for `scrollTop` changes
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:563](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L563)
+[src/lib/table/render-scope.ts:564](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L564)
 
 ___
 
@@ -2658,7 +2689,7 @@ The value of the specified attribute, or an empty string if the attribute is not
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1676](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1676)
+[src/lib/table/render-scope.ts:1677](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1677)
 
 ___
 
@@ -2677,7 +2708,7 @@ The column index of the tree arrow column: the first data column (0, behind a ro
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2999](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2999)
+[src/lib/table/render-scope.ts:3015](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3015)
 
 ___
 
@@ -2720,7 +2751,7 @@ True if open detail rows take space between the body rows.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:526](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L526)
+[src/lib/table/render-scope.ts:527](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L527)
 
 ___
 
@@ -2739,7 +2770,7 @@ horizontal scroll bar until the debounced resize).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:961](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L961)
+[src/lib/table/render-scope.ts:962](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L962)
 
 ___
 
@@ -2756,7 +2787,7 @@ This method is protected and can only be accessed within the class.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3702](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3702)
+[src/lib/table/render-scope.ts:3718](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3718)
 
 ___
 
@@ -2776,7 +2807,7 @@ Hides the hover row and column – e.g. while the pointer is over a detail row (
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3443](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3443)
+[src/lib/table/render-scope.ts:3459](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3459)
 
 ___
 
@@ -2799,7 +2830,7 @@ ClassName
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3518](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3518)
+[src/lib/table/render-scope.ts:3534](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3534)
 
 ___
 
@@ -2813,7 +2844,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3448](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3448)
+[src/lib/table/render-scope.ts:3464](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3464)
 
 ___
 
@@ -2861,7 +2892,7 @@ Initializes and renders the editor for a specified row and column index.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:671](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L671)
+[src/lib/table/render-scope.ts:672](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L672)
 
 ___
 
@@ -2889,7 +2920,7 @@ the public `tableApi.repaint()` / `repaintHard()`), not on scrolling.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:715](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L715)
+[src/lib/table/render-scope.ts:716](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L716)
 
 ___
 
@@ -2910,7 +2941,7 @@ scroll step). Called where a repaint is asked for but runs later (the debounced 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:881](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L881)
+[src/lib/table/render-scope.ts:882](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L882)
 
 ___
 
@@ -2931,7 +2962,7 @@ opened or closed) – they are computed again on the next access.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:502](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L502)
+[src/lib/table/render-scope.ts:503](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L503)
 
 ___
 
@@ -2954,7 +2985,7 @@ is dropped onto its place (since 1.1.110).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3034](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3034)
+[src/lib/table/render-scope.ts:3050](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3050)
 
 ___
 
@@ -2977,7 +3008,7 @@ no double click, no auto width (since 1.1.110 a flag, before a special case of t
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3026](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3026)
+[src/lib/table/render-scope.ts:3042](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3042)
 
 ___
 
@@ -2999,7 +3030,7 @@ true with an active fill
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:972](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L972)
+[src/lib/table/render-scope.ts:973](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L973)
 
 ___
 
@@ -3013,7 +3044,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:572](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L572)
+[src/lib/table/render-scope.ts:573](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L573)
 
 ___
 
@@ -3033,7 +3064,7 @@ Is the frame of the focused cell drawn now ([TableOptionsIf.focusFrame](../inter
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3051](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3051)
+[src/lib/table/render-scope.ts:3067](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3067)
 
 ___
 
@@ -3076,7 +3107,7 @@ scaled and scrollTop is no longer a content pixel position.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1555](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1555)
+[src/lib/table/render-scope.ts:1556](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1556)
 
 ___
 
@@ -3108,7 +3139,7 @@ true if the cell sorts the column
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:2518](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2518)
+[src/lib/table/render-scope.ts:2534](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L2534)
 
 ___
 
@@ -3134,7 +3165,7 @@ current size of the host and the current padding – without rendering the rows 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:977](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L977)
+[src/lib/table/render-scope.ts:978](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L978)
 
 ___
 
@@ -3181,7 +3212,7 @@ the width and whether it is approximate
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3109](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3109)
+[src/lib/table/render-scope.ts:3125](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3125)
 
 ___
 
@@ -3229,7 +3260,7 @@ Not consumed when the table cannot move further (the page scrolls), with Ctrl (z
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1619](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1619)
+[src/lib/table/render-scope.ts:1620](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1620)
 
 ___
 
@@ -3255,7 +3286,7 @@ Called after the shown overlay changed (ARIA in [TableScope](TableScope.md)).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1224](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1224)
+[src/lib/table/render-scope.ts:1225](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1225)
 
 ___
 
@@ -3277,7 +3308,7 @@ their own render pass).
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:851](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L851)
+[src/lib/table/render-scope.ts:852](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L852)
 
 ___
 
@@ -3300,7 +3331,7 @@ by the usual amount of pixels (otherwise it would jump many rows). No-op for nor
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1591](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1591)
+[src/lib/table/render-scope.ts:1592](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1592)
 
 ___
 
@@ -3322,7 +3353,7 @@ Recalculates the column widths of the table (% and weight columns depend on the 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:938](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L938)
+[src/lib/table/render-scope.ts:939](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L939)
 
 ___
 
@@ -3370,7 +3401,7 @@ The y-coordinate of the rendered content.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3612](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3612)
+[src/lib/table/render-scope.ts:3628](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3628)
 
 ___
 
@@ -3398,7 +3429,7 @@ The final y-position after rendering all the content.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:3631](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3631)
+[src/lib/table/render-scope.ts:3647](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L3647)
 
 ___
 
@@ -3424,7 +3455,7 @@ With `keepCellsOnScroll: false`, a body with col-/rowspans or a repaint that is 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:870](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L870)
+[src/lib/table/render-scope.ts:871](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L871)
 
 ___
 
@@ -3440,7 +3471,7 @@ Adjusts the content after scrolling and initiates a repaint of the component.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:703](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L703)
+[src/lib/table/render-scope.ts:704](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L704)
 
 ___
 
@@ -3465,7 +3496,7 @@ This method does not return any value.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:735](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L735)
+[src/lib/table/render-scope.ts:736](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L736)
 
 ___
 
@@ -3482,7 +3513,7 @@ the body again (they depend on the changed cells, e.g. `total = price * quantity
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1325](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1325)
+[src/lib/table/render-scope.ts:1326](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1326)
 
 ___
 
@@ -3504,7 +3535,7 @@ Rerenders the content of a table cell based on the given parameters.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1395](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1395)
+[src/lib/table/render-scope.ts:1396](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1396)
 
 ___
 
@@ -3527,7 +3558,7 @@ footer implements [AreaModelIf.invalidateDerivedValues](../interfaces/AreaModelI
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1371](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1371)
+[src/lib/table/render-scope.ts:1372](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1372)
 
 ___
 
@@ -3544,7 +3575,7 @@ again (they follow the changed rows; labels and counts don't change – a moved 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1350](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1350)
+[src/lib/table/render-scope.ts:1351](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1351)
 
 ___
 
@@ -3558,7 +3589,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:640](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L640)
+[src/lib/table/render-scope.ts:641](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L641)
 
 ___
 
@@ -3641,7 +3672,7 @@ true if the layout was updated, false if it is outdated (it is built again on th
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:515](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L515)
+[src/lib/table/render-scope.ts:516](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L516)
 
 ___
 
@@ -3676,7 +3707,7 @@ true if the exact content position was set (then render now – a scroll event m
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:818](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L818)
+[src/lib/table/render-scope.ts:819](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L819)
 
 ___
 
@@ -3705,7 +3736,7 @@ repaint keeps it.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:596](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L596)
+[src/lib/table/render-scope.ts:597](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L597)
 
 ___
 
@@ -3759,7 +3790,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:950](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L950)
+[src/lib/table/render-scope.ts:951](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L951)
 
 ___
 
@@ -3784,7 +3815,7 @@ that expects text could break them). All area models apply the pipe in `setValue
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1306](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1306)
+[src/lib/table/render-scope.ts:1307](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1307)
 
 ___
 
@@ -3837,7 +3868,7 @@ removed at the start or inserted; a removed row closes the editor.
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:625](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L625)
+[src/lib/table/render-scope.ts:626](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L626)
 
 ___
 
@@ -3862,7 +3893,7 @@ offset snapped to the device pixel grid
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1546](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1546)
+[src/lib/table/render-scope.ts:1547](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1547)
 
 ___
 
@@ -3882,7 +3913,7 @@ storeColumnWidths
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1488](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1488)
+[src/lib/table/render-scope.ts:1489](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1489)
 
 ___
 
@@ -3905,7 +3936,7 @@ Updates the cells in the table with the provided values and optionally repaints 
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1248](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1248)
+[src/lib/table/render-scope.ts:1249](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1249)
 
 ___
 
@@ -3930,7 +3961,7 @@ Shows the overlay that fits the body now (see [TableOverlay.update](TableOverlay
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:1204](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1204)
+[src/lib/table/render-scope.ts:1205](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L1205)
 
 ___
 
@@ -3957,4 +3988,4 @@ true if done, false if the caller must render
 
 #### Defined in
 
-[src/lib/table/render-scope.ts:777](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L777)
+[src/lib/table/render-scope.ts:778](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/render-scope.ts#L778)

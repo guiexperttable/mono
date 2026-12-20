@@ -145,7 +145,7 @@ start or inserted.
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:727](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L727)
+[src/lib/table/mouse-handler.ts:734](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L734)
 
 ___
 
@@ -167,7 +167,7 @@ true between mousedown and mouseup
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:963](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L963)
+[src/lib/table/mouse-handler.ts:974](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L974)
 
 ___
 
@@ -202,4 +202,4 @@ true if a press was ended
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:690](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L690)
+[src/lib/table/mouse-handler.ts:697](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L697)

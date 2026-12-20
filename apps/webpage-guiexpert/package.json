@@ -19,7 +19,8 @@
     "clean": "rimraf dist .astro node_modules",
     "check:training": "node ../../packages/table/node_modules/typescript/bin/tsc -p tsconfig.training.json",
     "screenshots:training": "pnpm --filter e2e posters",
-    "check:features": "node scripts/check-feature-snippets.mjs"
+    "check:features": "node scripts/check-feature-snippets.mjs",
+    "social:image": "node scripts/build-social-image.mjs"
   },
   "devDependencies": {
     "@guiexpert/demo-table-models": "workspace:*",

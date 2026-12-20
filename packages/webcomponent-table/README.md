@@ -64,6 +64,11 @@ training: [gui.expert/training](https://gui.expert/training/)
 
 ## Get Started
 
+> **The shortest complete example** is on [gui.expert/getstarted/webcomponent/](https://gui.expert/getstarted/webcomponent/) – the
+> same code as on the home page: `import "@guiexpert/table/css/main.css"` for the styles, a model from row objects
+> (`TableFactory.createTableModel({ rows, properties })`) and a container with a height (without one nothing is
+> visible). The steps below build the same table from arrays.
+
 Add the following two NPM packages to your project (run this in your project root directory):
 
 ```

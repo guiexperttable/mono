@@ -160,6 +160,11 @@ More: [FAQ in the developer guide](https://github.com/guiexperttable/mono/blob/m
 
 ## Get Started
 
+> **The shortest complete example** is on [gui.expert/getstarted/plainjs/](https://gui.expert/getstarted/plainjs/) – the
+> same code as on the home page: `import "@guiexpert/table/css/main.css"` for the styles, a model from row objects
+> (`TableFactory.createTableModel({ rows, properties })`) and a container with a height (without one nothing is
+> visible). The steps below build the same table from arrays.
+
 Add the following NPM package to your existing plain JS project (run this in your project root directory):
 
 ```

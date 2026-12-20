@@ -64,7 +64,10 @@ training: [gui.expert/training](https://gui.expert/training/)
 
 ## Get Started
 
-Add the following two NPM packages to your existing react project (run this in your project root directory):
+> **The same table in every framework** – with the stylesheet import (`import "@guiexpert/table/css/main.css"`), a model
+> from row objects and a container with a height: [gui.expert/training/one-model-every-framework/](https://gui.expert/training/one-model-every-framework/).
+
+Add the following two NPM packages to your existing Solid project (run this in your project root directory):
 
 ```
 npm install --save @guiexpert/table @guiexpert/solid-table
@@ -75,7 +78,7 @@ Import the following classes in your component:
 import { GuiexpertTable } from "@guiexpert/solid-table";
 import {
   GeMouseEvent,
-  TableApi
+  TableApi,
   TableFactory,
   TableModelIf,
   TableOptions,

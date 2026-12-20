@@ -64,7 +64,12 @@ training: [gui.expert/training](https://gui.expert/training/)
 
 ## Get Started
 
-Add the following two NPM packages to your existing react project (run this in your project root directory):
+> **The shortest complete example** is on [gui.expert/getstarted/vue/](https://gui.expert/getstarted/vue/) – the
+> same code as on the home page: `import "@guiexpert/table/css/main.css"` for the styles, a model from row objects
+> (`TableFactory.createTableModel({ rows, properties })`) and a container with a height (without one nothing is
+> visible). The steps below build the same table from arrays.
+
+Add the following two NPM packages to your existing Vue project (run this in your project root directory):
 
 ```
 npm install --save @guiexpert/table @guiexpert/vue3-table
@@ -86,7 +91,7 @@ Import the following classes in your component:
 import { GuiexpertTable } from "@guiexpert/vue3-table";
 import {
   GeMouseEvent,
-  TableApi
+  TableApi,
   TableFactory,
   TableModelIf,
   TableOptions,

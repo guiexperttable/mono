@@ -64,6 +64,11 @@ training: [gui.expert/training](https://gui.expert/training/)
 
 ## Get Started
 
+> **The shortest complete example** is on [gui.expert/getstarted/preact/](https://gui.expert/getstarted/preact/) – the
+> same code as on the home page: `import "@guiexpert/table/css/main.css"` for the styles, a model from row objects
+> (`TableFactory.createTableModel({ rows, properties })`) and a container with a height (without one nothing is
+> visible). The steps below build the same table from arrays.
+
 Add the following two NPM packages to your existing preact project (run this in your project root directory):
 
 ```
@@ -88,7 +93,7 @@ Import the following classes in your component:
 import { GuiexpertTable } from "@guiexpert/preact-table";
 import {
   GeMouseEvent,
-  TableApi
+  TableApi,
   TableFactory,
   TableModelIf,
   TableOptions,

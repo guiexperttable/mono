@@ -20,7 +20,7 @@ How to display large tabular data sets in web applications with `@guiexpert/tabl
 | `@guiexpert/react-table` | React 18 / 19 | `react`, `react-dom` |
 | `@guiexpert/preact-table` | Preact 10 | `preact` |
 | `@guiexpert/solid-table` | Solid 1 | `solid-js` |
-| `@guiexpert/svelte-table` | Svelte 4 (Svelte 5: not yet) | `svelte` |
+| `@guiexpert/svelte-table` | Svelte 4 and 5 | `svelte` |
 | `@guiexpert/vue3-table` | Vue 3 | `vue` |
 | `@guiexpert/webcomponent-table` | Custom Element for plain JS/TS or any other framework | – |
 | `@guiexpert/demo-table-models` | Ready-made demo models (large data set, heatmap, tree, …) – handy for prototypes | – |

@@ -1,0 +1,102 @@
+# 030 – Feedback „erster Eindruck“: Design
+
+> Kurzes Design-Dokument zu `prompts/030-feedback-erster-eindruck.md`. Die Entscheidungen des Prompts sind am
+> 20.12.2026 mit Marc abgestimmt; hier steht, wie sie umgesetzt werden und wo die Umsetzung den Prompt präzisiert.
+> Branch `feat/feedback-erster-eindruck`, Zielversion **1.1.122**.
+
+## Bausteine
+
+| Baustein | Wofür | Stand |
+|---|---|---|
+| `MouseHandler.handleClick` / `handleDblClick` | Klick auf den Kopf → Sortieren | **erweitern**: neuer Zweig „Sortier-Klick“ (nach dem Melden des Klicks); `dblclick`-Zweig des Kopfes nur noch im Modus `"doubleClick"` |
+| `MouseHandler.checkLostClick` (Klick trotz Render) | derselbe Weg, `cell` statt Ziel-Element | passt: `handleClick(evt, target, cell)` entscheidet über `cell` |
+| `MouseHandler.releaseMouse`, `onMouseMove` | verlorener Druck / Ziehen sortiert nicht | **erweitern**: Merker `pressSpoiled` (Bewegung > `clickMoveTolerance` oder Druck verloren), gilt für den Klick dieses Drucks |
+| `TableScope.sortByColumn` | sortiert, Symbol, Zustand, Ansage | passt; **neu** Zähler `sortRequestCount` (Schutz, Entscheidung B4) |
+| `TableScope.onHeaderDblClicked` | alter Weg | bleibt unverändert (Modus `"doubleClick"` bit-gleich) |
+| `RenderScope.applyCellAria` (Bedingung für `aria-sort`) | „unterste Kopfzelle einer sortierbaren Spalte“ | **herausziehen** als `RenderScope.isSortHeaderCell(row, col)` – eine Bedingung für `aria-sort`, Klick, Hinweis, Cursor |
+| `ConvenienceDomService.addColumnDiv` / `addSortedIcon` | Sortier-Symbol | **erweitern**: `sortHint` → `addSortHint` (eigenes Element), `iconPlaceholder` bleibt unberührt |
+| `TableOptionsIf` / `TableOptions` | Option | **additiv**: `columnSortTrigger?: ColumnSortTrigger` (eigene Datei `column-sort-trigger.type.ts`) |
+| `FilterRowService` (`drafts`, `timers`, `commitCellInput`) | ungültige Eingabe | **erweitern**: abgeleiteter Zustand, Klasse, `aria-invalid`, `title`, Hinweis, Ansage |
+| `FilterPopupShell` (Popover außerhalb des `role="grid"`) | Muster für den sichtbaren Hinweis | Muster übernommen in kleiner Klasse `FilterInputHint` (intern) |
+| `ColumnFilterTextsIf` / `ColumnFilterTexts` | Texte | **additiv**: fünf optionale Member |
+| `getColumnPlaceholder` (in `filter-row-service.ts`) | Platzhalter | **herausziehen** DOM-frei nach `filter-row-texts.ts` (+ Hinweiswahl), Unit-Spec |
+| `Snippet.astro`, `home/code-tabs.astro` | Get-started aus derselben Datei | passt; Leitfäden werden `.astro`-Komponenten, Install-Befehle in gemeinsamer Liste |
+
+Breaking Changes: keine API verschwindet. **Verhaltensänderung** (bewusst, Entscheidung B1): ein einfacher Klick auf
+einen sortierbaren Kopf sortiert. Export-Snapshot: nur Zugänge (`ColumnSortTrigger`).
+
+## Etappe A – Lizenz-Hinweis
+
+Wie im Prompt. Karte „Free – really“ mit dem abgestimmten Wortlaut; `/license/` bekommt oben „What you can rely on“
+(zwei Aussagen, die die Seite schon macht); Vergleichstabellen bekommen einen Verweis auf `/license/`, wo die Karte
+nicht daneben steht. Lizenztext und bestehende Absätze unverändert.
+
+## Etappe B – Sortieren per Klick
+
+Entscheidungen 1–7 des Prompts gelten unverändert. Umsetzung:
+
+- **Sortier-Klick** (`MouseHandler.getSortClickColumn`): Modus `"click"`, `button === 0`, kein Strg/⌘/Shift/Alt, der
+  Druck ist nicht „verdorben“ (`pressSpoiled`), Ziel liegt in einer Kopfzelle, die `isSortHeaderCell(row, col)`
+  erfüllt, Aktion des Ziels ist leer oder `drag-column` (also nicht Griff, Trichter, Gruppen-Schalter,
+  Auf-/Zuklappen), kein Formularelement/Button/Link eines Kopf-Renderers (`isInteractiveCellElement`).
+  Die Zelle wird **vor** dem Melden gelesen (der Listener der App darf rendern).
+- **`isSortHeaderCell(row, col)`**: `row + rowspan ≥ Kopfzeilen`, `colspan === 1`, `columnDef.sortable?.()`, keine
+  Buchstabenzeile (`isColumnLetterRow`). Zeilennummern- und Checkbox-Spalte sind nicht sortierbar → nie.
+- **Reihenfolge je Klick**: Aktionen/Fokus wie heute → `onMouseClicked` melden (`clickCount` 1 bzw. 2) → wenn während
+  des Meldens kein `sortByColumn` lief (`sortRequestCount` unverändert) und die Tabelle noch lebt:
+  `clearSelection()` + `sortByColumn(col)`. Der zweite Klick eines Doppelklicks geht denselben Weg (asc, dann desc);
+  `handleDblClick` sortiert im Modus `"click"` nicht.
+- **Kein `preventDefault`/`stopPropagation` am `click`** (Präzisierung): der alte `dblclick`-Weg hält das Ereignis an,
+  ein einfacher Klick auf den Kopf soll für die Seite ein normaler Klick bleiben (Menüs der App schließen bei Klick
+  außerhalb). Im Modus `"doubleClick"` bleibt es beim Anhalten des `dblclick` (bit-gleich).
+- **`pressSpoiled`**: `false` bei `mousedown`; `true`, sobald sich die Maus bei gedrückter Taste weiter als
+  `clickMoveTolerance` (4 px) vom Druckpunkt entfernt hat (auch wenn sie zurückkehrt) oder der Druck über
+  `releaseMouse()` endet. Der Klick dieses Drucks liest und löscht den Merker; ohne Klick löscht ihn ein
+  `setTimeout(0)` nach dem `mouseup` (ein späteres `element.click()` sortiert wieder).
+- **Schutz B4**: `TableScope.sortRequestCount++` am Anfang von `sortByColumn` – vier Zeilen, bleibt. Angular und Vue
+  melden Klicks verzögert: dort `columnSortTrigger: "none"` (Release-Notes, `llms.txt`, FAQ).
+- **Hinweis-Element** `ge-table-sort-hint-div` (`aria-hidden`, `pointer-events: none`, absolut am Ende der Zelle wie
+  das Symbol, Kopf-Hintergrund über `background: inherit` der Zelle bzw. Variable) mit innerem
+  `span.ge-table-sort-hint-icon` (Symbol des ersten Zustands aus `sortStatesOrder ?? sortOrder`; ist der `""`, kein
+  Hinweis). Unsichtbar (`visibility: hidden`), sichtbar bei `:hover` der Kopfzelle; Deckkraft des Symbols
+  `--ge-table-sort-hint-opacity` (light und dark). Nur wenn `isSortHeaderCell`, Spalte unsortiert,
+  `sortIconVisible` erlaubt, Modus ≠ `"none"`.
+- **Cursor**: Klasse `ge-table-header-sort-click` an sortierbaren Kopfzellen im Modus `"click"` → `cursor: pointer`.
+
+## Etappe C – Filterzeile
+
+Entscheidungen 1–6 des Prompts gelten. Umsetzung:
+
+- **Abgeleiteter Zustand**: nach einem Commit mit `null` bleibt der Text in `drafts`; ein gültiger Commit, Escape,
+  „×“ und jede Änderung von außen löschen ihn. Also: *ungültig = Entwurf vorhanden und kein Entprell-Timer offen*.
+  Kein eigenes Flag; nach Neuaufbau der Zelle wird derselbe Ausdruck ausgewertet.
+- **Während des Tippens** bleibt ein schon roter Zustand stehen, bis der nächste Commit entscheidet (kein Flackern);
+  ein noch nicht roter wird erst mit dem Commit rot.
+- **`focusout`** (Präzisierung): wertet den Zustand sofort aus (roter Rahmen ohne Warten), **wendet aber keinen Filter
+  an** – ein Filterlauf im `focusout` würde zwischen `mousedown` und `mouseup` eines Klicks in den Body rendern. Ein
+  gültiger Text wird wie heute vom Timer angewendet.
+- **Sichtbarer Hinweis**: `FilterInputHint` – ein Element je Tabelle, `role="tooltip"`, `popover="manual"`, gemountet
+  wie `FilterPopupShell` (Vollbild-Element / ShadowRoot / `document.body`), also **nicht** im `role="grid"` und nicht
+  von `overflow` beschnitten; Lage unter dem Feld (`position: fixed`, bei jedem `update()` nachgeführt), Text über
+  `textContent`. Das Feld bekommt `aria-describedby`, `aria-invalid`, `title`. Sichtbar nur, solange das Feld
+  fokussiert und ungültig ist. Ansage einmal beim Wechsel (nur aus dem Commit-Weg, nicht beim Neuaufbau).
+- **Text des Hinweises** (DOM-frei `getInvalidFilterText`): Text je Typ, dahinter – wenn ein Filter aktiv ist –
+  „Still applied: <formatFilterCondition>“ (neuer Text `stillApplied(filterText)`, sechster optionaler Member; nötig,
+  weil der Satzteil sonst nicht übersetzbar wäre).
+- **Platzhalter** (DOM-frei `getFilterPlaceholder`): `ColumnDef.filter.placeholder` → `filterRow.placeholder` →
+  Text je Typ → `searchPlaceholder`. Typ aus `getColumnFilterType` (gecacht), nur beim Bau der Zelle.
+
+## Etappe D – Get-started
+
+Wie im Prompt: sieben Leitfäden als `.astro` mit `<Snippet file="examples/home/…">`, gemeinsame Install-Liste
+(`src/components/home/install-commands.ts`), `training-examples/home/preact.tsx` neu. Aufbau: Install → Komponente →
+Höhe → Next steps → Alternatives.
+
+## Website, Training, Demo-Repo, Video
+
+Kein neues Showcase, kein neues Kapitel, kein Eintrag in `new-features.ts`, keine neue Videofolge (Prompt). Training:
+Kapitel `sorting` und die Nachbarn textlich auf Klick umstellen. Demo-Repo unberührt.
+
+## Fortschritt
+
+- 20.12.2026: Design geschrieben, Branch angelegt.

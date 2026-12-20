@@ -12,6 +12,11 @@ import ContentSection from "./content-section.astro";
     <!--<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">-->
     <div class="grid grid-cols-1 gap-4 ">
 
+      <p class="license-rely">
+        <strong>What you can rely on:</strong>
+        Every version already released under the MIT License remains available under the MIT License.
+        A change of the license terms would only apply to versions released after the change is announced.
+      </p>
 
       <div>
         <h2 class="font-extrabold text-xl">Licensing in short:</h2>
@@ -137,5 +142,9 @@ import ContentSection from "./content-section.astro";
   }
   a {
       text-decoration: underline;
+  }
+  .license-rely {
+      border-inline-start: 4px solid currentColor;
+      padding: 0.5rem 1rem;
   }
 </style>

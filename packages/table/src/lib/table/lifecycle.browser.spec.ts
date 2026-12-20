@@ -7,6 +7,7 @@ import {
   EventAdapter,
   FocusModel,
   TableFactory,
+  TableOptions,
   TreeFactory,
   TrueFn,
   px100,
@@ -288,6 +289,65 @@ describe('ResizeObserver (host size)', () => {
     }
     await vi.waitFor(() => expect(recalc).toHaveBeenLastCalledWith(600));
     expect(recalc).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The test helper itself (test-utils/mount-table.ts): the first ResizeObserver callback of a table renders everything
+// once. With the table's default of 500 ms that render came in the middle of a test on a slow CI runner (v1.1.120 and
+// v1.1.122 were not published at first). mountTable() sets 10 ms and the first nextFrame() waits for that render.
+describe('mountTable(): the first resize render is over before a test goes on', () => {
+
+  const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  it('after the first nextFrame() the table has handled its first resize – and nothing comes later', async () => {
+    const { scope } = mountTable(objectModel());
+    const recalc = vi.spyOn(scope, 'recalcColumnWidths');
+    expect(scope.tableOptions.resizeEventDebounceDelay).toBe(10);
+    await nextFrame();
+    expect(recalc).toHaveBeenCalledTimes(1);
+    await wait(650);                               // where the default of 500 ms would have rendered
+    expect(recalc).toHaveBeenCalledTimes(1);
+  });
+
+  it('a complete options object brings the default of 500 ms along: it counts as "not set"', async () => {
+    const { scope } = mountTable(objectModel(), { tableOptions: { ...new TableOptions() } });
+    const recalc = vi.spyOn(scope, 'recalcColumnWidths');
+    expect(scope.tableOptions.resizeEventDebounceDelay).toBe(10);
+    await nextFrame();
+    expect(recalc).toHaveBeenCalledTimes(1);
+  });
+
+  it('cells a test holds on to after the first nextFrame() stay in the DOM (the race of the publish run)', async () => {
+    const { host } = mountTable(objectModel());
+    await nextFrame();
+    const cell = getCellDiv(host, 'body', 'center', 2, 1);
+    await wait(650);
+    expect(cell.isConnected).toBe(true);
+  });
+
+  it('a delay of its own stays, and such a table is not waited for', async () => {
+    const { scope } = mountTable(objectModel(), { tableOptions: { resizeEventDebounceDelay: 250 } });
+    const recalc = vi.spyOn(scope, 'recalcColumnWidths');
+    expect(scope.tableOptions.resizeEventDebounceDelay).toBe(250);
+    await nextFrame();
+    expect(recalc).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(recalc).toHaveBeenCalledTimes(1));
+  });
+
+  it('MountOptions.resizeEventDebounceDelay: 500 gives the default of the table', async () => {
+    const { scope } = mountTable(objectModel(), { resizeEventDebounceDelay: 500 });
+    const recalc = vi.spyOn(scope, 'recalcColumnWidths');
+    expect(scope.tableOptions.resizeEventDebounceDelay).toBe(500);
+    await nextFrame();
+    expect(recalc).not.toHaveBeenCalled();
+  });
+
+  it('a table destroyed before its first resize does not hold nextFrame() up', async () => {
+    const table = mountTable(objectModel());
+    table.destroy();
+    const started = performance.now();
+    await nextFrame();
+    expect(performance.now() - started).toBeLessThan(200);
   });
 });
 

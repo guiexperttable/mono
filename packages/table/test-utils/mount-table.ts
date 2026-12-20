@@ -28,25 +28,88 @@ export interface MountOptions {
   /** Size of the host div in px (default 800 × 500). */
   width?: number;
   height?: number;
+  /**
+   * `tableOptions.resizeEventDebounceDelay` of this table, whatever `tableOptions` says. Without it a test gets
+   * {@link TEST_RESIZE_DEBOUNCE_DELAY} (10 ms) instead of the default of the table (500 ms) – see {@link mountTable}.
+   * Set 500 here for a test about the default itself.
+   */
+  resizeEventDebounceDelay?: number;
+}
+
+/**
+ * The debounce delay of the resize handler in browser tests (the table's default is 500 ms).
+ *
+ * The first `ResizeObserver` callback of a table renders everything once. With 500 ms that render came 500 ms after
+ * mounting: never in a fast test, but in the middle of one on a slow CI runner – it replaced the cells a test held on
+ * to, or was counted by a test that counts renders. v1.1.120 and v1.1.122 were not published at first because of it.
+ */
+export const TEST_RESIZE_DEBOUNCE_DELAY = 10;
+
+const DEFAULT_RESIZE_DEBOUNCE_DELAY = new TableOptions().resizeEventDebounceDelay;
+
+/** Tables whose first resize render is still to come – {@link nextFrame} waits for them. */
+const pendingFirstResize = new Set<Promise<void>>();
+
+/**
+ * Resolves when the table of `host` has handled its first `ResizeObserver` callback (debounced by `delay`).
+ * An observer of its own, created after the table's: its callback runs after the table's in the same delivery, and
+ * its timer of the same delay fires after the table's timer. Nothing of the table is touched.
+ */
+function watchFirstResize(host: HTMLElement, delay: number): { done: Promise<void>; cancel(): void } {
+  let finish: () => void = () => undefined;
+  const done = new Promise<void>(resolve => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(() => {
+      observer.disconnect();
+      clearTimeout(timer);
+      timer = setTimeout(finish, delay);
+    });
+    finish = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      pendingFirstResize.delete(done);
+      resolve();
+    };
+    observer.observe(host);
+    timer = setTimeout(finish, delay + 250); // a host that is never laid out gets no callback
+  });
+  pendingFirstResize.add(done);
+  return { done, cancel: () => finish() };
 }
 
 const mounted: MountedTable[] = [];
 
+/**
+ * Mounts a table into the document of the test browser.
+ *
+ * **The first resize render is out of the way before a test goes on:** the table gets
+ * `resizeEventDebounceDelay: 10` ({@link TEST_RESIZE_DEBOUNCE_DELAY}) unless the test asks for another delay, and the
+ * first `await nextFrame()` after mounting waits until the table has handled its first `ResizeObserver` callback
+ * (which renders everything once). A delay of 500 in `tableOptions` counts as "not set" – a complete options object
+ * (`new TableOptions()`, `createCoverGridDefaultOptions()` …) brings the default along; use
+ * `MountOptions.resizeEventDebounceDelay` to really get 500. A test that sets another delay itself keeps it and is
+ * not waited for.
+ */
 export function mountTable(tableModel: TableModelIf, opts: MountOptions = {}): MountedTable {
   const host = document.createElement('div');
   host.style.cssText = `position:relative; width:${opts.width ?? 800}px; height:${opts.height ?? 500}px;`;
   document.body.appendChild(host);
 
-  const tableOptions: TableOptionsIf = { ...new TableOptions(), ...(opts.tableOptions ?? {}) };
+  const asked = opts.tableOptions?.resizeEventDebounceDelay;
+  const ownDelay = opts.resizeEventDebounceDelay ?? (asked !== undefined && asked !== DEFAULT_RESIZE_DEBOUNCE_DELAY ? asked : undefined);
+  const resizeEventDebounceDelay = ownDelay ?? TEST_RESIZE_DEBOUNCE_DELAY;
+  const tableOptions: TableOptionsIf = { ...new TableOptions(), ...(opts.tableOptions ?? {}), resizeEventDebounceDelay };
   const scope = new TableScope(host, tableModel, new SimpleDomService(), tableOptions, opts.eventListener ?? new EventAdapter());
   const api = scope.getApi();
 
   let destroyed = false;
+  let firstResize: { cancel(): void } | undefined;
   const table: MountedTable = {
     host, scope, api,
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      firstResize?.cancel();
       api.destroy();
       host.remove();
     },
@@ -54,6 +117,9 @@ export function mountTable(tableModel: TableModelIf, opts: MountOptions = {}): M
   // registered before the first render: if a renderer throws in firstInit(), destroyAllTables() still cleans up
   mounted.push(table);
   scope.firstInit();
+  if (ownDelay === undefined || ownDelay <= 50) {
+    firstResize = watchFirstResize(host, resizeEventDebounceDelay); // a test with a longer delay of its own times it itself
+  }
   return table;
 }
 
@@ -62,9 +128,23 @@ export function destroyAllTables(): void {
   while (mounted.length) mounted.pop()!.destroy();
 }
 
-/** Waits two animation frames (the table renders asynchronously after scroll/resize). */
-export function nextFrame(): Promise<void> {
+/**
+ * Waits two animation frames (the table renders asynchronously after scroll/resize) – and before that, for the first
+ * resize render of every table mounted with {@link mountTable} that has not had it yet.
+ */
+export async function nextFrame(): Promise<void> {
+  if (pendingFirstResize.size) {
+    await Promise.all(Array.from(pendingFirstResize));
+  }
   return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+}
+
+/**
+ * Waits until every mounted table has handled its first resize callback, then two frames – for a test that counts
+ * renders or cells from here on. (`nextFrame()` does the same; the name says why a test waits.)
+ */
+export function settleMount(): Promise<void> {
+  return nextFrame();
 }
 
 /** Row divs currently in the DOM of a body area (default: the scrollable center part). */

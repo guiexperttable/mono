@@ -503,14 +503,19 @@ gemeinsame Regeln: `prompts/000-arbeitsweise.md`.
       (`flatMap`) und `rowgroup/row-group-internals.ts:121` (`Symbol.description`) – nicht fatal (Build-Exit 0), aber
       Rauschen; `lib` der Preact-tsconfig anheben oder die Stelle ohne `flatMap` schreiben (gefunden bei 002).
 
-- [ ] **Browser-Specs gegen den ersten Resize-Render absichern (20.12.2026)**: der Publish-Lauf für v1.1.122 war im
+- [x] **Browser-Specs gegen den ersten Resize-Render abgesichert (20.12.2026)**: der Publish-Lauf für v1.1.122 war im
       ersten Versuch rot – `cell-activated.browser.spec.ts` („a click into an input of a cell renderer after keys“)
       verlor auf dem langsamen macOS-Runner sein Eingabefeld: der erste `ResizeObserver`-Aufruf rendert einmal alles
       neu, mit der Vorgabe `resizeEventDebounceDelay` 500 ms also 500 ms nach dem Aufbau, mitten im Test (dieselbe
-      Ursache wie bei v1.1.120, Commit `df1fd9a`). Der Helfer dieser Spec setzt jetzt 10 ms und wartet den Render ab.
-      **52 von 69 Browser-Specs** setzen die 10 ms nicht. Vorschlag: `mountTable` (`test-utils/mount-table.ts`) setzt
-      `resizeEventDebounceDelay: 10` als Vorgabe (eine Spec, die die 500 ms prüft, setzt sie ausdrücklich) und bietet
-      einen Helfer `settleMount()` an – ein eigener Schritt mit vollem `test:browser`, `:scrollbars` und `:webkit`.
+      Ursache wie bei v1.1.120, Commit `df1fd9a`); der Neustart des Jobs war grün, 1.1.122 ist veröffentlicht.
+      52 von 69 Browser-Specs setzten die 10 ms nicht. Jetzt zentral: `mountTable` setzt 10 ms, das erste
+      `nextFrame()` wartet den ersten Resize-Render ab (`CLAUDE.md` §6). Angepasst: `renderer.browser.spec.ts`
+      (zeichnet Renderer-Aufrufe ab dem ersten Render auf → `resizeEventDebounceDelay: 60_000`),
+      `cover-grid-fill.browser.spec.ts` (ein Test über die 500 ms nennt sie jetzt ausdrücklich).
+- [ ] **Wrapper-Smoke-Tests und der erste Resize-Render**: `packages/*-table/**/*.browser.spec.*` und
+      `angular-builds/ng22/test` mounten über die Wrapper (Vorgabe 500 ms) – dieselbe Schwachstelle, bisher ohne
+      Ausfall. Bei Bedarf `resizeEventDebounceDelay: 10` in den Options der Test-Modelle
+      (`test-utils/wrapper-test-utils.ts`) setzen.
 - [ ] **Sicherheits-Hinweise in package.json (WebStorm / `pnpm audit`, Stand 20.12.2026)** – behoben: Vite 6.4.4 /
       6.2.6 / ^5.1.1 → **6.4.6** in allen 19 Paketen und Demos (veröffentlichte Dateien byte-gleich),
       `vite-plugin-static-copy` ^0.17 → ^2.3.2, Website `astro` 7.3.8 → 7.4.7, `postcss` → ^8.5.23 (Website,

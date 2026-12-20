@@ -468,7 +468,9 @@ describe('custom CellRendererIf', () => {
       ColumnDef.create({ property: 'name', headerLabel: 'Name', width: px100, bodyRenderer: body.renderer, headerRenderer: header.renderer }),
     ];
     const model = TableFactory.createTableModel({ rows: createRows(rowCount), columnDefs });
-    const table = mountTable(model, { eventListener: new EventAdapter(), tableOptions });
+    // these tests record every call of the renderer from the first render on: the first resize callback (it renders
+    // everything a second time) must not come while they run
+    const table = mountTable(model, { eventListener: new EventAdapter(), tableOptions, resizeEventDebounceDelay: 60_000 });
     await nextFrame();
     return { ...table, model, body, header };
   }

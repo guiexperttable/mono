@@ -30,12 +30,9 @@ async function mount(model: TableModelIf, tableOptions: Partial<TableOptionsIf> 
   const listener = new EventAdapter();
   listener.onCellActivated = e => activated.push(e);
   listener.onMouseClicked = e => clicked.push(e);
-  // `resizeEventDebounceDelay: 10` after the options of the test, then wait for the first ResizeObserver callback:
-  // it renders everything once. With the default of 500 ms that render came in the middle of a test on a slow CI
-  // runner and replaced the cells a test holds on to (the input of a renderer: v1.1.122 was not published at first).
-  const table = mountTable(model, { eventListener: listener, tableOptions: { ...tableOptions, resizeEventDebounceDelay: 10 } });
-  await nextFrame();
-  await new Promise(resolve => setTimeout(resolve, 40));
+  // mountTable() + the first nextFrame(): the first resize render of the table is over (test-utils/mount-table.ts) –
+  // it replaced the input of a renderer in the middle of a test on a slow CI runner (v1.1.122 was not published at first)
+  const table = mountTable(model, { eventListener: listener, tableOptions });
   await nextFrame();
   table.host.focus();
   const fm = table.scope.focusModel()!;

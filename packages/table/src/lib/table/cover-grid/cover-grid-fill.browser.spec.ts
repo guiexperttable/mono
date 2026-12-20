@@ -47,6 +47,8 @@ function mountGrid(width: number, options: Partial<TableOptionsIf>, count = 10_0
       autoRestoreOptions: undefined,
       ...options,
     },
+    // a test that names a delay gets exactly that one (mountTable takes 500 in tableOptions for "not set")
+    resizeEventDebounceDelay: options.resizeEventDebounceDelay,
   });
   return { ...table, books, model: grid, body: grid.bodyModel };
 }
@@ -105,7 +107,7 @@ describe.each(DIRECTIONS)('cover grid: coverGridFill (%s)', direction => {
   });
 
   it('a resize is taken over in the next frame (not after resizeEventDebounceDelay), with one render; the top item stays', async () => {
-    const grid = mountGrid(960, { direction, coverGridFill: FILL });   // resizeEventDebounceDelay: 500 (default)
+    const grid = mountGrid(960, { direction, coverGridFill: FILL, resizeEventDebounceDelay: 500 });   // the default of the table
     await nextFrame();                       // the first ResizeObserver callback
     grid.api.scrollToIndex(0, 100);          // 5 per row: items 500 … 504 on top
     await nextFrame();

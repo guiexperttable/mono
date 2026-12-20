@@ -998,6 +998,17 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
     Vitest-Browser-Commands (`test-utils/browser-commands.ts`, Playwright `page.mouse`, Koordinaten ins Test-iframe
     umgerechnet) – nötig, wo der Browser selbst entscheidet (kein `click`, wenn `mousedown`/`mouseup` verschiedene
     Elemente treffen). Dateien `*.realmouse.browser.spec.ts` laufen mit `test:browser:webkit` auch in WebKit.
+  - **Erster Resize-Render (seit Dez. 2026 zentral gelöst)**: der erste `ResizeObserver`-Aufruf einer Tabelle rendert
+    einmal alles neu – mit der Vorgabe `resizeEventDebounceDelay` 500 ms also 500 ms nach dem Aufbau, auf einem
+    langsamen CI-Runner mitten im Test (Zellen, die ein Test festhält, werden ersetzt; Zähl-Specs zählen ihn mit;
+    v1.1.120 und v1.1.122 wurden deshalb zunächst nicht veröffentlicht). `mountTable()` setzt darum
+    `resizeEventDebounceDelay: 10` (`TEST_RESIZE_DEBOUNCE_DELAY`; 500 in `tableOptions` gilt als „nicht gesetzt“, weil
+    vollständige Options-Objekte die Vorgabe mitbringen), und das **erste `nextFrame()` nach dem Aufbau wartet**, bis
+    die Tabelle ihren ersten Resize verarbeitet hat (eigener `ResizeObserver` des Helfers, nichts an der Tabelle wird
+    angefasst). Eine Spec mit eigener Verzögerung behält sie (über 50 ms wird nicht gewartet); wirklich 500 ms bzw.
+    „kein Resize-Render im Test“: `mountTable(model, { resizeEventDebounceDelay: 500 | 60_000 })`. Tests des Helfers:
+    `lifecycle.browser.spec.ts` („mountTable(): the first resize render …“). Die Wrapper-Tests mounten über die
+    Wrapper, nicht über `mountTable` – dort gilt weiter die Vorgabe der Tabelle.
   - Browser-Specs: Zeit nicht über feste `setTimeout`s, sondern `nextFrame()`/`vi.waitFor`; Doppelklick-Erkennung über
     `mouseHandler.doubleClickDelay`; nicht auf Pixel-genaue Textbreiten prüfen (Mac vs. Linux-CI). Helfer in
     `test-utils/mount-table.ts`: `mountTable`, `nextFrame`, `renderedRows`, `areaRows`, `cellDiv`/`getCellDiv`,

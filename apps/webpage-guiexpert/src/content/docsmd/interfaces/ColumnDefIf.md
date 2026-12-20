@@ -87,7 +87,7 @@ ColumnDef.create({ property: "note", editable: TrueFn, cellFormulas: false })
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:234](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L234)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:237](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L237)
 
 ___
 
@@ -112,7 +112,7 @@ Converts the text of the editor before it is written into the model, e.g. [editI
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:130](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L130)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:133](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L133)
 
 ___
 
@@ -128,7 +128,7 @@ Training: [Inline editing](https://gui.expert/training/inline-editing/)
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:114](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L114)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:117](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L117)
 
 ___
 
@@ -153,7 +153,7 @@ ColumnDef.create({ property: "status", editable: TrueFn, editor: () => SelectCel
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:214](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L214)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:217](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L217)
 
 ___
 
@@ -176,7 +176,7 @@ ColumnDef.create({ property: "quantity", editable: TrueFn, emptyValue: 0 })
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:224](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L224)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:227](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L227)
 
 ___
 
@@ -201,7 +201,7 @@ ColumnDef.create({ property: "mrr", headerLabel: "MRR", filter: "number" })
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:271](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L271)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:274](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L274)
 
 ___
 
@@ -222,7 +222,7 @@ The formula of a formula column (`ColumnDef.create({ formula })` compiles it int
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:176](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L176)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:179](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L179)
 
 ___
 
@@ -240,7 +240,7 @@ getEditRenderer: () => new SelectCellRenderer(["open", "paid"].map(s => new Valu
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:128](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L128)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:131](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L131)
 
 ___
 
@@ -275,7 +275,7 @@ ColumnDef.create({ property: "id", headerLabel: "ID", hideable: false })
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:282](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L282)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:285](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L285)
 
 ___
 
@@ -293,7 +293,7 @@ ColumnDef.create({ property: "category", headerLabel: "Category", isVisible: Fal
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:121](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L121)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:124](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L124)
 
 ___
 
@@ -343,7 +343,7 @@ ColumnDef.create({ property: "id", headerLabel: "ID", movable: false })
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:258](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L258)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:261](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L261)
 
 ___
 
@@ -403,7 +403,7 @@ ColumnDef.create({ property: "line", headerLabel: "#", width: px50, resizable: f
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:246](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L246)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:249](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L249)
 
 ___
 
@@ -428,7 +428,7 @@ ColumnDef.create({ property: "title", headerLabel: "Task", rowDrag: (task: { loc
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:188](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L188)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:191](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L191)
 
 ___
 
@@ -455,7 +455,7 @@ Training: [Show values as](https://gui.expert/training/formulas/#show-values-as)
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:168](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L168)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:171](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L171)
 
 ___
 
@@ -477,7 +477,7 @@ Training: [Sorting](https://gui.expert/training/sorting/)
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:101](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L101)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:104](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L104)
 
 ___
 
@@ -489,7 +489,7 @@ Show the sort icon in the header. Default: follows `sortable` resp. `sortState`.
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:92](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L92)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:95](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L95)
 
 ___
 
@@ -502,7 +502,7 @@ sort the rows once with [TableModelIf.doSort](TableModelIf.md#dosort) to match i
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:106](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L106)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:109](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L109)
 
 ___
 
@@ -510,11 +510,11 @@ ___
 
 • `Optional` **sortStatesOrder**: [`SortState`](../modules.md#sortstate)[]
 
-Order of the sort states on repeated double-clicks. Default: `TableOptions.sortOrder` (`["asc", "desc"]`).
+Order of the sort states on repeated clicks on the header. Default: `TableOptions.sortOrder` (`["asc", "desc"]`).
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:108](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L108)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:111](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L111)
 
 ___
 
@@ -522,11 +522,12 @@ ___
 
 • `Optional` **sortable**: [`BooleanFunction`](../modules.md#booleanfunction)
 
-The column can be sorted by a double-click on its header (e.g. `TrueFn`).
+The column can be sorted by a click on its header (e.g. `TrueFn`) – a double click or not by the mouse at all
+with [TableOptionsIf.columnSortTrigger](TableOptionsIf.md#columnsorttrigger).
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:90](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L90)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:93](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L93)
 
 ___
 
@@ -553,7 +554,7 @@ ColumnDef.create({
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:202](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L202)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:205](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L205)
 
 ___
 
@@ -586,7 +587,7 @@ ColumnDef.create({ property: "total", headerLabel: "Total", sortable: TrueFn,
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:148](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L148)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:151](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L151)
 
 ___
 
@@ -608,7 +609,7 @@ valueSetter: (o: Item, v: unknown) => { o.price = Number(v) / o.quantity; }
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:157](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L157)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:160](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L160)
 
 ___
 

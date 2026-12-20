@@ -21,7 +21,7 @@ Community-Version – sachlich bleiben, der Punkt ist „fünf Zeilen, nach Prop
 | 0–8 s | `demo.html`: Spalte „summe“ breiter ziehen, nach vorn ziehen, „stadt“ ausblenden – **F5** → alles weg (mit einer Tabelle ohne `autoRestoreOptions`, z. B. `localStorage` vorher leeren und die Optionen auskommentieren) | „Spalten angepasst, Seite neu geladen – alles weg.“ |
 | 8–30 s | `snippet.ts`, Zeilen 4–12 hervorheben | „Ein Schlüssel pro Tabelle, und dann sagen wir, was sie sich merken soll: Spaltenlayout und Sortierung.“ |
 | 30–40 s | `snippet-server.ts` (kurz einblenden) | „Lieber pro Benutzer auf dem Server? `onStateChanged` liefert den Zustand als JSON, `initialState` gibt ihn zurück.“ |
-| 40–55 s | `demo.html`: breiter ziehen, „summe“ nach vorn, doppelklick „summe“ (sortiert), „stadt“ aus – **F5** → alles noch da; unten das JSON im `localStorage`; **Layout zurücksetzen** | „Neu laden – alles noch da. Gespeichert nach Property, nicht nach Position: auch eine verschobene Spalte bleibt richtig sortiert.“ |
+| 40–55 s | `demo.html`: breiter ziehen, „summe“ nach vorn, Klick auf „summe“ (sortiert), „stadt“ aus – **F5** → alles noch da; unten das JSON im `localStorage`; **Layout zurücksetzen** | „Neu laden – alles noch da. Gespeichert nach Property, nicht nach Position: auch eine verschobene Spalte bleibt richtig sortiert.“ |
 | 55–60 s | Abspann: `npm i @guiexpert/table` · gui.expert/training/persist-state · „MIT“ | „GuiExpert Table – MIT, für jedes Framework.“ |
 
 ## Code (im Video)

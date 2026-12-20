@@ -389,6 +389,7 @@
 - [ColumnFilterOperator](modules.md#columnfilteroperator)
 - [ColumnFilterType](modules.md#columnfiltertype)
 - [ColumnFiltersMap](modules.md#columnfiltersmap)
+- [ColumnSortTrigger](modules.md#columnsorttrigger)
 - [DetailHeightType](modules.md#detailheighttype)
 - [DetailRenderFnType](modules.md#detailrenderfntype)
 - [DivScope](modules.md#divscope)
@@ -1690,9 +1691,24 @@ ___
 
 Ƭ **RendererCleanupFnType**: `Function`
 
+A function a [CellRendererIf](interfaces/CellRendererIf.md) may return from `render()`: the table calls it **once** when the cell goes away
+– its row leaves the view (scrolling), the cell is built again (a repaint, `updateCells()`, sorting, filter …) or
+the table is destroyed. Remove listeners and timers, unmount a framework component, stop a download.
+
+Since 1.1.120 it is **not** called for every scroll step: rows that stay visible keep their cells
+([TableOptionsIf.keepCellsOnScroll](interfaces/TableOptionsIf.md#keepcellsonscroll)).
+
+**`Example`**
+
+```ts
+const span = document.createElement("span");
+const timer = setInterval(() => { span.textContent = new Date().toLocaleTimeString(); }, 1000);
+const cleanup: RendererCleanupFnType = () => clearInterval(timer);
+```
+
 #### Defined in
 
-[src/lib/table/renderer/renderer-cleanup-fn.type.ts:2](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/renderer/renderer-cleanup-fn.type.ts#L2)
+[src/lib/table/renderer/renderer-cleanup-fn.type.ts:16](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/renderer/renderer-cleanup-fn.type.ts#L16)
 
 ___
 
@@ -1952,6 +1968,36 @@ const filters: ColumnFiltersMap = {
 #### Defined in
 
 [src/lib/table/column-filter/column-filter.if.ts:52](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/column-filter/column-filter.if.ts#L52)
+
+___
+
+### ColumnSortTrigger
+
+Ƭ **ColumnSortTrigger**: ``"click"`` \| ``"doubleClick"`` \| ``"none"``
+
+What sorts a column with the mouse ([TableOptionsIf.columnSortTrigger](interfaces/TableOptionsIf.md#columnsorttrigger)):
+
+- `"click"` (default since 1.1.122): a single click on the header of a sortable column sorts – the next state of
+  [TableOptionsIf.sortOrder](interfaces/TableOptionsIf.md#sortorder) per click (a double click = two steps);
+- `"doubleClick"`: a double click sorts, a single click does nothing (the behaviour up to 1.1.121);
+- `"none"`: the mouse does not sort – for apps that sort in their own click handler
+  ([TableApi.sortByColumn](classes/TableApi.md#sortbycolumn)).
+
+Enter on the focused header cell and [TableApi.sortByColumn](classes/TableApi.md#sortbycolumn) sort in every mode.
+
+**`Example`**
+
+```ts
+const tableOptions: TableOptionsIf = { ...new TableOptions(), columnSortTrigger: "doubleClick" };
+```
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/data/options/column-sort-trigger.type.ts:18](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/column-sort-trigger.type.ts#L18)
 
 ___
 
@@ -4763,7 +4809,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:300](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L300)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:303](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L303)
 
 ___
 
@@ -5282,7 +5328,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/data/tablemodel/column/column-def.if.ts:291](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L291)
+[src/lib/table/data/tablemodel/column/column-def.if.ts:294](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/tablemodel/column/column-def.if.ts#L294)
 
 ___
 

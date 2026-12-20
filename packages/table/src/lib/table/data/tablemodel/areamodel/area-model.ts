@@ -111,7 +111,7 @@ export class AreaModel implements AreaModelIf {
 
   /**
    * Sorts the rows in this area based on the provided sort items.
-   * Called when the user double-clicks a sortable column header (and by {@link TableApi.sortByColumn}).
+   * Called when the user clicks a sortable column header (and by {@link TableApi.sortByColumn}).
    * The base implementation returns false (no sorting performed) and should be
    * overridden by subclasses that hold their rows themselves.
    *

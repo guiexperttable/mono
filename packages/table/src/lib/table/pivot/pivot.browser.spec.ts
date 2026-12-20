@@ -114,11 +114,11 @@ describe('interaction', () => {
     expect(text(getCellDiv(host, 'body', 'west', 0, 0))).toBe('Nord');
   });
 
-  it('a double click on the header of a value column sorts', async () => {
+  it('a click on the header of a value column sorts', async () => {
     const m = pivot();
     const { host } = await mount(m);
     const header = getCellDiv(host, 'header', 'center', 0, 2).querySelector('span')!;
-    header.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+    header.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     await vi.waitFor(() => expect(m.getColumnDef(2)?.sortState).toBeTruthy());
   });
 

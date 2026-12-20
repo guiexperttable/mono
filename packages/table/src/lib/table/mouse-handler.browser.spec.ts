@@ -1,5 +1,5 @@
 // Mouse interaction end to end in a real browser (MouseHandler → TableScope → EventListenerIf):
-// GeMouseEvent payloads, header sorting by double click, column resize and column drag & drop by dragging the
+// GeMouseEvent payloads, header sorting by double click (the option up to 1.1.121), column resize and column drag & drop by dragging the
 // header, hover row/column, context menu.
 // Selection on click/ctrl-click/shift-click is covered elsewhere (selection-service) and deliberately not asserted.
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -190,7 +190,7 @@ describe('onMouseClicked – GeMouseEvent', () => {
   // Regression: the dblclick handler sorted (repaint → the header cells are rebuilt) BEFORE it created the event; the
   // event target was then detached → areaIdent/sideIdent undefined, rowTop -1.
   it('the double click that sorts a column is reported with area "header"', async () => {
-    const { host, clicked } = await mountMouseTable();
+    const { host, clicked } = await mountMouseTable({ tableOptions: { columnSortTrigger: 'doubleClick' } });
     await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 1));
     const dblclick = clicked.find(e => e.clickCount === 2)!;
     expect(dblclick).toMatchObject({ areaIdent: 'header', sideIdent: 'center', rowIndex: 0, columnIndex: 1, rowTop: 0 });
@@ -209,13 +209,19 @@ describe('onMouseClicked – GeMouseEvent', () => {
   });
 });
 
-describe('sorting by double click on the header (ColumnDef.sortable)', () => {
+// The behaviour up to 1.1.121, kept with columnSortTrigger: "doubleClick". The default since 1.1.122 – a single click
+// sorts – is covered by column-sort-trigger.browser.spec.ts.
+describe('sorting by double click on the header (columnSortTrigger: "doubleClick", ColumnDef.sortable)', () => {
+
+  const mountDoubleClickTable = (opts: MountOpts = {}) =>
+    mountMouseTable({ ...opts, tableOptions: { columnSortTrigger: 'doubleClick', ...opts.tableOptions } });
+
 
   const sortIcon = (host: HTMLElement, col: number) =>
     getCellDiv(host, 'header', 'center', 0, col).querySelector<HTMLElement>('.ge-table-sorted-icon-div');
 
   it('a single click does not sort', async () => {
-    const { host } = await mountMouseTable();
+    const { host } = await mountDoubleClickTable();
     await userEvent.click(getCellDiv(host, 'header', 'center', 0, 1));
     await nextFrame();
     expect(firstRowTexts(host)).toEqual(['Name 0', 'Name 1', 'Name 2']);
@@ -223,7 +229,7 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
   });
 
   it('double click sorts ascending, the next one descending – with header icons', async () => {
-    const { host, model } = await mountMouseTable();
+    const { host, model } = await mountDoubleClickTable();
     await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 2));
     await nextFrame();
     expect(model.getColumnDef(2)!.sortState).toBe('asc');
@@ -240,7 +246,7 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
   });
 
   it('sorts the text column as text and removes the icon of the previously sorted column', async () => {
-    const { host, model } = await mountMouseTable();
+    const { host, model } = await mountDoubleClickTable();
     await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 0));
     await nextFrame();
     expect(sortIcon(host, 0)).not.toBeNull();
@@ -257,7 +263,7 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
       ColumnDef.create({ property: 'id', width: px100 }),
       ColumnDef.create({ property: 'name', width: px100, sortable: FalseFn }),
     ];
-    const { host, model } = await mountMouseTable({ columnDefs });
+    const { host, model } = await mountDoubleClickTable({ columnDefs });
     await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 1));
     await nextFrame();
     expect(model.getColumnDef(1)!.sortState).toBeUndefined();
@@ -270,7 +276,7 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
       ColumnDef.create({ property: 'id', width: px100, sortable: TrueFn, sortComparator: byLastDigit, sortStatesOrder: ['desc', 'asc'] }),
       ColumnDef.create({ property: 'name', width: px100 }),
     ];
-    const { host, model } = await mountMouseTable({ columnDefs, rows: 30 });
+    const { host, model } = await mountDoubleClickTable({ columnDefs, rows: 30 });
     await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 0));
     await nextFrame();
     expect(model.getColumnDef(0)!.sortState).toBe('desc');
@@ -283,7 +289,7 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
       ColumnDef.create({ property: 'id', width: px100 }),
       ColumnDef.create({ property: 'name', width: px100, sortable: TrueFn, sortIconVisible: FalseFn }),
     ];
-    const { host, model } = await mountMouseTable({ columnDefs });
+    const { host, model } = await mountDoubleClickTable({ columnDefs });
     await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 1));
     await nextFrame();
     expect(model.getColumnDef(1)!.sortState).toBe('asc');
@@ -293,7 +299,7 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
 
   it('tableOptions.sortedOptions replaces the icons', async () => {
     const sortedOptions = new SortedOptions(new Icon('A-Z', 'font-weight:bold;', ['my-asc']), new Icon('Z-A', '', ['my-desc']));
-    const { host, api } = await mountMouseTable({ tableOptions: { sortedOptions } });
+    const { host, api } = await mountDoubleClickTable({ tableOptions: { sortedOptions } });
     api.sortByColumn('name', 'asc');
     const icon = sortIcon(host, 1)!;
     expect(icon.textContent).toBe('A-Z');
@@ -307,9 +313,9 @@ describe('sorting by double click on the header (ColumnDef.sortable)', () => {
       ColumnDef.create({ property: 'id', width: px100, sortable: TrueFn, sortState }),
       ColumnDef.create({ property: 'name', width: px100 }),
     ];
-    const { host } = await mountMouseTable({ columnDefs });
+    const { host } = await mountDoubleClickTable({ columnDefs });
     // NOTE: the header says "descending", the rows are in their original order (sorting happens only on a
-    // double click, api.sortByColumn() or autoRestoreOptions).
+    // click resp. double click on the header, api.sortByColumn() or autoRestoreOptions).
     expect(sortIcon(host, 0)!.textContent).toBe('↓');
     expect(renderedRows(host)[0].querySelector('[data-col-index="0"]')!.textContent).toBe('0');
   });

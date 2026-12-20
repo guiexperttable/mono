@@ -1,5 +1,5 @@
 // Calculated columns, „Show values as“ and formulas in a real browser (prompt 008, design
-// prompts/008-formeln-berechnete-spalten-show-values-as.design.md): rendering, header double click (F2), filter (F3),
+// prompts/008-formeln-berechnete-spalten-show-values-as.design.md): rendering, header click (F2), filter (F3),
 // copy / Excel (F4, F12), footer (F5), editing a source column (F6), editing the calculated column (F7),
 // setShowValuesAs, setColumnFormula, error cells (F14), HTML injection, ARIA.
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -83,11 +83,11 @@ describe('rendering', () => {
 });
 
 describe('interaction', () => {
-  it('F2: a double click on the header of the calculated column sorts by it', async () => {
+  it('F2: a click on the header of the calculated column sorts by it', async () => {
     const m = itemModel();
     const { host } = await mount(m);
     const header = getCellDiv(host, 'header', 'center', 0, 3).querySelector('span') ?? getCellDiv(host, 'header', 'center', 0, 3);
-    header.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+    header.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     await vi.waitFor(() => expect(m.getColumnDef(3)?.sortState).toBeTruthy());
     await nextFrame();
     const asc = m.getColumnDef(3)?.sortState === 'asc';

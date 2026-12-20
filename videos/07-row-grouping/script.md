@@ -21,7 +21,7 @@ Modul `RowGroupingModule` aus `ag-grid-enterprise`)
 | 0–8 s | `demo.html` mit „– nichts –“ im Auswahlfeld: 50.000 flache Zeilen scrollen | „50.000 Bestellungen. Die Chefin fragt: ‚Wie viel pro Land – und pro Stadt?‘“ |
 | 8–25 s | `snippet.ts`, Zeilen 6–11 hervorheben, dann Zeilen 8 und 9 | „Statt `TableFactory` die `RowGroupFactory`. Gruppieren nach Land und Stadt, Menge und Summe summieren – fertig.“ |
 | 25–40 s | Zeile 15 | „Und umgruppieren? Ein Aufruf – kein neues Modell, die Tabelle behält ihren Zustand.“ |
-| 40–55 s | `demo.html`: „Land › Stadt“ wählen → acht Länder mit Summen; Deutschland aufklappen → Städte; „Produkt › Land“ wählen; Filter „Laptop“ → Summen und Gesamtzeile laufen mit; Doppelklick auf „summe“ → Gruppen nach Summe sortiert; Haken **dunkel** | „Aufklappen, umgruppieren, filtern – die Summen gelten immer für das, was man sieht. Doppelklick auf eine Spalte sortiert die Gruppen nach ihrer Summe.“ |
+| 40–55 s | `demo.html`: „Land › Stadt“ wählen → acht Länder mit Summen; Deutschland aufklappen → Städte; „Produkt › Land“ wählen; Filter „Laptop“ → Summen und Gesamtzeile laufen mit; Klick auf „summe“ → Gruppen nach Summe sortiert; Haken **dunkel** | „Aufklappen, umgruppieren, filtern – die Summen gelten immer für das, was man sieht. Doppelklick auf eine Spalte sortiert die Gruppen nach ihrer Summe.“ |
 | 55–60 s | Abspann: `npm i @guiexpert/table` · gui.expert/training/row-grouping · „MIT“ | „Bei anderen Enterprise. Hier: MIT. GuiExpert Table.“ |
 
 ## Code (im Video)
@@ -35,7 +35,7 @@ Filter und Dark-Mode-Schalter.
 1. Repo-Root: `pnpm i && pnpm build:core`
 2. `python3 -m http.server 8080` → `http://localhost:8080/videos/07-row-grouping/demo.html`
 3. Browser-Zoom ~150 %. Reihenfolge: „– nichts –“ → „Land › Stadt“ → Deutschland aufklappen → „Produkt › Land“ →
-   Filter „Laptop“ → Doppelklick „summe“ → dunkel.
+   Filter „Laptop“ → Klick auf „summe“ → dunkel.
 4. Alternativ englisch mit Mittelwert und „Jahr“-Ebene (Funktion): `pnpm serve:table-demo` →
    `http://localhost:4200/row-grouping.html`.
 

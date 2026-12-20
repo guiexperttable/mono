@@ -102,7 +102,8 @@ Important `TableOptionsIf` fields: `defaultRowHeights`, `hoverRowVisible`, `hove
 `horizontalBorderVisible`, `headerSeparatorBorderVisible`, `footerSeparatorBorderVisible`,
 `fixedWestSeparatorBorderVisible`, `fixedEastSeparatorBorderVisible`, `tableTopBorderVisible`,
 `tableBottomBorderVisible`, `overflowX`, `overflowY`, `treeOptions`, `headerGroupOptions`,
-`showCheckboxWihoutExtraColumn`, `externalFilterFunction`, `sortedOptions`, `sortOrder`, `autoRestoreOptions`,
+`showCheckboxWihoutExtraColumn`, `externalFilterFunction`, `sortedOptions`, `sortOrder`, `columnSortTrigger`
+(since 1.1.122: `"click"` | `"doubleClick"` | `"none"`), `autoRestoreOptions`,
 `getEditRenderer`, `getSelectionModel`, `getFocusModel`, `shortcutActionIdMapping`, `shortcutActionsDisabled`,
 `resizeEventDebounceDelay`.
 
@@ -507,7 +508,7 @@ const tableModel = TableFactory.createTableModel({
 });
 ```
 
-- **One place:** the value is read where every other feature reads cell values – sorting (header double click,
+- **One place:** the value is read where every other feature reads cell values – sorting (header click,
   `sortByColumn`), copy, Excel, the footer (`footerAggregates: { total: "sum" }` sums the computed values), row
   grouping (`aggregations`, `groupBy` on a calculated column) all use it. `property` stays the id of the column.
 - **Filter:** the external filter still gets the row; read calculated values with `tableApi.getRowValue(row, property)`:
@@ -934,7 +935,7 @@ select.addEventListener("change", () => tableApi.setPivotConfig({ columnFields: 
 tableApi.setPivotConfig({ values: [{ value: "umsatz", aggregator: "avg" }] });   // averages instead of sums
 ```
 
-**Sorting**: a double click on a value header sorts the rows of every level by that value (empty cells last), on the group
+**Sorting**: a click on a value header sorts the rows of every level by that value (empty cells last), on the group
 column by key; `tableApi.sortByColumn(body.getColumnProperty([])!, "desc")` sorts by the total. **Export**: copy and
 Excel contain the pivot view (header labels, raw numbers, totals). **Drill-down** and own evaluations:
 
@@ -1309,9 +1310,27 @@ const ageColumn = ColumnDef.create({
 });
 ```
 
-The user sorts with a **double click** on the column header (asc → desc → asc …). From code – e.g. from your own
-button – use `tableApi.sortByColumn("age", "desc")` (since 1.1.90): same result as the double click, including the
-header icon; without the second argument it toggles like the header.
+The user sorts with a **click** on the column header (asc → desc → asc …; since 1.1.122 – before, it took a double
+click). A header that sorts shows a pointer cursor and, while it is unsorted, a faint arrow when the mouse is over it.
+What counts as a sort click: the left button without Shift, Ctrl/⌘ or Alt, no drag, on the lowest header cell of the
+column – not on the resize handle, the funnel of the filter menu or the toggle of a header group. A double click is
+two steps (asc, then desc).
+
+`tableOptions.columnSortTrigger` changes that:
+
+| Value | A click on the header | A double click |
+|---|---|---|
+| `"click"` (default) | sorts | sorts twice |
+| `"doubleClick"` | nothing | sorts – the behaviour up to 1.1.121 |
+| `"none"` | nothing | nothing – sort from your own handler |
+
+Enter on the focused header cell and `sortByColumn()` sort in every mode.
+
+From code – e.g. from your own button – use `tableApi.sortByColumn("age", "desc")` (since 1.1.90): same result as the
+click, including the header icon; without the second argument it toggles like the header. If you sorted in your own
+`onMouseClicked` handler before 1.1.122: `onMouseClicked` is reported first, and the table does not sort again if the
+handler already did. The Angular and Vue wrappers report clicks with a delay (`debounceMouseClickDelay`, 150 ms) –
+there the column would be sorted twice: remove the handler or set `columnSortTrigger: "none"`.
 
 Programmatically with a comparator: `tableApi.sort((a, b) => a.age - b.age)` or `tableApi.reSort()` (re-apply the current sorting,
 e.g. after data changes); both repaint the table (since 1.1.86 – before, the new order only appeared after scrolling). Header sort icons are configured with `tableOptions.sortedOptions`.
@@ -2627,6 +2646,12 @@ scrollbar-color: …`. Always a vertical bar: `tableOptions.overflowY: "scroll"`
 20 px). Since 1.1.107 it is the height of the rows the table draws: `getConstantRowHeight()` × rows, otherwise the sum
 of `getRowHeight()`. On older versions set `defaultRowHeights: { header: 34, body: 20, footer: 34 }` to the height of
 your model. → 5.5
+
+**How do I sort on a double click again, or switch click sorting off?** Since 1.1.122 a single click on the header
+of a sortable column sorts. `tableOptions.columnSortTrigger: "doubleClick"` restores the behaviour up to 1.1.121;
+`"none"` leaves sorting to your own click handler (`tableApi.sortByColumn(...)`) – use it with the Angular and Vue
+wrappers if you sort in `(mouseClicked)`, otherwise the column is sorted twice per click. Enter on the focused header
+cell and `sortByColumn()` sort in every mode. → 6.2
 
 **Why is the scroll content 1 px taller than the rows?** On purpose: the line below the last row is drawn below it and
 the focus frame is 1 px taller than its cell. If the rows fill the body exactly, there is a 1 px scroll range. → 6.12

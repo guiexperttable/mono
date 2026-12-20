@@ -112,7 +112,8 @@ Fills the (empty) cell element.
 
 `undefined` \| `Function`
 
-optionally a cleanup function, called before the cell is drawn again
+optionally a cleanup function – called once when the cell goes away: its row leaves the view, the cell
+  is built again (a repaint, `updateCells()`) or the table is destroyed
 
 #### Implementation of
 

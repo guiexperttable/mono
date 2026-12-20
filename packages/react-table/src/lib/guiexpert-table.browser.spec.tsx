@@ -13,7 +13,7 @@ import { ComponentRendererWrapper } from './component-renderer-wrapper';
 import { DetailComponentRendererWrapper } from './detail-component-renderer-wrapper';
 import type { DetailComponentProps } from './detail-component-renderer-wrapper';
 import {
-  bodyCell, cellOf, coverGridRightGap, createCoverGridFillModelAndOptions, clickDetailToggle, detailRowsOf, createFillModelAndOptions, dragFillHandle, createGroupedModel, createHost, createModel, createPivotModel, createRowDragModel, dragRow, groupLabels, isDestroyed, nextFrame, overlayKind, pivotTotals, removeHosts, rowTexts, tableCount, dblClickResizeHandle, dblClickBodyCell
+  bodyCell, cellOf, coverGridRightGap, createCoverGridFillModelAndOptions, clickDetailToggle, detailRowsOf, createFillModelAndOptions, dragFillHandle, createGroupedModel, createHost, createModel, createPivotModel, createRowDragModel, dragRow, groupLabels, isDestroyed, nextFrame, overlayKind, pivotTotals, removeHosts, rowTexts, tableCount, dblClickResizeHandle, dblClickBodyCell, clickHeader, createSortableModel
 } from '../../../table/test-utils/wrapper-test-utils';
 
 beforeAll(() => {
@@ -486,6 +486,28 @@ describe('GuiexpertTable (React)', () => {
     expect(tableModel.getColumnCount()).toBe(2);
     expect(Math.abs(coverGridRightGap(host))).toBeLessThanOrEqual(1);
     expect(tableReady).toHaveBeenCalledTimes(1);   // no rebuild
+  });
+
+  it('a click on a sortable header sorts; columnSortTrigger "none" leaves it to the app (since 1.1.122)', async () => {
+    const mouseClicked = vi.fn<(e: GeMouseEvent) => void>();
+    const tableModel = createSortableModel();
+    const host = mount(<GuiexpertTable tableModel={tableModel} mouseClicked={mouseClicked} />);
+    await nextFrame();
+    clickHeader(host, 0);
+    await nextFrame();
+    expect(tableModel.getColumnDef(0)?.sortState).toBe('asc');
+    expect(rowTexts(host)[0]).toContain('Row 0');
+    expect(mouseClicked).toHaveBeenCalledTimes(1);
+
+    unmount();
+    const unsorted = createSortableModel();
+    const tableOptions = { ...new TableOptions(), columnSortTrigger: 'none' as const };
+    const second = mount(<GuiexpertTable tableModel={unsorted} tableOptions={tableOptions} />);
+    await nextFrame();
+    clickHeader(second, 0);
+    await nextFrame();
+    expect(unsorted.getColumnDef(0)?.sortState ?? '').toBe('');
+    expect(rowTexts(second)[0]).toContain('Row 2');
   });
 
   it('filterRow: renders filter inputs and typing fires filterChanged with source "row" (since 1.1.114)', async () => {

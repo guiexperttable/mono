@@ -15,6 +15,7 @@
 - [parent](AddColumnDivPara.md#parent)
 - [rowIndex](AddColumnDivPara.md#rowindex)
 - [sideIdent](AddColumnDivPara.md#sideident)
+- [sortHint](AddColumnDivPara.md#sorthint)
 - [sortState](AddColumnDivPara.md#sortstate)
 - [tableOptions](AddColumnDivPara.md#tableoptions)
 - [text](AddColumnDivPara.md#text)
@@ -44,7 +45,7 @@ Accessible name of the row checkbox (`showCheckboxWihoutExtraColumn`), e.g. "Sel
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:33](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L33)
+[src/lib/table/service/convenience-dom.service.ts:38](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L38)
 
 ___
 
@@ -81,7 +82,7 @@ label. 0, behind a [RowNumberColumnDef](../classes/RowNumberColumnDef.md) 1. Def
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:38](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L38)
+[src/lib/table/service/convenience-dom.service.ts:43](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L43)
 
 ___
 
@@ -122,6 +123,23 @@ ___
 #### Defined in
 
 [src/lib/table/service/convenience-dom.service.ts:26](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L26)
+
+___
+
+### sortHint
+
+• `Optional` **sortHint**: [`SortState`](../modules.md#sortstate)
+
+The sort state the next click on this (unsorted, sortable) header cell leads to: a hint that is shown while the
+mouse is over the cell ([ConvenienceDomService.addSortHint](../classes/ConvenienceDomService.md#addsorthint)).
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/service/convenience-dom.service.ts:36](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L36)
 
 ___
 

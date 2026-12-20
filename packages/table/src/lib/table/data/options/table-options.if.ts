@@ -12,6 +12,7 @@ import { TreeOptionsIf } from "./tree-options.if";
 import { FilterFunction } from "../common/filter-function";
 import { SortState } from "../common/sort-state.type";
 import { SortedOptionsIf } from "./sorted-options.if";
+import type { ColumnSortTrigger } from "./column-sort-trigger.type";
 import { AutoRestoreOptionsIf } from "./auto-restore-options.if";
 import { GetEditRenderer } from "../../renderer/edit/edit-cell-renderer.type";
 import { SelectionModelIf } from "../../selection/selection-model.if";
@@ -63,6 +64,7 @@ import type {
  * | externalFilterFunction           | Represents the external filter function used to filter table rows.                                |
  * | sortedOptions                    | Represents a sorted options object.                                                              |
  * | sortOrder                        | Represents the sort order of the columns.                                                        |
+ * | columnSortTrigger                | What sorts a column with the mouse: "click" (default), "doubleClick" or "none".                  |
  * | autoRestoreOptions               | Represents auto restoration options.                                                             |
  * | getEditRenderer                  | Retrieves the edit renderer for a specific action.                                                |
  * | getSelectionModel                | Retrieves the selection model for a specific object.                                              |
@@ -263,10 +265,32 @@ export interface TableOptionsIf {
   sortedOptions: SortedOptionsIf;
 
   /**
-   * The order of the sort states on repeated double-clicks on a header, default `["asc", "desc"]`.
+   * The order of the sort states on repeated clicks on a header, default `["asc", "desc"]`.
    * Add `""` to get "unsorted" as third state. Per column: {@link ColumnDefIf.sortStatesOrder}.
    */
   sortOrder: SortState[],
+
+  /**
+   * What sorts a column with the mouse. Default `"click"` (since 1.1.122): a single click on the header of a
+   * sortable column ({@link ColumnDefIf.sortable}) sorts it – left button, no Shift/Ctrl/⌘/Alt, no drag, on the
+   * lowest header cell of the column (not on the resize handle, the funnel of the filter menu or a group toggle).
+   * A header that sorts shows a faint arrow while the mouse is over it.
+   *
+   * - `"doubleClick"`: a double click sorts, a single click does nothing – the behaviour up to 1.1.121.
+   * - `"none"`: the mouse does not sort. Use it if your own click handler calls {@link TableApi.sortByColumn}
+   *   and reports clicks with a delay (the Angular and Vue wrappers: `debounceMouseClickDelay`) – otherwise the
+   *   column is sorted twice per click.
+   *
+   * `onMouseClicked` is reported first; if its handler sorted through {@link TableApi.sortByColumn}, the table does
+   * not sort again. Enter on the focused header cell and `sortByColumn` sort in every mode.
+   *
+   * @example
+   * // sort on a double click, as before 1.1.122
+   * const tableOptions: TableOptionsIf = { ...new TableOptions(), columnSortTrigger: "doubleClick" };
+   *
+   * @since 1.1.122
+   */
+  columnSortTrigger?: ColumnSortTrigger;
 
   /**
    * Remember sorting, scroll position and expanded tree nodes in `localStorage`. Off by default.
@@ -336,7 +360,7 @@ export interface TableOptionsIf {
    * The id of an element that describes the table, e.g. a hint below it (`aria-describedby` of the grid).
    *
    * @example
-   * // <p id="orders-hint">Double click a header to sort.</p>
+   * // <p id="orders-hint">Click a header to sort.</p>
    * const tableOptions: TableOptionsIf = { ...new TableOptions(), ariaDescribedBy: "orders-hint" };
    *
    * @since 1.1.91

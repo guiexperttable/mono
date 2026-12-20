@@ -126,7 +126,7 @@ describe('AreaModelArrayOfArrays', () => {
 
   describe('sorting', () => {
     it('does not support doSort (returns false, keeps the order)', () => {
-      // NOTE: tables created from bodyData cannot be sorted by header double-click.
+      // NOTE: tables created from bodyData cannot be sorted by a click on the header.
       const model = create();
       expect(model.doSort([new SortItem(1, 'desc')])).toBe(false);
       expect(column(model, 0)).toEqual([1, 2, 3]);

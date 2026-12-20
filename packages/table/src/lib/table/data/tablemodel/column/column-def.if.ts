@@ -86,7 +86,10 @@ export interface ColumnDefIf {
    * are ready-made maps for the alignment.
    */
   classes: AreaObjectMapType<string[]>;
-  /** The column can be sorted by a double-click on its header (e.g. `TrueFn`). */
+  /**
+   * The column can be sorted by a click on its header (e.g. `TrueFn`) – a double click or not by the mouse at all
+   * with {@link TableOptionsIf.columnSortTrigger}.
+   */
   sortable?: BooleanFunction,
   /** Show the sort icon in the header. Default: follows `sortable` resp. `sortState`. */
   sortIconVisible?: BooleanFunction,
@@ -104,7 +107,7 @@ export interface ColumnDefIf {
    * sort the rows once with {@link TableModelIf.doSort} to match it.
    */
   sortState?: SortState,
-  /** Order of the sort states on repeated double-clicks. Default: `TableOptions.sortOrder` (`["asc", "desc"]`). */
+  /** Order of the sort states on repeated clicks on the header. Default: `TableOptions.sortOrder` (`["asc", "desc"]`). */
   sortStatesOrder?: SortState[],
   /**
    * The cells of this column can be edited (double-click or F2), e.g. `TrueFn`.

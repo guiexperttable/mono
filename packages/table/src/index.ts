@@ -112,6 +112,7 @@ export * from './lib/table/data/options/tree-options';
 export * from './lib/table/data/options/tree-options.if';
 export * from './lib/table/data/options/icon';
 export * from './lib/table/data/options/icon.if';
+export * from './lib/table/data/options/column-sort-trigger.type';
 export * from './lib/table/data/options/sorted-options.if';
 export * from './lib/table/data/options/sorted-options';
 

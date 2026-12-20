@@ -336,9 +336,9 @@ describe('A5 – sorting', () => {
     expect(icon.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('double click on a header sorts and announces it', async () => {
+  it('a click on a header sorts and announces it', async () => {
     const { host, scope } = await mountGrid({ sortable: true });
-    await userEvent.dblClick(getCellDiv(host, 'header', 'center', 0, 1).querySelector('.ge-table-label')!);
+    await userEvent.click(getCellDiv(host, 'header', 'center', 0, 1).querySelector('.ge-table-label')!);
     await vi.waitFor(() => expect(getCellDiv(host, 'header', 'center', 0, 1).getAttribute('aria-sort')).toBe('ascending'));
     await vi.waitFor(() => expect(liveText(scope)).toBe('Sorted by Name, ascending'));
   });

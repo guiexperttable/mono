@@ -44,7 +44,7 @@ Class representing a MouseHandler.
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:96](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L96)
+[src/lib/table/mouse-handler.ts:104](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L104)
 
 ## Properties
 
@@ -122,7 +122,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:97](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L97)
+[src/lib/table/mouse-handler.ts:105](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L105)
 
 ## Methods
 
@@ -145,7 +145,7 @@ start or inserted.
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:653](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L653)
+[src/lib/table/mouse-handler.ts:727](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L727)
 
 ___
 
@@ -167,7 +167,7 @@ true between mousedown and mouseup
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:875](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L875)
+[src/lib/table/mouse-handler.ts:963](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L963)
 
 ___
 
@@ -202,4 +202,4 @@ true if a press was ended
 
 #### Defined in
 
-[src/lib/table/mouse-handler.ts:617](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L617)
+[src/lib/table/mouse-handler.ts:690](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/mouse-handler.ts#L690)

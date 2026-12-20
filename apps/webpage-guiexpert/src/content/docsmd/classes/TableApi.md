@@ -43,7 +43,7 @@ const tableApi = new TableScope(host, tableModel, new SimpleDomService(), new Ta
   .getApi();
 
 tableApi.scrollToIndex(0, 50_000);                  // column 0, row 50,000
-tableApi.sortByColumn("total", "desc");             // like a double-click on the header
+tableApi.sortByColumn("total", "desc");             // like a click on the header
 await tableApi.copyToClipboard();                   // the current selection, tab-separated
 await tableApi.downloadExcel("orders.xlsx");        // the current view as .xlsx
 ```
@@ -291,7 +291,7 @@ Training: [Your first table](https://gui.expert/training/first-table/),
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1736](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1736)
+[src/lib/table/table-api.ts:1738](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1738)
 
 ___
 
@@ -332,7 +332,7 @@ It only works with tables that use AreaModelObjectArray as their body model.
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1765](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1765)
+[src/lib/table/table-api.ts:1769](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1769)
 
 ___
 
@@ -449,7 +449,7 @@ function scrollToEnd() {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1699](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1699)
+[src/lib/table/table-api.ts:1701](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1701)
 
 ___
 
@@ -503,7 +503,7 @@ const undo = (changes: CellChangeIf[]) => tableApi.applyCellChanges(
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2448](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2448)
+[src/lib/table/table-api.ts:2462](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2462)
 
 ___
 
@@ -669,7 +669,7 @@ tableApi.batchUndoable("Import", () => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2820](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2820)
+[src/lib/table/table-api.ts:2834](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2834)
 
 ___
 
@@ -697,7 +697,7 @@ redoButton.disabled = !tableApi.canRedo();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2772](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2772)
+[src/lib/table/table-api.ts:2786](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2786)
 
 ___
 
@@ -725,7 +725,7 @@ undoButton.disabled = !tableApi.canUndo();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2758](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2758)
+[src/lib/table/table-api.ts:2772](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2772)
 
 ___
 
@@ -752,7 +752,7 @@ discardButton.onclick = () => tableApi.cancelBatchEdit();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3393](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3393)
+[src/lib/table/table-api.ts:3407](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3407)
 
 ___
 
@@ -805,7 +805,7 @@ tableApi.cancelCut();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2712](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2712)
+[src/lib/table/table-api.ts:2726](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2726)
 
 ___
 
@@ -831,7 +831,7 @@ tableApi.cancelFill();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2497](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2497)
+[src/lib/table/table-api.ts:2511](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2511)
 
 ___
 
@@ -857,7 +857,7 @@ tableApi.cancelRowDrag();   // e.g. new data arrived from the server
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2414](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2414)
+[src/lib/table/table-api.ts:2428](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2428)
 
 ___
 
@@ -893,7 +893,7 @@ tableApi.clearCells([new CellRange(0, 2, 9, 2)]);   // rows 0–9 of column 2
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2632](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2632)
+[src/lib/table/table-api.ts:2646](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2646)
 
 ___
 
@@ -977,7 +977,7 @@ tableApi.clearUndoHistory();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2785](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2785)
+[src/lib/table/table-api.ts:2799](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2799)
 
 ___
 
@@ -999,7 +999,7 @@ tableApi.collapseAll();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2054](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2054)
+[src/lib/table/table-api.ts:2068](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2068)
 
 ___
 
@@ -1027,7 +1027,7 @@ tableApi.collapseAllDetails();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3253](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3253)
+[src/lib/table/table-api.ts:3267](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3267)
 
 ___
 
@@ -1060,7 +1060,7 @@ if (!tableApi.commitBatchEdit()) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3380](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3380)
+[src/lib/table/table-api.ts:3394](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3394)
 
 ___
 
@@ -1091,7 +1091,7 @@ copyButton.addEventListener("click", () => tableApi.copySelection());
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2651](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2651)
+[src/lib/table/table-api.ts:2665](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2665)
 
 ___
 
@@ -1170,7 +1170,7 @@ cutButton.addEventListener("click", () => tableApi.cutSelection());
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2666](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2666)
+[src/lib/table/table-api.ts:2680](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2680)
 
 ___
 
@@ -1205,7 +1205,7 @@ tableApi.deleteColumns(2);   // column C
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3137](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3137)
+[src/lib/table/table-api.ts:3151](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3151)
 
 ___
 
@@ -1241,7 +1241,7 @@ tableApi.deleteRows(2);   // row 3
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3104](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3104)
+[src/lib/table/table-api.ts:3118](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3118)
 
 ___
 
@@ -1373,7 +1373,7 @@ tableApi.ensureRowIsVisible(rowIndex);
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3443](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3443)
+[src/lib/table/table-api.ts:3457](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3457)
 
 ___
 
@@ -1420,7 +1420,7 @@ Implicitly may throw if rowIndex is not a number or if required properties are u
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3420](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3420)
+[src/lib/table/table-api.ts:3434](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3434)
 
 ___
 
@@ -1455,7 +1455,7 @@ tableApi.evaluateFormula("=SUM(D2:D4)");   // 3895
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2943](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2943)
+[src/lib/table/table-api.ts:2957](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2957)
 
 ___
 
@@ -1478,7 +1478,7 @@ document.querySelector("#expand")!.addEventListener("click", () => tableApi.expa
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2044](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2044)
+[src/lib/table/table-api.ts:2058](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2058)
 
 ___
 
@@ -1507,7 +1507,7 @@ document.querySelector("#expand-all")!.addEventListener("click", () => tableApi.
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3239](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3239)
+[src/lib/table/table-api.ts:3253](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3253)
 
 ___
 
@@ -1603,7 +1603,7 @@ tableApi.fillRange(new CellRange(0, 2, 1, 2), "down", 8);
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2469](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2469)
+[src/lib/table/table-api.ts:2483](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2483)
 
 ___
 
@@ -1672,7 +1672,7 @@ Logs a warning to console if the body model is not an instance of AreaModelObjec
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1950](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1950)
+[src/lib/table/table-api.ts:1958](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1958)
 
 ___
 
@@ -1741,7 +1741,7 @@ Logs a warning to console if the body model is not an instance of AreaModelObjec
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1897](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1897)
+[src/lib/table/table-api.ts:1905](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1905)
 
 ___
 
@@ -1797,7 +1797,7 @@ const matchingRows = tableApi.findRows<Order>([{ ...orders[0] }], (a, b) => a.id
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1839](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1839)
+[src/lib/table/table-api.ts:1847](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1847)
 
 ___
 
@@ -1826,7 +1826,7 @@ if (cell) console.log(tableApi.getCellAddress(cell[0], cell[1]));   // "B3"
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3041](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3041)
+[src/lib/table/table-api.ts:3055](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3055)
 
 ___
 
@@ -1882,7 +1882,7 @@ tableApi.getCellAddress(1, "total");   // "D2" – the second row of getAllRows(
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2855](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2855)
+[src/lib/table/table-api.ts:2869](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2869)
 
 ___
 
@@ -1918,7 +1918,7 @@ if (cell && cell[0] >= 0) tableApi.scrollToIndex(cell[1], cell[0]);
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2872](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2872)
+[src/lib/table/table-api.ts:2886](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2886)
 
 ___
 
@@ -1953,7 +1953,7 @@ tableApi.getCellInput(1, "total");   // "=B2*C2"
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2888](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2888)
+[src/lib/table/table-api.ts:2902](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2902)
 
 ___
 
@@ -1988,7 +1988,7 @@ tableApi.getCellValue(1, "total");   // 2598
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2907](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2907)
+[src/lib/table/table-api.ts:2921](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2921)
 
 ___
 
@@ -2118,7 +2118,7 @@ const tileWidth = tableApi.getCoverGridFill()?.tileWidth ?? 165;
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2143](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2143)
+[src/lib/table/table-api.ts:2157](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2157)
 
 ___
 
@@ -2153,7 +2153,7 @@ tableApi.getDependents(1, "price");   // [[1, 3]] – D2 reads B2
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3012](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3012)
+[src/lib/table/table-api.ts:3026](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3026)
 
 ___
 
@@ -2188,7 +2188,7 @@ const notes = tableApi.getDetailElement(order)?.querySelector("textarea");
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3286](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3286)
+[src/lib/table/table-api.ts:3300](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3300)
 
 ___
 
@@ -2245,7 +2245,7 @@ applying any filtering, pagination, or other visibility constraints.
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3456](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3456)
+[src/lib/table/table-api.ts:3470](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3470)
 
 ___
 
@@ -2274,7 +2274,7 @@ if (cell) console.log(`editing row ${cell[0]}, column ${cell[1]}`);
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2615](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2615)
+[src/lib/table/table-api.ts:2629](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2629)
 
 ___
 
@@ -2308,7 +2308,7 @@ const openOrders = tableApi.getExpandedDetailRows<Order>().map(order => order.id
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3224](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3224)
+[src/lib/table/table-api.ts:3238](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3238)
 
 ___
 
@@ -2348,7 +2348,7 @@ const isRowFullyVisible = (rowIndex: number) => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3519](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3519)
+[src/lib/table/table-api.ts:3533](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3533)
 
 ___
 
@@ -2392,7 +2392,7 @@ if (firstVisibleIndex >= 0) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3491](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3491)
+[src/lib/table/table-api.ts:3505](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3505)
 
 ___
 
@@ -2468,7 +2468,7 @@ if (rowIndex > lastVisibleRowIndex) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3583](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3583)
+[src/lib/table/table-api.ts:3597](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3597)
 
 ___
 
@@ -2514,7 +2514,7 @@ console.log(`Visible rows: ${visibleRowsRange.first} to ${visibleRowsRange.last}
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3551](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3551)
+[src/lib/table/table-api.ts:3565](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3565)
 
 ___
 
@@ -2581,7 +2581,7 @@ saveButton.onclick = async () => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3361](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3361)
+[src/lib/table/table-api.ts:3375](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3375)
 
 ___
 
@@ -2609,7 +2609,7 @@ const columnFields = tableApi.getPivotConfig()?.columnFields;   // ["monat"]
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2183](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2183)
+[src/lib/table/table-api.ts:2197](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2197)
 
 ___
 
@@ -2644,7 +2644,7 @@ tableApi.getPrecedents(1, "total");   // ["B2", "C2"]
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2996](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2996)
+[src/lib/table/table-api.ts:3010](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3010)
 
 ___
 
@@ -2672,7 +2672,7 @@ const levels = tableApi.getRowGroupBy();   // ["region", "produkt"]
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2106](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2106)
+[src/lib/table/table-api.ts:2120](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2120)
 
 ___
 
@@ -2709,7 +2709,7 @@ tableApi.externalFilterChanged();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2202](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2202)
+[src/lib/table/table-api.ts:2216](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2216)
 
 ___
 
@@ -2777,7 +2777,7 @@ console.log(tableApi.getSelectionAsText());   // "a\tb\n1\t2"
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2700](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2700)
+[src/lib/table/table-api.ts:2714](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2714)
 
 ___
 
@@ -2861,7 +2861,7 @@ localStorage.setItem("sheet", JSON.stringify(tableApi.getSheetData()));
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3153](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3153)
+[src/lib/table/table-api.ts:3167](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3167)
 
 ___
 
@@ -2889,7 +2889,7 @@ tableApi.getSheetEngine()?.getFormulaCount();   // 4
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3026](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3026)
+[src/lib/table/table-api.ts:3040](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3040)
 
 ___
 
@@ -2923,7 +2923,7 @@ tableApi.getSheetValue("D5");   // 3895
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2958](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2958)
+[src/lib/table/table-api.ts:2972](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2972)
 
 ___
 
@@ -3005,7 +3005,7 @@ const mode = tableApi.getShowValuesAs("total");   // "percentOfColumnTotal"
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2252](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2252)
+[src/lib/table/table-api.ts:2266](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2266)
 
 ___
 
@@ -3141,7 +3141,7 @@ undoButton.title = state?.undoLabel ? `Undo ${state.undoLabel}` : "Undo";
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2800](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2800)
+[src/lib/table/table-api.ts:2814](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2814)
 
 ___
 
@@ -3177,7 +3177,7 @@ tableApi.goToAddress("B2:C5");
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3058](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3058)
+[src/lib/table/table-api.ts:3072](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3072)
 
 ___
 
@@ -3205,7 +3205,7 @@ const showAddresses = tableApi.hasCellFormulas();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2837](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2837)
+[src/lib/table/table-api.ts:2851](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2851)
 
 ___
 
@@ -3235,7 +3235,7 @@ window.addEventListener("beforeunload", evt => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3339](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3339)
+[src/lib/table/table-api.ts:3353](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3353)
 
 ___
 
@@ -3352,7 +3352,7 @@ tableApi.insertColumns(1);   // a new column B
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3121](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3121)
+[src/lib/table/table-api.ts:3135](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3135)
 
 ___
 
@@ -3390,7 +3390,7 @@ tableApi.insertRows(4, 2);   // two empty rows before row 5
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3087](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3087)
+[src/lib/table/table-api.ts:3101](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3101)
 
 ___
 
@@ -3418,7 +3418,7 @@ saveButton.hidden = !tableApi.isBatchEditing();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3323](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3323)
+[src/lib/table/table-api.ts:3337](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3337)
 
 ___
 
@@ -3551,7 +3551,7 @@ const open = tableApi.isDetailExpanded(3);
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3210](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3210)
+[src/lib/table/table-api.ts:3224](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3224)
 
 ___
 
@@ -3581,7 +3581,7 @@ if (!tableApi.isEditing()) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2600](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2600)
+[src/lib/table/table-api.ts:2614](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2614)
 
 ___
 
@@ -3611,7 +3611,7 @@ if (!tableApi.isFilling()) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2485](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2485)
+[src/lib/table/table-api.ts:2499](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2499)
 
 ___
 
@@ -3745,7 +3745,7 @@ if (!tableApi.isLoggingActive()) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3676](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3676)
+[src/lib/table/table-api.ts:3690](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3690)
 
 ___
 
@@ -3809,7 +3809,7 @@ if (!tableApi.isRowDragging()) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2402](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2402)
+[src/lib/table/table-api.ts:2416](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2416)
 
 ___
 
@@ -3862,7 +3862,7 @@ listener.onRowDragEnd = async (evt: GeRowDragEvent) => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2372](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2372)
+[src/lib/table/table-api.ts:2386](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2386)
 
 ___
 
@@ -3900,7 +3900,7 @@ tableApi.pasteText("a\tb\n1\t2", [0, 1]);   // A 2×2 block from row 0, column 1
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2685](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2685)
+[src/lib/table/table-api.ts:2699](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2699)
 
 ___
 
@@ -3932,7 +3932,7 @@ tableApi.reSort();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2033](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2033)
+[src/lib/table/table-api.ts:2047](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2047)
 
 ___
 
@@ -4005,7 +4005,7 @@ tableApi.recalculate();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2976](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2976)
+[src/lib/table/table-api.ts:2990](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2990)
 
 ___
 
@@ -4033,7 +4033,7 @@ redoButton.addEventListener("click", () => tableApi.redo());
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2744](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2744)
+[src/lib/table/table-api.ts:2758](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2758)
 
 ___
 
@@ -4069,7 +4069,7 @@ tableApi.refreshDetail(order);
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3270](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3270)
+[src/lib/table/table-api.ts:3284](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3284)
 
 ___
 
@@ -4148,7 +4148,7 @@ It only works with tables that use AreaModelObjectArray as their body model.
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1795](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1795)
+[src/lib/table/table-api.ts:1801](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1801)
 
 ___
 
@@ -4371,7 +4371,7 @@ function onNewLines(newLines: string[]) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1732](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1732)
+[src/lib/table/table-api.ts:1734](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1734)
 
 ___
 
@@ -4543,7 +4543,7 @@ tableApi.setCellInput(4, "total", "=SUM(D2:D4)");
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2927](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2927)
+[src/lib/table/table-api.ts:2941](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2941)
 
 ___
 
@@ -4658,7 +4658,7 @@ input.addEventListener("change", () => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2276](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2276)
+[src/lib/table/table-api.ts:2290](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2290)
 
 ___
 
@@ -4777,7 +4777,7 @@ stretch.addEventListener("change", () => tableApi.setCoverGridFill(stretch.check
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2128](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2128)
+[src/lib/table/table-api.ts:2142](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2142)
 
 ___
 
@@ -4855,7 +4855,7 @@ tableApi.setDetailExpanded(orders[42], true);         // a row object (also if i
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3180](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3180)
+[src/lib/table/table-api.ts:3194](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3194)
 
 ___
 
@@ -5061,7 +5061,7 @@ if (!tableApi.isLoggingActive()) {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3630](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3630)
+[src/lib/table/table-api.ts:3644](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3644)
 
 ___
 
@@ -5108,7 +5108,7 @@ tableApi.setPivotConfig({}, await loadSales());                                 
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2169](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2169)
+[src/lib/table/table-api.ts:2183](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2183)
 
 ___
 
@@ -5140,7 +5140,7 @@ tableApi.setRowExpanded(0, true);   // expand the first row
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2069](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2069)
+[src/lib/table/table-api.ts:2083](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2083)
 
 ___
 
@@ -5184,7 +5184,7 @@ tableApi.setRowGroupBy([]);   // flat again (with the total row)
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2092](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2092)
+[src/lib/table/table-api.ts:2106](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2106)
 
 ___
 
@@ -5301,7 +5301,7 @@ select.addEventListener("change", () =>
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2231](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2231)
+[src/lib/table/table-api.ts:2245](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2245)
 
 ___
 
@@ -5528,7 +5528,7 @@ tableApi.sort((a: TreeRowIf<OrderNode>, b: TreeRowIf<OrderNode>) => b.data.total
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2340](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2340)
+[src/lib/table/table-api.ts:2354](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2354)
 
 ___
 
@@ -5536,8 +5536,12 @@ ___
 
 ▸ **sortByColumn**(`column`, `sortState?`): `boolean`
 
-Sorts by one column from code – e.g. from your own button – exactly like a double click on the
+Sorts by one column from code – e.g. from your own button – exactly like a click on the
 column header: rows, header icon, filter (sort order survives filtering) and auto-restore.
+
+Since 1.1.122 the header sorts on a single click by itself ([TableOptionsIf.columnSortTrigger](../interfaces/TableOptionsIf.md#columnsorttrigger)). An own
+`onMouseClicked` handler that calls this method is still fine – the table then does not sort a second time; with
+the Angular and Vue wrappers (they report clicks with a delay) set `columnSortTrigger: "none"`.
 
 #### Parameters
 
@@ -5560,7 +5564,7 @@ document.querySelector("#by-total")!.addEventListener("click", () => tableApi.so
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2014](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2014)
+[src/lib/table/table-api.ts:2028](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2028)
 
 ___
 
@@ -5593,7 +5597,7 @@ discardButton.onclick = () => tableApi.cancelBatchEdit();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3305](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3305)
+[src/lib/table/table-api.ts:3319](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3319)
 
 ___
 
@@ -5632,7 +5636,7 @@ tableApi.startEditing(4, "name", "Ad");     // as if "Ad" had been typed
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2541](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2541)
+[src/lib/table/table-api.ts:2555](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2555)
 
 ___
 
@@ -5669,7 +5673,7 @@ saveButton.addEventListener("click", () => {
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2566](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2566)
+[src/lib/table/table-api.ts:2580](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2580)
 
 ___
 
@@ -5737,7 +5741,7 @@ unsubscribe();
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2521](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2521)
+[src/lib/table/table-api.ts:2535](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2535)
 
 ___
 
@@ -5771,7 +5775,7 @@ tableApi.toggleDetail(3);   // e.g. from a button outside the table
 
 #### Defined in
 
-[src/lib/table/table-api.ts:3195](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3195)
+[src/lib/table/table-api.ts:3209](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L3209)
 
 ___
 
@@ -5824,7 +5828,7 @@ undoButton.addEventListener("click", () => tableApi.undo());
 
 #### Defined in
 
-[src/lib/table/table-api.ts:2730](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2730)
+[src/lib/table/table-api.ts:2744](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L2744)
 
 ___
 
@@ -5963,4 +5967,4 @@ It only works with tables that use AreaModelObjectArray as their body model.
 
 #### Defined in
 
-[src/lib/table/table-api.ts:1983](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1983)
+[src/lib/table/table-api.ts:1991](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/table-api.ts#L1991)

@@ -116,6 +116,8 @@ This is the UI-agnostic table component for your next web app. 😊
 - **Dragging files out of the window (Tauri, Electron)?** Call `tableApi.releaseMouse()` right before the native drag
   starts – the system takes the mouse and no `mouseup` reaches the page (since 1.1.119; the table also notices it
   with the next mouse movement without the button). `tableApi.isMouseDown()` tells the state.
+- **Sort on a double click again, or not by the mouse at all:** `tableOptions.columnSortTrigger: "doubleClick"`
+  resp. `"none"` – since 1.1.122 a single click on the header of a sortable column sorts.
 - **Own area model with other row heights:** return them from `getRowHeight(i)` and, if all are equal,
   `getConstantRowHeight()` – the scroll height follows them (since 1.1.107; `defaultRowHeights` is only the default).
 - **`repaint()` or `repaintHard()`?** `repaint()` for changed values, `repaintHard()` when rows were added or removed.

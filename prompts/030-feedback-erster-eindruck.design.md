@@ -56,11 +56,15 @@ Entscheidungen 1–7 des Prompts gelten unverändert. Umsetzung:
 - **Schutz B4**: `TableScope.sortRequestCount++` am Anfang von `sortByColumn` – vier Zeilen, bleibt. Angular und Vue
   melden Klicks verzögert: dort `columnSortTrigger: "none"` (Release-Notes, `llms.txt`, FAQ).
 - **Hinweis-Element** `ge-table-sort-hint-div` (`aria-hidden`, `pointer-events: none`, absolut am Ende der Zelle wie
-  das Symbol, Kopf-Hintergrund über `background: inherit` der Zelle bzw. Variable) mit innerem
-  `span.ge-table-sort-hint-icon` (Symbol des ersten Zustands aus `sortStatesOrder ?? sortOrder`; ist der `""`, kein
-  Hinweis). Unsichtbar (`visibility: hidden`), sichtbar bei `:hover` der Kopfzelle; Deckkraft des Symbols
-  `--ge-table-sort-hint-opacity` (light und dark). Nur wenn `isSortHeaderCell`, Spalte unsortiert,
-  `sortIconVisible` erlaubt, Modus ≠ `"none"`.
+  das Symbol) mit innerem `span.ge-table-sort-hint-icon` (Symbol des ersten Zustands aus
+  `sortStatesOrder ?? sortOrder`; ist der `""`, kein Hinweis). Unsichtbar (`visibility: hidden`), sichtbar bei
+  `:hover` der Kopfzelle; Deckkraft des Symbols `--ge-table-sort-hint-opacity` (light und dark). Nur wenn
+  `isSortHeaderCell`, Spalte unsortiert, `sortIconVisible` erlaubt, Modus ≠ `"none"`.
+  **Präzisierung gegenüber dem Prompt** („überdeckt das Ende des Labels mit dem Kopf-Hintergrund“): der
+  Kopf-Hintergrund ist im hellen Thema halbtransparent und die Hover-Spalte liegt hinter der Zelle – ein Kasten in
+  Kopffarbe war im Browser als grauer Fleck auf der blauen Hover-Spalte zu sehen. Stattdessen blendet eine
+  **Maske** das Ende des Labels beim Hover aus (`mask-image` an `.ge-table-label`, RTL gespiegelt, neben dem
+  Trichter um 28 px versetzt). Wirkung wie abgestimmt: kein reservierter Platz, kein Layout-Wechsel.
 - **Cursor**: Klasse `ge-table-header-sort-click` an sortierbaren Kopfzellen im Modus `"click"` → `cursor: pointer`.
 
 ## Etappe C – Filterzeile
@@ -100,3 +104,9 @@ Kapitel `sorting` und die Nachbarn textlich auf Klick umstellen. Demo-Repo unber
 ## Fortschritt
 
 - 20.12.2026: Design geschrieben, Branch angelegt.
+- 20.12.2026: **Etappe A fertig** (Commit „docs(website): the home page says what the licence reserves“).
+- 20.12.2026: **Etappe B fertig**: Option, Klick-Zweig, Hinweis, Cursor; neue Specs
+  `column-sort-trigger.browser.spec.ts` (58 Tests) und `column-sort-trigger.realmouse.browser.spec.ts` (26, auch
+  WebKit), Invariante, Wrapper-Smoke (React, Web Component); 9 bestehende Tests angepasst (alte Fälle mit
+  `"doubleClick"`); Doku, Training, Showcase-Texte, Videoskripte, `CLAUDE.md`, `TODO.md`. Offen bis Phase 10:
+  Website-Build, E2E, Bild-Baselines.

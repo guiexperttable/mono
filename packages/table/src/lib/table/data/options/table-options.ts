@@ -7,6 +7,7 @@ import { TreeOptions } from "./tree-options";
 import { FilterFunction } from "../common/filter-function";
 import { SortState } from "../common/sort-state.type";
 import { SortedOptions } from "./sorted-options";
+import type { ColumnSortTrigger } from "./column-sort-trigger.type";
 import { InputCellRenderer } from "../../renderer/edit/input-cell-renderer";
 import { GetEditRenderer } from "../../renderer/edit/edit-cell-renderer.type";
 import { SelectionModelIf } from "../../selection/selection-model.if";
@@ -107,6 +108,7 @@ export class TableOptions implements TableOptionsIf {
   externalFilterFunction: FilterFunction<any> | undefined = undefined;
   sortedOptions = new SortedOptions();
   sortOrder: SortState[] = ["asc", "desc"];
+  columnSortTrigger?: ColumnSortTrigger = "click";
   shortcutActionIdMapping?: ShortcutActionIdMapping;
   shortcutActionsDisabled: boolean = false;
 

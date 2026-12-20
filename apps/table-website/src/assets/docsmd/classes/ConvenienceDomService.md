@@ -26,6 +26,7 @@
 - [addHorizontalBorder](ConvenienceDomService.md#addhorizontalborder)
 - [addLabelDiv](ConvenienceDomService.md#addlabeldiv)
 - [addRowDiv](ConvenienceDomService.md#addrowdiv)
+- [addSortHint](ConvenienceDomService.md#addsorthint)
 - [addSortedIcon](ConvenienceDomService.md#addsortedicon)
 - [addVerticalBorder](ConvenienceDomService.md#addverticalborder)
 - [appendRelativeChildDiv](ConvenienceDomService.md#appendrelativechilddiv)
@@ -44,6 +45,9 @@
 - [createDivWithClass](ConvenienceDomService.md#createdivwithclass)
 - [getDirection](ConvenienceDomService.md#getdirection)
 - [getInlineStart](ConvenienceDomService.md#getinlinestart)
+- [insertAfter](ConvenienceDomService.md#insertafter)
+- [insertBefore](ConvenienceDomService.md#insertbefore)
+- [prepareRowDiv](ConvenienceDomService.md#preparerowdiv)
 - [removeAttribute](ConvenienceDomService.md#removeattribute)
 - [removeClass](ConvenienceDomService.md#removeclass)
 - [setAriaHidden](ConvenienceDomService.md#setariahidden)
@@ -70,7 +74,7 @@
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:54](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L54)
+[src/lib/table/service/convenience-dom.service.ts:59](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L59)
 
 ## Properties
 
@@ -80,7 +84,7 @@
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:55](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L55)
+[src/lib/table/service/convenience-dom.service.ts:60](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L60)
 
 ___
 
@@ -96,7 +100,7 @@ Width of the focus frame of a cell in px (WCAG 2.4.7: visible focus, not only a 
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:45](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L45)
+[src/lib/table/service/convenience-dom.service.ts:50](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L50)
 
 ## Methods
 
@@ -121,7 +125,7 @@ Width of the focus frame of a cell in px (WCAG 2.4.7: visible focus, not only a 
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:499](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L499)
+[src/lib/table/service/convenience-dom.service.ts:607](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L607)
 
 ___
 
@@ -145,7 +149,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:377](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L377)
+[src/lib/table/service/convenience-dom.service.ts:445](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L445)
 
 ___
 
@@ -166,7 +170,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:204](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L204)
+[src/lib/table/service/convenience-dom.service.ts:209](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L209)
 
 ___
 
@@ -187,7 +191,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:222](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L222)
+[src/lib/table/service/convenience-dom.service.ts:227](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L227)
 
 ___
 
@@ -211,7 +215,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:546](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L546)
+[src/lib/table/service/convenience-dom.service.ts:654](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L654)
 
 ___
 
@@ -231,7 +235,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:320](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L320)
+[src/lib/table/service/convenience-dom.service.ts:386](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L386)
 
 ___
 
@@ -253,7 +257,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:636](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L636)
+[src/lib/table/service/convenience-dom.service.ts:744](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L744)
 
 ___
 
@@ -280,7 +284,7 @@ focus through `aria-activedescendant`.
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:589](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L589)
+[src/lib/table/service/convenience-dom.service.ts:697](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L697)
 
 ___
 
@@ -302,7 +306,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:566](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L566)
+[src/lib/table/service/convenience-dom.service.ts:674](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L674)
 
 ___
 
@@ -327,7 +331,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:412](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L412)
+[src/lib/table/service/convenience-dom.service.ts:480](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L480)
 
 ___
 
@@ -352,7 +356,39 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:280](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L280)
+[src/lib/table/service/convenience-dom.service.ts:285](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L285)
+
+___
+
+### addSortHint
+
+▸ **addSortHint**(`parent`, `next`, `sortedOptions?`): `HTMLDivElement`
+
+Adds the hover hint of a sortable, unsorted header cell: the icon of the sort state the next click leads to
+(`ge-table-sort-hint-div`, `aria-hidden`). It is invisible until the mouse is over the header cell (CSS), takes
+no room (absolute, at the end of the cell like the sort icon) and lets clicks through to the cell.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `parent` | `HTMLDivElement` | the header cell |
+| `next` | [`SortState`](../modules.md#sortstate) | "asc" or "desc": the state after the next click |
+| `sortedOptions?` | [`SortedOptionsIf`](../interfaces/SortedOptionsIf.md) | the icons ([TableOptionsIf.sortedOptions](../interfaces/TableOptionsIf.md#sortedoptions)) |
+
+#### Returns
+
+`HTMLDivElement`
+
+the hint element
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/service/convenience-dom.service.ts:578](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L578)
 
 ___
 
@@ -375,7 +411,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:452](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L452)
+[src/lib/table/service/convenience-dom.service.ts:520](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L520)
 
 ___
 
@@ -397,7 +433,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:617](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L617)
+[src/lib/table/service/convenience-dom.service.ts:725](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L725)
 
 ___
 
@@ -417,7 +453,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:182](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L182)
+[src/lib/table/service/convenience-dom.service.ts:187](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L187)
 
 ___
 
@@ -438,7 +474,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:197](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L197)
+[src/lib/table/service/convenience-dom.service.ts:202](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L202)
 
 ___
 
@@ -458,7 +494,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:137](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L137)
+[src/lib/table/service/convenience-dom.service.ts:142](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L142)
 
 ___
 
@@ -478,7 +514,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:132](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L132)
+[src/lib/table/service/convenience-dom.service.ts:137](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L137)
 
 ___
 
@@ -499,7 +535,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:125](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L125)
+[src/lib/table/service/convenience-dom.service.ts:130](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L130)
 
 ___
 
@@ -519,7 +555,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:159](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L159)
+[src/lib/table/service/convenience-dom.service.ts:164](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L164)
 
 ___
 
@@ -540,7 +576,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:142](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L142)
+[src/lib/table/service/convenience-dom.service.ts:147](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L147)
 
 ___
 
@@ -560,7 +596,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:175](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L175)
+[src/lib/table/service/convenience-dom.service.ts:180](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L180)
 
 ___
 
@@ -582,7 +618,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:165](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L165)
+[src/lib/table/service/convenience-dom.service.ts:170](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L170)
 
 ___
 
@@ -602,7 +638,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:154](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L154)
+[src/lib/table/service/convenience-dom.service.ts:159](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L159)
 
 ___
 
@@ -622,7 +658,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:148](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L148)
+[src/lib/table/service/convenience-dom.service.ts:153](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L153)
 
 ___
 
@@ -643,7 +679,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:652](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L652)
+[src/lib/table/service/convenience-dom.service.ts:760](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L760)
 
 ___
 
@@ -666,7 +702,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:263](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L263)
+[src/lib/table/service/convenience-dom.service.ts:268](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L268)
 
 ___
 
@@ -687,7 +723,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:272](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L272)
+[src/lib/table/service/convenience-dom.service.ts:277](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L277)
 
 ___
 
@@ -709,7 +745,7 @@ The writing direction set with [setDirection](ConvenienceDomService.md#setdirect
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:87](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L87)
+[src/lib/table/service/convenience-dom.service.ts:92](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L92)
 
 ___
 
@@ -738,7 +774,101 @@ px
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:114](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L114)
+[src/lib/table/service/convenience-dom.service.ts:119](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L119)
+
+___
+
+### insertAfter
+
+▸ **insertAfter**(`parent`, `child`, `previous?`): `void`
+
+Puts a child directly behind another child of the parent (`previous` undefined: at the start). A child that is
+already there is **not** moved: moving an element in the DOM drops the focus and the caret of an input in it and
+restarts its CSS transitions.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `parent` | `HTMLElement` | the parent element |
+| `child` | `HTMLElement` | the element to place |
+| `previous?` | `HTMLElement` | the child it follows |
+
+#### Returns
+
+`void`
+
+**`Since`**
+
+1.1.120
+
+#### Defined in
+
+[src/lib/table/service/convenience-dom.service.ts:360](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L360)
+
+___
+
+### insertBefore
+
+▸ **insertBefore**(`parent`, `child`, `before`): `void`
+
+Puts a child before another child of the parent (`null`: at the end) – with [DomServiceIf.insertBefore](../interfaces/DomServiceIf.md#insertbefore) if
+the DOM service has it, otherwise directly.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `parent` | `HTMLElement` | the parent element |
+| `child` | `HTMLElement` | the element to insert or to move |
+| `before` | ``null`` \| `HTMLElement` | the child it is put in front of |
+
+#### Returns
+
+`void`
+
+**`Since`**
+
+1.1.120
+
+#### Defined in
+
+[src/lib/table/service/convenience-dom.service.ts:377](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L377)
+
+___
+
+### prepareRowDiv
+
+▸ **prepareRowDiv**(`divScope`, `geo`, `rowIndex?`, `areaIdent`, `sideIdent`, `text?`): `HTMLDivElement`
+
+The row div of a row – a new one or the (emptied) one the row had before – with its classes, position and
+attributes, but **not** put into the area: [addRowDiv](ConvenienceDomService.md#addrowdiv) appends it, [insertAfter](ConvenienceDomService.md#insertafter) puts it at its place
+between rows that are kept (since 1.1.120).
+
+#### Parameters
+
+| Name | Type | Default value | Description |
+| :------ | :------ | :------ | :------ |
+| `divScope` | [`DivScope`](../modules.md#divscope) | `undefined` | the area (its `cache` holds the row divs by row index) |
+| `geo` | [`GeoData`](GeoData.md) | `undefined` | position and size, `geo.index` = the row index |
+| `rowIndex` | `number` | `-1` | the row index |
+| `areaIdent` | [`AreaIdent`](../modules.md#areaident) | `undefined` | header, body or footer |
+| `sideIdent` | [`SideIdent`](../modules.md#sideident) | `undefined` | west, center or east |
+| `text?` | `string` | `""` | a text for debugging |
+
+#### Returns
+
+`HTMLDivElement`
+
+the row div
+
+**`Since`**
+
+1.1.120
+
+#### Defined in
+
+[src/lib/table/service/convenience-dom.service.ts:313](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L313)
 
 ___
 
@@ -765,7 +895,7 @@ Removes an attribute (via [DomServiceIf.removeAttribute](../interfaces/DomServic
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:243](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L243)
+[src/lib/table/service/convenience-dom.service.ts:248](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L248)
 
 ___
 
@@ -786,7 +916,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:213](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L213)
+[src/lib/table/service/convenience-dom.service.ts:218](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L218)
 
 ___
 
@@ -818,7 +948,7 @@ Hides a purely decorative element (border, hover, icon …) from screen readers:
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:257](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L257)
+[src/lib/table/service/convenience-dom.service.ts:262](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L262)
 
 ___
 
@@ -840,7 +970,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:231](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L231)
+[src/lib/table/service/convenience-dom.service.ts:236](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L236)
 
 ___
 
@@ -878,7 +1008,7 @@ dom.setStyle(div, "left", "20px"); // div.style.right = "20px"
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:75](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L75)
+[src/lib/table/service/convenience-dom.service.ts:80](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L80)
 
 ___
 
@@ -900,7 +1030,7 @@ ___
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:119](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L119)
+[src/lib/table/service/convenience-dom.service.ts:124](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L124)
 
 ___
 
@@ -928,4 +1058,4 @@ the property to write
 
 #### Defined in
 
-[src/lib/table/service/convenience-dom.service.ts:98](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L98)
+[src/lib/table/service/convenience-dom.service.ts:103](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/convenience-dom.service.ts#L103)

@@ -19,6 +19,7 @@
 - [appendText](SimpleDomService.md#appendtext)
 - [createElement](SimpleDomService.md#createelement)
 - [createText](SimpleDomService.md#createtext)
+- [insertBefore](SimpleDomService.md#insertbefore)
 - [removeAttribute](SimpleDomService.md#removeattribute)
 - [removeClass](SimpleDomService.md#removeclass)
 - [setAttribute](SimpleDomService.md#setattribute)
@@ -172,6 +173,48 @@ Creates a text node.
 #### Defined in
 
 [src/lib/table/service/simple-dom-service.ts:47](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/simple-dom-service.ts#L47)
+
+___
+
+### insertBefore
+
+▸ **insertBefore**(`parent`, `child`, `before`): `void`
+
+Inserts a child before another child of the parent (`before === null`: at the end). Optional (since 1.1.120): rows
+that scroll into view above the rows that are kept are inserted before them. Without it the table calls
+`parent.insertBefore(child, before)` itself.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `parent` | `HTMLElement` | the parent element |
+| `child` | `HTMLElement` | the element to insert (or to move) |
+| `before` | ``null`` \| `HTMLElement` | the child the new one is put in front of, `null` = append |
+
+#### Returns
+
+`void`
+
+**`Example`**
+
+```ts
+insertBefore(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void {
+  parent.insertBefore(child, before);
+}
+```
+
+**`Since`**
+
+1.1.120
+
+#### Implementation of
+
+[DomServiceIf](../interfaces/DomServiceIf.md).[insertBefore](../interfaces/DomServiceIf.md#insertbefore)
+
+#### Defined in
+
+[src/lib/table/service/simple-dom-service.ts:59](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/simple-dom-service.ts#L59)
 
 ___
 

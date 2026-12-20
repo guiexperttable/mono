@@ -29,6 +29,11 @@ export interface AddColumnDivPara {
   tableOptions?: TableOptionsIf;
   checkedType?: CheckedType | undefined;
   sortState?: SortState;
+  /**
+   * The sort state the next click on this (unsorted, sortable) header cell leads to: a hint that is shown while the
+   * mouse is over the cell ({@link ConvenienceDomService.addSortHint}). @since 1.1.122
+   */
+  sortHint?: SortState;
   /** Accessible name of the row checkbox (`showCheckboxWihoutExtraColumn`), e.g. "Select row 5". @since 1.1.91 */
   checkboxAriaLabel?: string;
   /**
@@ -382,7 +387,7 @@ export class ConvenienceDomService {
     para: AddColumnDivPara
   ): HTMLDivElement {
 
-    const {parent, geo, rowIndex=-1, columnIndex=-1, areaIdent, sideIdent, text="", treeArrow, tableOptions, checkedType=undefined, sortState, checkboxAriaLabel, firstDataColumnIndex=0} = para;
+    const {parent, geo, rowIndex=-1, columnIndex=-1, areaIdent, sideIdent, text="", treeArrow, tableOptions, checkedType=undefined, sortState, sortHint, checkboxAriaLabel, firstDataColumnIndex=0} = para;
     const treeOptions = tableOptions?.treeOptions;
     const checkboxWithoutExtraColumn = tableOptions?.showCheckboxWihoutExtraColumn;
 
@@ -427,6 +432,8 @@ export class ConvenienceDomService {
 
     if (sortState) {
       this.addSortedIcon(div, sortState, tableOptions?.sortedOptions, columnIndex);
+    } else if (sortHint) {
+      this.addSortHint(div, sortHint, tableOptions?.sortedOptions);
     }
 
 
@@ -552,6 +559,46 @@ export class ConvenienceDomService {
       this.domService.addClass(div, clazz);
     }
 
+    this.domService.appendChild(parent, div);
+    return div;
+  }
+
+
+  /**
+   * Adds the hover hint of a sortable, unsorted header cell: the icon of the sort state the next click leads to
+   * (`ge-table-sort-hint-div`, `aria-hidden`). It is invisible until the mouse is over the header cell (CSS), takes
+   * no room (absolute, at the end of the cell like the sort icon) and lets clicks through to the cell.
+   *
+   * @param {HTMLDivElement} parent - the header cell
+   * @param {SortState} next - "asc" or "desc": the state after the next click
+   * @param {SortedOptionsIf} [sortedOptions] - the icons ({@link TableOptionsIf.sortedOptions})
+   * @returns {HTMLDivElement} the hint element
+   * @since 1.1.122
+   */
+  addSortHint(
+    parent: HTMLDivElement,
+    next: SortState,
+    sortedOptions: SortedOptionsIf = new SortedOptions()
+  ): HTMLDivElement {
+    const icon: IconIf = next === "desc" ? sortedOptions.iconDesc : sortedOptions.iconAsc;
+    const div = this.domService.createElement<HTMLDivElement>("div");
+    this.domService.addClass(div, "ge-table-sort-hint-div");
+    this.setAriaHidden(div); // decoration: the header cell says aria-sort="none"
+    this.domService.setStyle(div, "position", "absolute");
+    this.domService.setStyle(div, "top", "0");
+    this.domService.setStyle(div, this.endKey, "0");
+    this.domService.setStyle(div, "width", "20px");
+
+    const span = this.domService.createElement<HTMLSpanElement>("span");
+    this.domService.addClass(span, "ge-table-sort-hint-icon");
+    this.domService.appendChild(span, this.domService.createText(icon.content));
+    if (icon.style) {
+      this.applyStyleString(span as unknown as HTMLDivElement, icon.style);
+    }
+    for (const clazz of icon.classes) {
+      this.domService.addClass(span, clazz);
+    }
+    this.domService.appendChild(div, span);
     this.domService.appendChild(parent, div);
     return div;
   }

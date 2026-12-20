@@ -198,6 +198,44 @@
   padding-inline-end: 22px;
 }
 
+/* A header that sorts on a click (columnSortTrigger "click", since 1.1.122). */
+.ge-table-header-sort-click {
+  cursor: pointer;
+}
+
+/* The hover hint of a sortable, unsorted header (since 1.1.122): the icon of the next sort state. It takes no room
+   (absolute, 20px at the end of the cell). While the mouse is over the header, the end of the label fades out below
+   it (a mask, no background: the header color may be translucent and the hover column lies behind the cell) – so
+   nothing moves. Clicks go through to the header cell. */
+.ge-table-sort-hint-div {
+  visibility: hidden;
+  pointer-events: none;
+  height: 100%;
+}
+.ge-table-col-div:hover > .ge-table-sort-hint-div {
+  visibility: visible;
+}
+.ge-table-sort-hint-icon {
+  opacity: var(--ge-table-sort-hint-opacity);
+}
+.ge-table-col-div:hover:has(> .ge-table-sort-hint-div) .ge-table-label {
+  --ge-table-sort-hint-fade: linear-gradient(to right, #000 calc(100% - 26px - var(--ge-table-sort-hint-offset, 0px)),
+    transparent calc(100% - 18px - var(--ge-table-sort-hint-offset, 0px)));
+  -webkit-mask-image: var(--ge-table-sort-hint-fade);
+  mask-image: var(--ge-table-sort-hint-fade);
+}
+.ge-table[dir="rtl"] .ge-table-col-div:hover:has(> .ge-table-sort-hint-div) .ge-table-label {
+  --ge-table-sort-hint-fade: linear-gradient(to left, #000 calc(100% - 26px - var(--ge-table-sort-hint-offset, 0px)),
+    transparent calc(100% - 18px - var(--ge-table-sort-hint-offset, 0px)));
+}
+/* next to the funnel of the filter menu, like the sort icon */
+.ge-table-col-div:has(> .ge-table-column-filter-btn) > .ge-table-sort-hint-div {
+  margin-inline-end: 28px;
+}
+.ge-table-col-div:has(> .ge-table-column-filter-btn) .ge-table-label {
+  --ge-table-sort-hint-offset: 28px;
+}
+
 
 /* Row numbers (RowNumberColumnDef, since 1.1.93): right aligned, digits of equal width. Before the color classes
    in main.css, so that the selection colors (.ge-table-body-west-selected-range …) still win. */

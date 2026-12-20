@@ -307,6 +307,11 @@ const ageColumn = ColumnDef.create({
 
 Programmatically: `tableApi.sort((a, b) => a.age - b.age)` or `tableApi.reSort()`.
 
+Since 1.1.122 a **single click** on the header of a sortable column sorts (before: a double click).
+`tableOptions.columnSortTrigger` = `"click"` (default) | `"doubleClick"` | `"none"`. If you sort in your own
+`(mouseClicked)` handler with `tableApi.sortByColumn(...)`, set `columnSortTrigger: "none"` – the component reports
+clicks after `debounceMouseClickDelay` (150 ms), so the table has sorted already and your handler would sort again.
+
 ---
 
 ## 8. Filtering

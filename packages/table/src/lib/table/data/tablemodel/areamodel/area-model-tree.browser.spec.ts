@@ -1,4 +1,4 @@
-// Tree table + filter in a real browser: expand/collapse (arrow click and code) and sorting (header double click,
+// Tree table + filter in a real browser: expand/collapse (arrow click and code) and sorting (header click,
 // api.sortByColumn(), api.reSort()) must keep the active filter (branch fix/tree-filter).
 import { afterEach, describe, expect, it } from 'vitest';
 import { AreaModelTree, AutoRestoreOptions, ColumnDef, TableFactory, TreeFactory, TrueFn, px100, px200 } from '@guiexpert/table';
@@ -85,10 +85,10 @@ async function clickArrow(host: HTMLElement, name: string) {
   await nextFrame();
 }
 
-async function dblClickHeader(host: HTMLElement, columnIndex: number) {
+async function clickHeader(host: HTMLElement, columnIndex: number) {
   const cell = host.querySelector<HTMLElement>(`.ge-table-header-center .ge-table-col-div-${columnIndex}`);
   if (!cell) throw new Error('no header cell ' + columnIndex);
-  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+  cell.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
   await nextFrame();
 }
 
@@ -184,14 +184,14 @@ describe('AreaModelTree + filter (real browser)', () => {
     expect(shown(host)).toEqual(ALL_TO);
   });
 
-  it('sorting by header double click keeps the filter', async () => {
+  it('sorting by a header click keeps the filter', async () => {
     const { host, setFilter } = mountTree();
     await setFilter('to');
 
-    await dblClickHeader(host, 1); // people asc: America 40 < Asia 50
+    await clickHeader(host, 1); // people asc: America 40 < Asia 50
     expect(shown(host)).toEqual(['America', 'USA', 'Boston', 'Asia', 'Japan', 'Tokyo']);
 
-    await dblClickHeader(host, 1); // people desc
+    await clickHeader(host, 1); // people desc
     expect(shown(host)).toEqual(['Asia', 'Japan', 'Tokyo', 'America', 'USA', 'Boston']);
 
     // expand/collapse after sorting keeps filter and order

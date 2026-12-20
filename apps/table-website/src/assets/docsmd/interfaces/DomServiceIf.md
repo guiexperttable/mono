@@ -30,6 +30,7 @@ dom.appendChild(cellDiv, badge);
 - [appendText](DomServiceIf.md#appendtext)
 - [createElement](DomServiceIf.md#createelement)
 - [createText](DomServiceIf.md#createtext)
+- [insertBefore](DomServiceIf.md#insertbefore)
 - [removeAttribute](DomServiceIf.md#removeattribute)
 - [removeClass](DomServiceIf.md#removeclass)
 - [setAttribute](DomServiceIf.md#setattribute)
@@ -153,6 +154,44 @@ Creates a text node.
 #### Defined in
 
 [src/lib/table/service/dom-service.if.ts:31](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/dom-service.if.ts#L31)
+
+___
+
+### insertBefore
+
+▸ **insertBefore**(`parent`, `child`, `before`): `void`
+
+Inserts a child before another child of the parent (`before === null`: at the end). Optional (since 1.1.120): rows
+that scroll into view above the rows that are kept are inserted before them. Without it the table calls
+`parent.insertBefore(child, before)` itself.
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `parent` | `HTMLElement` | the parent element |
+| `child` | `HTMLElement` | the element to insert (or to move) |
+| `before` | ``null`` \| `HTMLElement` | the child the new one is put in front of, `null` = append |
+
+#### Returns
+
+`void`
+
+**`Example`**
+
+```ts
+insertBefore(parent: HTMLElement, child: HTMLElement, before: HTMLElement | null): void {
+  parent.insertBefore(child, before);
+}
+```
+
+**`Since`**
+
+1.1.120
+
+#### Defined in
+
+[src/lib/table/service/dom-service.if.ts:66](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/service/dom-service.if.ts#L66)
 
 ___
 

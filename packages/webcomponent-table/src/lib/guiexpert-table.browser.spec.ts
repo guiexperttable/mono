@@ -5,7 +5,7 @@ import { ColumnDef, TableFactory, px100, FormulaBar, SpreadsheetFactory, GeBatch
 import type { CellRendererIf, DetailRenderContextIf, TableModelAndOptionsIf, TableModelIf } from '@guiexpert/table';
 import { GuiexpertTable } from './guiexpert-table';
 import {
-  bodyCell, cellOf, clickDetailToggle, coverGridRightGap, createCoverGridFillModelAndOptions, detailRowsOf, createFillModelAndOptions, dragFillHandle, createGroupedModel, createHost, createModel, createPivotModel, createRowDragModel, dragRow, groupLabels, isDestroyed, nextFrame, overlayKind, pivotTotals, removeHosts, rowTexts, tableCount, dblClickResizeHandle, dblClickBodyCell
+  bodyCell, cellOf, clickDetailToggle, coverGridRightGap, createCoverGridFillModelAndOptions, detailRowsOf, createFillModelAndOptions, dragFillHandle, createGroupedModel, createHost, createModel, createPivotModel, createRowDragModel, dragRow, groupLabels, isDestroyed, nextFrame, overlayKind, pivotTotals, removeHosts, rowTexts, tableCount, dblClickResizeHandle, dblClickBodyCell, clickHeader, createSortableModel
 } from '../../../table/test-utils/wrapper-test-utils';
 
 const TAG = 'ge-test-table';
@@ -545,6 +545,26 @@ describe('GuiexpertTable (Web Component)', () => {
     expect(tableModel.getColumnCount()).toBe(2);
     expect(Math.abs(coverGridRightGap(el))).toBeLessThanOrEqual(1);
     expect(events.tableReady).toHaveLength(1);
+  });
+
+  it('a click on a sortable header sorts; columnSortTrigger "none" leaves it to the app (since 1.1.122)', async () => {
+    const { el, events } = createTableElement();
+    const tableModel = createSortableModel();
+    el.data = data(tableModel);
+    await nextFrame();
+    clickHeader(el, 0);
+    await nextFrame();
+    expect(tableModel.getColumnDef(0)?.sortState).toBe('asc');
+    expect(rowTexts(el)[0]).toContain('Row 0');
+    expect(events.mouseClicked).toHaveLength(1);
+
+    const unsorted = createSortableModel();
+    el.data = data(unsorted, { ...new TableOptions(), columnSortTrigger: 'none' });
+    await nextFrame();
+    clickHeader(el, 0);
+    await nextFrame();
+    expect(unsorted.getColumnDef(0)?.sortState ?? '').toBe('');
+    expect(rowTexts(el)[0]).toContain('Row 2');
   });
 
   it('filterRow: renders filter inputs and typing dispatches "filterChanged" (since 1.1.114)', async () => {

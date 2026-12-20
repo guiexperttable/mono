@@ -126,8 +126,8 @@ const unsubscribe = tableApi.subscribe({ onMouseClicked: e => console.log("secon
   filtering). `getRowByIndex()` returns `any` (cast it); `undefined` outside the rows. Column by name:
   `tableApi.getColumnIndex("customer")`. Without a selection model a click still fires `onMouseClicked` and moves the
   focus frame – it only selects nothing.
-- A double click arrives as a click with `clickCount: 1`, then one with `clickCount: 2`. On a header cell a double click
-  sorts (sortable columns), on an editable body cell it opens the editor.
+- A double click arrives as a click with `clickCount: 1`, then one with `clickCount: 2`. On an editable body cell it
+  opens the editor. A **single click** on the header of a sortable column sorts (since 1.1.122, R9).
 - "Open this row" for mouse **and** keyboard: `listener.onCellActivated = evt => open(evt.row)` (since 1.1.115) – a
   double click and Enter on the focused cell report the same event (R20). Prefer it to `clickCount === 2`.
 - Since 1.1.108 a click is reported even if your code renders between `mousedown` and `mouseup` (live data).
@@ -353,10 +353,13 @@ const tableOptions: TableOptionsIf = {
   externalFilterFunction: (order: Order) => order.customer.toLowerCase().includes(search),
 };
 function onSearch(text: string) { search = text.toLowerCase(); tableApi.externalFilterChanged(); }
-tableApi.sortByColumn("total", "desc");                   // like a double click on the header
+tableApi.sortByColumn("total", "desc");                   // like a click on the header
 ```
 
-- The header sorts on **double click** (not single click). After changing data: `tableApi.reSort()`.
+- The header of a `sortable` column sorts on a **single click** (asc → desc → …; since 1.1.122, before: double click) and
+  shows a faint arrow on hover. `tableOptions.columnSortTrigger`: `"click"` (default) | `"doubleClick"` (as before) |
+  `"none"` (the mouse does not sort). Enter on the focused header cell and `sortByColumn()` always sort. After
+  changing data: `tableApi.reSort()`.
 - `externalFilterChanged()` filters all rows, clears the selection and scrolls to the top. For a built-in filter row,
   Excel-style value checklist and column chooser (since 1.1.114), see **R19**; both compose with AND. → instructions.md 6.2, 6.3, 6.28
 
@@ -652,7 +655,12 @@ Symptom → cause → fix.
 - **The wrong row is used after sorting/filtering** → `rowIndex` is the displayed index → `getRowByIndex(rowIndex)`,
   never `myRows[rowIndex]`.
 - **The wrong column** → row numbers/checkbox/group column shift indices → `tableApi.getColumnIndex(property)`.
-- **Single click on the header does not sort** → it sorts on double click → or `tableApi.sortByColumn(...)`.
+- **A click on the header sorts twice / flips asc → desc at once** → since 1.1.122 the header sorts on a single click
+  itself, and an own `mouseClicked` handler that calls `sortByColumn()` sorts on top (Angular and Vue report clicks
+  150 ms later; the other wrappers are protected: the table does not sort again if the handler did) → remove the
+  handler, or keep it and set `columnSortTrigger: "none"`.
+- **A click on the header does not sort** → the column needs `sortable: TrueFn`; before 1.1.122 it took a double click
+  (`columnSortTrigger: "doubleClick"` brings that back).
 - **Selection gone after filtering; view jumps to the top** → `externalFilterChanged()` does that by design → restore via
   the state API (`getState(["selection"])` / `applyState`) with `getRowId`.
 - **`repaint()` after adding rows shows nothing new / wrong scroll bar** → the row count changed → `repaintHard()`
@@ -719,6 +727,7 @@ Full answers: instructions.md section 6.26 (https://github.com/guiexperttable/mo
 - Clicks lost while the app renders (live tail, `repaint()`/`repaintHard()` between mousedown and mouseup): fixed in 1.1.108 – the table reports `mouseClicked` (and the double click) for the pressed cell itself, once, with the current index of that row object.
 - Rows that keep coming (log, stream, ticker of trades): `tableApi.appendRows(rows, { follow: "auto", maxRows })` (since 1.1.108) – in place, O(k), one render, filter/sort only for new rows, selection/focus stay; freeze = `follow: false`, jump to the end = `repaintHard({ py: Number.MAX_SAFE_INTEGER })`. Own AreaModel: `rowsAppended(count, { removedAtStart })`. Not `addRows()`.
 - Own drag out of the table (native drag in Tauri / Electron, files to the Finder): call `tableApi.releaseMouse()` right before the system takes the mouse – no `mouseup` will come (since 1.1.119; `tableApi.isMouseDown()` tells the state). The table also notices it by itself with the next mouse movement without the button, `pointercancel`, `dragstart` or window blur; a running column resize/move is cancelled (`type: "cancel"`), nothing is dropped, no click.
+- Sort on a double click again, or not by the mouse at all: `tableOptions.columnSortTrigger: "doubleClick"` (the behaviour up to 1.1.121) resp. `"none"` (your own click handler calls `tableApi.sortByColumn()`); the default since 1.1.122 is `"click"`. Enter on a header cell and `sortByColumn()` sort in every mode.
 - `repaint()` = values changed, same row count; `repaintHard()` = row count or heights changed; `updateCells()` = single cells.
 - Variable row heights: implement `getRowHeight(i)`; `getConstantRowHeight()` only if all rows are equally high. `defaultRowHeights` only applies to models the factory builds or whose `getRowHeight()` returns 0.
 - Save the column layout when the user resizes or moves a column: `onColumnResizeEnd` / `onColumnMoveEnd` (wrappers `columnResizeEnd`, `columnMoveEnd`, since 1.1.110) – once per drag, after the change; read `tableApi.getState(["columns"])` there. Lock a column: `ColumnDef.resizable: false`, `movable: false`. Double click on the column border fits the width (`columnAutoWidth`, `tableApi.autoResizeColumn(column)`).

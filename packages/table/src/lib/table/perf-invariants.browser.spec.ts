@@ -295,6 +295,20 @@ describe.each(DIRECTIONS)('performance invariants (%s)', direction => {
       expect(renders.count()).toBe(1);
     });
 
+    it('a click on a sortable header (columnSortTrigger "click", since 1.1.122): 1 sort run, 1 render', async () => {
+      const t = await mount(1_000, direction, {}, createModel(1_000, { sortable: true }));
+      const renders = countRenders(t.scope);
+      const sorts = countCalls(t.scope.tableModel, 'doSort');
+      await realMouse.moveTo(getCellDiv(t.host, 'header', 'center', 0, 2));
+      await realMouse.click();
+      await new Promise(resolve => setTimeout(resolve, 20)); // the click repaint is debounced
+      await nextFrame();
+      expect(t.scope.tableModel.getColumnDef(2)?.sortState).toBe('asc');
+      expect(sorts.count()).toBe(1);
+      expect(renders.count()).toBe(1);
+      sorts.stop();
+    });
+
     it('externalFilterChanged: the filter function runs exactly n times, 1 render', async () => {
       const n = 10_000;
       let calls = 0;

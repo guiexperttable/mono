@@ -92,6 +92,14 @@ export class MouseHandler {
   private pressAbort?: AbortController;
   /** `onMouseDragging` was reported for the current press – only then {@link releaseMouse} reports the end. */
   private dragReported = false;
+  /**
+   * The current press is no click any more: the mouse moved further than {@link clickMoveTolerance} from where it was
+   * pressed (also if it came back), or the press ended without a mouseup ({@link releaseMouse}). The click of this
+   * press does not sort a column (since 1.1.122). Reset by the next mousedown, and after the events of the mouseup.
+   */
+  private pressSpoiled = false;
+  /** Counts the presses (mousedown): a timer of an earlier press does not touch the state of the current one. */
+  private pressCount = 0;
 
   constructor(
     protected tableScope: TableScope
@@ -188,8 +196,16 @@ export class MouseHandler {
       this.applyCell(mouseTargetData, cell);
     }
     const geMouseEvent = cell ? this.createCellEvent(event, cell) : undefined;
+    // read BEFORE the click is reported: the listener of the app may render (the target is detached afterwards)
+    const sortColumn = this.getSortClickColumn(event, eventTarget, cell);
     if (secondClick) {
       this.reportedDoubleClick = { time: now, cellKey };
+    }
+    if (sortColumn >= 0) {
+      // a click on a header that sorts (columnSortTrigger "click", since 1.1.122) – also the second click of a
+      // double click: two clicks = two steps (asc, desc). The "dblclick" event that follows does not sort again.
+      this.reportAndSort(event, secondClick ? 2 : 1, geMouseEvent, eventTarget, sortColumn);
+      return;
     }
     if (secondClick && !this.isClickAction(mouseTargetData)) {
       // reported with clickCount 2 – focus and selection were handled by the first click; the "dblclick" event that
@@ -250,6 +266,58 @@ export class MouseHandler {
 
     this.publishGeMouseEvent(event, secondClick ? 2 : 1, geMouseEvent, eventTarget);
   };
+
+  /**
+   * The column a click sorts, or -1: `columnSortTrigger` is "click", left button without Shift/Ctrl/⌘/Alt, the press
+   * was no drag and was not lost, and the target is the header cell that sorts its column
+   * ({@link RenderScope.isSortHeaderCell}) – not its resize handle, the funnel of the filter menu, a group toggle
+   * or a button, link or input of an own header renderer.
+   */
+  private getSortClickColumn(event: MouseEvent, eventTarget: EventTarget | null, cell?: ClickCell): number {
+    const spoiled = this.pressSpoiled;
+    this.pressSpoiled = false; // it belonged to the press of this click
+    if (spoiled || this.tableScope.getColumnSortTrigger() !== 'click'
+      || event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+      return -1;
+    }
+    const target = eventTarget instanceof Element ? eventTarget : null;
+    let areaIdent: string | null | undefined;
+    let rowIdx: number;
+    let colIdx: number;
+    let action: string | null | undefined;
+    if (cell) {
+      ({ areaIdent, rowIdx, colIdx, action } = cell);
+    } else {
+      const cellElement = target?.closest('[data-col-index]');
+      if (!cellElement) {
+        return -1;
+      }
+      areaIdent = cellElement.closest('[data-area]')?.getAttribute('data-area');
+      rowIdx = Number(cellElement.closest('[data-row-index]')?.getAttribute('data-row-index') ?? -1);
+      colIdx = Number(cellElement.getAttribute('data-col-index'));
+      action = target?.closest('[data-ge-action]')?.getAttribute('data-ge-action');
+    }
+    if (areaIdent !== 'header' || (action && action !== 'drag-column') || this.isInteractiveCellElement(target)) {
+      return -1;
+    }
+    return this.tableScope.isSortHeaderCell(rowIdx, colIdx) ? colIdx : -1;
+  }
+
+  /**
+   * Reports a click on a header that sorts, then sorts the column – unless the listener of the app already sorted
+   * through {@link TableScope.sortByColumn} while the click was reported (its own click sorting), or destroyed the table.
+   */
+  private reportAndSort(event: MouseEvent, clickCount: number, geMouseEvent: GeMouseEvent | undefined,
+                        eventTarget: EventTarget | null, columnIndex: number) {
+    const sortRequests = this.tableScope.sortRequestCount;
+    this.publishGeMouseEvent(event, clickCount, geMouseEvent, eventTarget);
+    if (this.tableScope.isDestroyed() || this.tableScope.sortRequestCount !== sortRequests
+      || !this.tableScope.tableModel.isSortable(columnIndex)) {
+      return;
+    }
+    this.tableScope.clearSelection(); // like the double click before 1.1.122
+    this.tableScope.sortByColumn(columnIndex);
+  }
 
   /**
    * After the second click of a double click was reported: an app that renders in its click handler (it marks the
@@ -397,7 +465,9 @@ export class MouseHandler {
 
       if (area && areaIdent === "header") {
         const letters = (areaModel as { isColumnLetterRow?: (r: number) => boolean }).isColumnLetterRow?.(rowIdx);
-        if (this.tableScope.tableModel.isSortable(colIdx) && !letters) { // a column letter selects, it doesn't sort
+        // with columnSortTrigger "click" the two clicks of the double click sorted already, with "none" nothing does
+        if (this.tableScope.getColumnSortTrigger() === 'doubleClick'
+          && this.tableScope.tableModel.isSortable(colIdx) && !letters) { // a column letter selects, it doesn't sort
           this.tableScope.clearSelection();
           this.tableScope.onHeaderDblClicked(event, rowIdx, colIdx);
         }
@@ -519,6 +589,8 @@ export class MouseHandler {
       this.repaintAfterMouseUp = true;
     }
     this.pressedCell = pressedCell;
+    this.pressSpoiled = false; // a new press
+    this.pressCount++;
 
     if (start) {
       this.mouseEvent = evt;
@@ -626,6 +698,7 @@ export class MouseHandler {
     this.mouseDown = false;
     this.dragging = false;
     this.pressedCell = undefined;       // a lost mouseup is no click
+    this.pressSpoiled = true;           // … and a click the browser sends for it after all does not sort
     this.dragGeneration++;              // drag frames that did not run yet are outdated
     this.endPressListeners();
     this.tableScope.setDragging(false);
@@ -681,6 +754,12 @@ export class MouseHandler {
     }
     this.mouseEvent = evt;
     if (this.mouseDown) {
+      const down = this.startMouseEvent?.originalEvent;
+      if (down && !this.pressSpoiled) {
+        const dx = evt.clientX - down.clientX;
+        const dy = evt.clientY - down.clientY;
+        this.pressSpoiled = dx * dx + dy * dy > this.clickMoveTolerance * this.clickMoveTolerance;
+      }
       if (!this.dragging) {
         this.dragging = true;
         this.tableScope.setDragging(true);
@@ -704,6 +783,14 @@ export class MouseHandler {
     this.mouseEvent = evt;
     if (pressed && evt.button === 0) {
       this.checkLostClick(pressed, evt);
+    }
+    if (this.pressSpoiled) {
+      // "click" is dispatched in the same task as the mouseup (the report of a lost click runs in a timeout queued
+      // before this one): afterwards the press is history – a later element.click() is a click of its own
+      const press = this.pressCount;
+      setTimeout(() => {
+        if (press === this.pressCount) this.pressSpoiled = false;
+      }, 0);
     }
     if (this.repaintAfterMouseUp) {
       // deferred: "click" and "dblclick" of this mouseup are dispatched first

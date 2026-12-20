@@ -38,6 +38,7 @@ describe('TableOptions', () => {
 
   it('sorts asc → desc, without external filter, selection or focus model', () => {
     expect(o.sortOrder).toEqual(['asc', 'desc']);
+    expect(o.columnSortTrigger).toBe('click'); // since 1.1.122 (before: a double click sorted)
     expect(o.externalFilterFunction).toBeUndefined();
     expect(o.getSelectionModel).toBeUndefined();
     expect(o.getFocusModel).toBeUndefined();

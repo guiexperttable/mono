@@ -218,6 +218,29 @@ export function dblClickBodyCell(container: Element, rowIndex: number, columnInd
   }));
 }
 
+/**
+ * Three rows `{ id, name }` in the order 2, 0, 1 with two sortable columns (since 1.1.122: a click on a header sorts).
+ */
+export function createSortableModel(): TableModelIf {
+  return TableFactory.createTableModel({
+    rows: [{ id: 2, name: 'Row 2' }, { id: 0, name: 'Row 0' }, { id: 1, name: 'Row 1' }],
+    columnDefs: ['id', 'name'].map(p => ColumnDef.create({ property: p, headerLabel: p, sortable: TrueFn })),
+  });
+}
+
+/** A click (mousedown, mouseup, click) on the header cell of a column. */
+export function clickHeader(container: Element, columnIndex: number): void {
+  const cell = container.querySelector<HTMLElement>(`.ge-table-header-center .ge-table-col-div[data-col-index="${columnIndex}"]`);
+  if (!cell) throw new Error(`no header cell for column ${columnIndex}`);
+  const r = cell.getBoundingClientRect();
+  const init: MouseEventInit = {
+    bubbles: true, cancelable: true, button: 0, detail: 1, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
+  };
+  cell.dispatchEvent(new MouseEvent('mousedown', { ...init, buttons: 1 }));
+  cell.dispatchEvent(new MouseEvent('mouseup', init));
+  cell.dispatchEvent(new MouseEvent('click', init));
+}
+
 export function dblClickResizeHandle(container: Element, columnIndex: number): void {
   const handle = container.querySelector<HTMLElement>(`.ge-table-column-resize-handle[data-col-index="${columnIndex}"]`);
   if (!handle) throw new Error(`no resize handle for column ${columnIndex}`);

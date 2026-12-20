@@ -148,7 +148,7 @@ export class ColumnDef implements ColumnDefIf {
     bodyClasses?: string[]
     /** CSS classes of the footer cells. */
     footerClasses?: string[],
-    /** Sortable by double-click on the header, e.g. `TrueFn`. */
+    /** Sortable by a click on the header, e.g. `TrueFn` (see `TableOptionsIf.columnSortTrigger`). */
     sortable?: BooleanFunction,
     /** Show the sort icon (default: follows `sortable`). */
     sortIconVisible?: BooleanFunction,
@@ -156,7 +156,7 @@ export class ColumnDef implements ColumnDefIf {
     sortComparator?: ValueRowSortComparator,
     /** Initial sort icon (`"asc"`, `"desc"`); sort the rows with `tableModel.doSort()` to match. */
     sortState?: SortState,
-    /** Order of the sort states on repeated double-clicks. */
+    /** Order of the sort states on repeated clicks on the header. */
     sortStatesOrder?: SortState[],
     /** Cells can be edited, e.g. `TrueFn`. */
     editable?: BooleanFunction,

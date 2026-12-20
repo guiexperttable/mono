@@ -31,6 +31,7 @@ Represents the options for configuring a table.
 | externalFilterFunction           | Represents the external filter function used to filter table rows.                                |
 | sortedOptions                    | Represents a sorted options object.                                                              |
 | sortOrder                        | Represents the sort order of the columns.                                                        |
+| columnSortTrigger                | What sorts a column with the mouse: "click" (default), "doubleClick" or "none".                  |
 | autoRestoreOptions               | Represents auto restoration options.                                                             |
 | getEditRenderer                  | Retrieves the edit renderer for a specific action.                                                |
 | getSelectionModel                | Retrieves the selection model for a specific object.                                              |
@@ -75,6 +76,7 @@ Training: [TableOptions: behaviour and look](https://gui.expert/training/table-o
 - [columnFilterMenu](TableOptionsIf.md#columnfiltermenu)
 - [columnFilterTexts](TableOptionsIf.md#columnfiltertexts)
 - [columnResizeHandleWidthInPx](TableOptionsIf.md#columnresizehandlewidthinpx)
+- [columnSortTrigger](TableOptionsIf.md#columnsorttrigger)
 - [columnsDraggable](TableOptionsIf.md#columnsdraggable)
 - [columnsResizable](TableOptionsIf.md#columnsresizable)
 - [coverGridFill](TableOptionsIf.md#covergridfill)
@@ -100,6 +102,7 @@ Training: [TableOptions: behaviour and look](https://gui.expert/training/table-o
 - [hoverColumnVisible](TableOptionsIf.md#hovercolumnvisible)
 - [hoverRowVisible](TableOptionsIf.md#hoverrowvisible)
 - [initialState](TableOptionsIf.md#initialstate)
+- [keepCellsOnScroll](TableOptionsIf.md#keepcellsonscroll)
 - [masterDetail](TableOptionsIf.md#masterdetail)
 - [overflowX](TableOptionsIf.md#overflowx)
 - [overflowY](TableOptionsIf.md#overflowy)
@@ -130,7 +133,7 @@ The id of an element that describes the table, e.g. a hint below it (`aria-descr
 **`Example`**
 
 ```ts
-// <p id="orders-hint">Double click a header to sort.</p>
+// <p id="orders-hint">Click a header to sort.</p>
 const tableOptions: TableOptionsIf = { ...new TableOptions(), ariaDescribedBy: "orders-hint" };
 ```
 
@@ -140,7 +143,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), ariaDescribedBy: "
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:344](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L344)
+[src/lib/table/data/options/table-options.if.ts:368](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L368)
 
 ___
 
@@ -167,7 +170,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), ariaLabel: "Orders
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:321](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L321)
+[src/lib/table/data/options/table-options.if.ts:345](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L345)
 
 ___
 
@@ -191,7 +194,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), ariaLabelledBy: "o
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:333](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L333)
+[src/lib/table/data/options/table-options.if.ts:357](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L357)
 
 ___
 
@@ -221,7 +224,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:362](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L362)
+[src/lib/table/data/options/table-options.if.ts:386](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L386)
 
 ___
 
@@ -238,7 +241,7 @@ Remember sorting, scroll position and expanded tree nodes in `localStorage`. Off
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:277](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L277)
+[src/lib/table/data/options/table-options.if.ts:301](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L301)
 
 ___
 
@@ -266,7 +269,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), batchEdit: true };
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:531](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L531)
+[src/lib/table/data/options/table-options.if.ts:555](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L555)
 
 ___
 
@@ -298,7 +301,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:504](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L504)
+[src/lib/table/data/options/table-options.if.ts:528](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L528)
 
 ___
 
@@ -329,7 +332,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:465](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L465)
+[src/lib/table/data/options/table-options.if.ts:489](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L489)
 
 ___
 
@@ -356,7 +359,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:408](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L408)
+[src/lib/table/data/options/table-options.if.ts:432](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L432)
 
 ___
 
@@ -380,7 +383,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), columnFilter: { ca
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:666](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L666)
+[src/lib/table/data/options/table-options.if.ts:715](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L715)
 
 ___
 
@@ -405,7 +408,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), columnFilterMenu: 
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:654](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L654)
+[src/lib/table/data/options/table-options.if.ts:703](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L703)
 
 ___
 
@@ -430,7 +433,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:679](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L679)
+[src/lib/table/data/options/table-options.if.ts:728](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L728)
 
 ___
 
@@ -442,7 +445,41 @@ The width of the column resize handle in pixels.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:203](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L203)
+[src/lib/table/data/options/table-options.if.ts:205](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L205)
+
+___
+
+### columnSortTrigger
+
+• `Optional` **columnSortTrigger**: [`ColumnSortTrigger`](../modules.md#columnsorttrigger)
+
+What sorts a column with the mouse. Default `"click"` (since 1.1.122): a single click on the header of a
+sortable column ([ColumnDefIf.sortable](ColumnDefIf.md#sortable)) sorts it – left button, no Shift/Ctrl/⌘/Alt, no drag, on the
+lowest header cell of the column (not on the resize handle, the funnel of the filter menu or a group toggle).
+A header that sorts shows a faint arrow while the mouse is over it.
+
+- `"doubleClick"`: a double click sorts, a single click does nothing – the behaviour up to 1.1.121.
+- `"none"`: the mouse does not sort. Use it if your own click handler calls [TableApi.sortByColumn](../classes/TableApi.md#sortbycolumn)
+  and reports clicks with a delay (the Angular and Vue wrappers: `debounceMouseClickDelay`) – otherwise the
+  column is sorted twice per click.
+
+`onMouseClicked` is reported first; if its handler sorted through [TableApi.sortByColumn](../classes/TableApi.md#sortbycolumn), the table does
+not sort again. Enter on the focused header cell and `sortByColumn` sort in every mode.
+
+**`Example`**
+
+```ts
+// sort on a double click, as before 1.1.122
+const tableOptions: TableOptionsIf = { ...new TableOptions(), columnSortTrigger: "doubleClick" };
+```
+
+**`Since`**
+
+1.1.122
+
+#### Defined in
+
+[src/lib/table/data/options/table-options.if.ts:293](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L293)
 
 ___
 
@@ -456,7 +493,7 @@ a column stays in its area (fixed west, center, fixed east – since 1.1.110). E
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:197](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L197)
+[src/lib/table/data/options/table-options.if.ts:199](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L199)
 
 ___
 
@@ -470,7 +507,7 @@ content by a double click on it, [columnAutoWidth](TableOptionsIf.md#columnautow
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:189](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L189)
+[src/lib/table/data/options/table-options.if.ts:191](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L191)
 
 ___
 
@@ -508,7 +545,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:607](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L607)
+[src/lib/table/data/options/table-options.if.ts:631](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L631)
 
 ___
 
@@ -521,7 +558,7 @@ when it creates the area models – pass the options there as `tableOptions`, to
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:223](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L223)
+[src/lib/table/data/options/table-options.if.ts:225](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L225)
 
 ___
 
@@ -554,7 +591,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), direction: "rtl" }
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:568](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L568)
+[src/lib/table/data/options/table-options.if.ts:592](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L592)
 
 ___
 
@@ -585,7 +622,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:446](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L446)
+[src/lib/table/data/options/table-options.if.ts:470](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L470)
 
 ___
 
@@ -616,7 +653,7 @@ Training: [Filtering with a live search](https://gui.expert/training/filtering/)
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:260](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L260)
+[src/lib/table/data/options/table-options.if.ts:262](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L262)
 
 ___
 
@@ -650,7 +687,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:427](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L427)
+[src/lib/table/data/options/table-options.if.ts:451](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L451)
 
 ___
 
@@ -674,7 +711,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), filterRow: true };
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:641](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L641)
+[src/lib/table/data/options/table-options.if.ts:690](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L690)
 
 ___
 
@@ -686,7 +723,7 @@ Determines whether the fixed east separator border is visible.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:113](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L113)
+[src/lib/table/data/options/table-options.if.ts:115](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L115)
 
 ___
 
@@ -698,7 +735,7 @@ Indicates whether the fixed west separator border should be visible.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:119](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L119)
+[src/lib/table/data/options/table-options.if.ts:121](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L121)
 
 ___
 
@@ -726,7 +763,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), focusFrame: "never
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:584](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L584)
+[src/lib/table/data/options/table-options.if.ts:608](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L608)
 
 ___
 
@@ -738,7 +775,7 @@ Indicates whether the footer separator border is visible or not.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:107](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L107)
+[src/lib/table/data/options/table-options.if.ts:109](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L109)
 
 ___
 
@@ -750,7 +787,7 @@ Indicates whether a vertical separator should be displayed in the footer.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:217](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L217)
+[src/lib/table/data/options/table-options.if.ts:219](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L219)
 
 ___
 
@@ -767,7 +804,7 @@ Training: [Inline editing](https://gui.expert/training/inline-editing/)
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:285](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L285)
+[src/lib/table/data/options/table-options.if.ts:309](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L309)
 
 ___
 
@@ -779,7 +816,7 @@ Returns the focus model of the table. Default: every table creates its own [Focu
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:300](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L300)
+[src/lib/table/data/options/table-options.if.ts:324](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L324)
 
 ___
 
@@ -803,7 +840,7 @@ Training: [Select cells, rows and ranges](https://gui.expert/training/selection-
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:297](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L297)
+[src/lib/table/data/options/table-options.if.ts:321](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L321)
 
 ___
 
@@ -815,7 +852,7 @@ Icons of collapsible header groups ([AreaModelCellGroups](../classes/AreaModelCe
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:232](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L232)
+[src/lib/table/data/options/table-options.if.ts:234](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L234)
 
 ___
 
@@ -827,7 +864,7 @@ Indicates whether the header separator border is visible.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:101](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L101)
+[src/lib/table/data/options/table-options.if.ts:103](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L103)
 
 ___
 
@@ -839,7 +876,7 @@ Reserved – currently not evaluated (tree tables always show the expand-all / c
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:226](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L226)
+[src/lib/table/data/options/table-options.if.ts:228](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L228)
 
 ___
 
@@ -855,7 +892,7 @@ Represents whether a vertical separator should be displayed in a header.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:211](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L211)
+[src/lib/table/data/options/table-options.if.ts:213](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L213)
 
 ___
 
@@ -867,7 +904,7 @@ Represents the visibility of the horizontal border.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:131](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L131)
+[src/lib/table/data/options/table-options.if.ts:133](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L133)
 
 ___
 
@@ -880,7 +917,7 @@ If true, the column get the hover background color while the mouse is over the c
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:181](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L181)
+[src/lib/table/data/options/table-options.if.ts:183](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L183)
 
 ___
 
@@ -893,7 +930,7 @@ If true, the row get the hover background color while the mouse is over the row.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:174](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L174)
+[src/lib/table/data/options/table-options.if.ts:176](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L176)
 
 ___
 
@@ -922,7 +959,44 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), initialState: save
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:621](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L621)
+[src/lib/table/data/options/table-options.if.ts:670](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L670)
+
+___
+
+### keepCellsOnScroll
+
+• `Optional` **keepCellsOnScroll**: `boolean`
+
+Rows that stay visible keep their cells (default `true`, since 1.1.120): a scroll step builds only the rows that
+come into view – the others keep their row element **with** its cells, only its position changes. The same for a
+change of selection or focus (a click, an arrow key): only the rows whose selection or focus changed are built.
+A cell renderer therefore runs **once when its row comes into view** (and with every `repaint()`,
+`updateCells()`, sorting, filter … as before), its cleanup function once when the row leaves the view or is built
+again. An `<img>`, `<canvas>`, `<video>`, `<input>` or framework component in a cell is not created again while
+its row is visible: no reloading images, focus and caret stay.
+
+Before 1.1.120 every render pass – also every scroll step – emptied the table and built every visible cell again.
+Consequence of the new default: data you change **without telling the table** (no `repaint()`, no
+`updateCells()`) no longer shows up with the next scroll step or click, but when the row is built again.
+`false` brings back the old behaviour (every pass builds every cell).
+
+Horizontal scrolling builds the cells of the scrollable columns as before (the fixed columns stay); a body with
+col-/rowspans is always built completely.
+
+**`Example`**
+
+```ts
+// a renderer that must run for every scroll step (rare): switch it off
+const tableOptions: TableOptionsIf = { ...new TableOptions(), keepCellsOnScroll: false };
+```
+
+**`Since`**
+
+1.1.120
+
+#### Defined in
+
+[src/lib/table/data/options/table-options.if.ts:656](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L656)
 
 ___
 
@@ -956,7 +1030,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:550](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L550)
+[src/lib/table/data/options/table-options.if.ts:574](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L574)
 
 ___
 
@@ -975,7 +1049,7 @@ scroll, the table lays out without the bars):
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:143](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L143)
+[src/lib/table/data/options/table-options.if.ts:145](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L145)
 
 ___
 
@@ -994,7 +1068,7 @@ scroll, the table lays out without the bars):
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:154](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L154)
+[src/lib/table/data/options/table-options.if.ts:156](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L156)
 
 ___
 
@@ -1025,7 +1099,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:378](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L378)
+[src/lib/table/data/options/table-options.if.ts:402](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L402)
 
 ___
 
@@ -1037,7 +1111,7 @@ The delay in milliseconds used for debouncing the resize event.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:94](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L94)
+[src/lib/table/data/options/table-options.if.ts:96](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L96)
 
 ___
 
@@ -1067,7 +1141,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:393](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L393)
+[src/lib/table/data/options/table-options.if.ts:417](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L417)
 
 ___
 
@@ -1080,7 +1154,7 @@ Default: [WindowsShortcutActionIdMapping](../classes/WindowsShortcutActionIdMapp
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:306](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L306)
+[src/lib/table/data/options/table-options.if.ts:330](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L330)
 
 ___
 
@@ -1092,7 +1166,7 @@ Switch off all keyboard shortcuts of the table (copy, select all, navigation, F2
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:309](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L309)
+[src/lib/table/data/options/table-options.if.ts:333](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L333)
 
 ___
 
@@ -1110,7 +1184,7 @@ Training: [Tree table with checkboxes](https://gui.expert/training/tree-table/)
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:241](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L241)
+[src/lib/table/data/options/table-options.if.ts:243](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L243)
 
 ___
 
@@ -1118,12 +1192,12 @@ ___
 
 • **sortOrder**: [`SortState`](../modules.md#sortstate)[]
 
-The order of the sort states on repeated double-clicks on a header, default `["asc", "desc"]`.
+The order of the sort states on repeated clicks on a header, default `["asc", "desc"]`.
 Add `""` to get "unsorted" as third state. Per column: [ColumnDefIf.sortStatesOrder](ColumnDefIf.md#sortstatesorder).
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:269](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L269)
+[src/lib/table/data/options/table-options.if.ts:271](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L271)
 
 ___
 
@@ -1135,7 +1209,7 @@ The sort icons shown in sortable header cells.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:263](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L263)
+[src/lib/table/data/options/table-options.if.ts:265](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L265)
 
 ___
 
@@ -1161,7 +1235,7 @@ const tableOptions: TableOptionsIf = { ...new TableOptions(), spreadsheet: true 
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:518](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L518)
+[src/lib/table/data/options/table-options.if.ts:542](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L542)
 
 ___
 
@@ -1178,7 +1252,7 @@ Delay in ms between the last change of the state (resize, sort, scroll …) and
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:629](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L629)
+[src/lib/table/data/options/table-options.if.ts:678](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L678)
 
 ___
 
@@ -1190,7 +1264,7 @@ Specifies whether the bottom border of a table is visible.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:167](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L167)
+[src/lib/table/data/options/table-options.if.ts:169](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L169)
 
 ___
 
@@ -1202,7 +1276,7 @@ Indicates whether the top border of a table is visible or hidden.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:161](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L161)
+[src/lib/table/data/options/table-options.if.ts:163](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L163)
 
 ___
 
@@ -1214,7 +1288,7 @@ Icons and behaviour of tree tables (arrows, indentation). See [TreeOptionsIf](Tr
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:229](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L229)
+[src/lib/table/data/options/table-options.if.ts:231](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L231)
 
 ___
 
@@ -1245,7 +1319,7 @@ const tableOptions: TableOptionsIf = {
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:484](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L484)
+[src/lib/table/data/options/table-options.if.ts:508](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L508)
 
 ___
 
@@ -1257,4 +1331,4 @@ Indicates whether the vertical border is visible.
 
 #### Defined in
 
-[src/lib/table/data/options/table-options.if.ts:125](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L125)
+[src/lib/table/data/options/table-options.if.ts:127](https://github.com/guiexperttable/mono/blob/main/packages/table/src/lib/table/data/options/table-options.if.ts#L127)

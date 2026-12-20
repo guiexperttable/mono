@@ -231,7 +231,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     slug: "sorting", no: 20, part: "data", episode: 20, minutes: 6,
-    title: "Sorting: double-click and own comparators", nav: "Sorting",
+    title: "Sorting: a click on the header and own comparators", nav: "Sorting",
     lead: "Locale-aware names, a workflow order for status – and sorting from your own button.",
     learn: ["make columns sortable", "write a sortComparator", "sort from code with sortByColumn() and sort()"],
     api: ["ColumnDefIf.sortable", "ColumnDefIf.sortComparator", "ColumnDefIf.sortState", "SortItem",

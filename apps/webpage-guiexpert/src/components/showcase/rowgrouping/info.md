@@ -29,7 +29,7 @@ select.addEventListener("change", () => tableApi.setRowGroupBy(select.value.spli
 ```
 
 - The group column is fixed on the left; the grouped columns are hidden (their values are in the group labels).
-- A double click on *Total* sorts the groups by their sum and the orders inside each group by their total.
+- A click on *Total* sorts the groups by their sum and the orders inside each group by their total.
 - The average of a country is the average of all its orders – not the average of the city averages.
 - A filter (`externalFilterFunction`) gets the orders; groups, counts and sums follow it.
 

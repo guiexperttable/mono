@@ -535,7 +535,7 @@ ___
 
 • `Optional` **sortStatesOrder**: [`SortState`](../modules.md#sortstate)[]
 
-Order of the sort states on repeated double-clicks. Default: `TableOptions.sortOrder` (`["asc", "desc"]`).
+Order of the sort states on repeated clicks on the header. Default: `TableOptions.sortOrder` (`["asc", "desc"]`).
 
 #### Inherited from
 
@@ -551,7 +551,8 @@ ___
 
 • `Optional` **sortable**: [`BooleanFunction`](../modules.md#booleanfunction)
 
-The column can be sorted by a double-click on its header (e.g. `TrueFn`).
+The column can be sorted by a click on its header (e.g. `TrueFn`) – a double click or not by the mouse at all
+with [TableOptionsIf.columnSortTrigger](../interfaces/TableOptionsIf.md#columnsorttrigger).
 
 #### Inherited from
 
@@ -720,8 +721,8 @@ fill [ColumnDefIf.rendererMap](../interfaces/ColumnDefIf.md#renderermap) and [Co
 | `param.sortComparator?` | [`ValueRowSortComparator`](../modules.md#valuerowsortcomparator) | Own comparison of two cell values. |
 | `param.sortIconVisible?` | [`BooleanFunction`](../modules.md#booleanfunction) | Show the sort icon (default: follows `sortable`). |
 | `param.sortState?` | [`SortState`](../modules.md#sortstate) | Initial sort icon (`"asc"`, `"desc"`); sort the rows with `tableModel.doSort()` to match. |
-| `param.sortStatesOrder?` | [`SortState`](../modules.md#sortstate)[] | Order of the sort states on repeated double-clicks. |
-| `param.sortable?` | [`BooleanFunction`](../modules.md#booleanfunction) | Sortable by double-click on the header, e.g. `TrueFn`. |
+| `param.sortStatesOrder?` | [`SortState`](../modules.md#sortstate)[] | Order of the sort states on repeated clicks on the header. |
+| `param.sortable?` | [`BooleanFunction`](../modules.md#booleanfunction) | Sortable by a click on the header, e.g. `TrueFn` (see `TableOptionsIf.columnSortTrigger`). |
 | `param.validate?` | [`CellValidator`](../modules.md#cellvalidator) | Checks edited values: a message for an invalid value (since 1.1.96). |
 | `param.valueGetter?` | [`ValueGetter`](../modules.md#valuegetter) | A calculated column: `(row, context) => value` (since 1.1.95). |
 | `param.valueSetter?` | [`ValueSetter`](../modules.md#valuesetter) | Makes a calculated column editable (since 1.1.95). |

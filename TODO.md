@@ -503,6 +503,10 @@ gemeinsame Regeln: `prompts/000-arbeitsweise.md`.
       (`flatMap`) und `rowgroup/row-group-internals.ts:121` (`Symbol.description`) – nicht fatal (Build-Exit 0), aber
       Rauschen; `lib` der Preact-tsconfig anheben oder die Stelle ohne `flatMap` schreiben (gefunden bei 002).
 
+- [ ] **Nach dem Release 1.1.122 (Prompt 030)**: `apps/angular-table-demo` – Demo `sorting/headerdblclick` (Route
+      `/demo/headerdblclick`, Kachel „Header Dblclick“) sortiert mit den neuen Paketen schon per Klick: Demo und Text
+      in `apps/angular-table-demo/instructions.md` auf Klick umstellen (bzw. `columnSortTrigger: "doubleClick"` zeigen);
+      Demos, die in `(mouseClicked)` selbst `sortByColumn` rufen, bekommen `columnSortTrigger: "none"`.
 - [ ] **Angular-Demo an lokale Builds koppeln**: `apps/angular-table-demo` nutzt noch npm
       (seit 04.11.2026 `@guiexpert/angular-table@^17.1.105`, `@guiexpert/table@^1.1.105`, `demo-table-models@^1.1.105`;
       im Lockfile nur diese drei Einträge angehoben – `pnpm i` löst dabei zusätzlich `debug` neu auf
@@ -1159,6 +1163,23 @@ Zeilen/s). Umgesetzt mit Prompt `prompts/017-ein-render-je-update-und-scrollhoeh
       (5) kein Ereignis „Spalten-Ziehen beendet“.
 
 ## Für die Release-Notes (nächstes Release) – Verhaltensänderungen
+
+- **1.1.122**, Core (Prompt 030, Rückmeldung eines externen Testers):
+  - **Breaking-ish: column headers sort on a single click; `columnSortTrigger: "doubleClick"` restores the old
+    behaviour, `"none"` leaves sorting to your own click handler.** Im Einzelnen: ein einfacher Klick (linke Taste,
+    ohne Strg/⌘/Shift/Alt, kein Ziehen) auf die unterste Kopfzelle einer Spalte mit `sortable` sortiert – nicht auf
+    Griff, Trichter, Gruppen-Schalter, Buchstabenzeile, „#“-Ecke oder einen Button eines Kopf-Renderers. Ein
+    Doppelklick sind zwei Schritte (asc, dann desc). Enter auf der Kopfzelle und `sortByColumn()` unverändert.
+  - **Apps mit eigenem Klick-Sortieren** (`mouseClicked` → `tableApi.sortByColumn(...)`): `onMouseClicked` wird zuerst
+    gemeldet; hat der Handler sortiert, sortiert die Tabelle nicht noch einmal (React, Preact, Solid, Svelte, Web
+    Component, Plain TS). **Angular und Vue** melden Klicks verzögert (`debounceMouseClickDelay`, 150 ms) – dort
+    sortiert die Spalte doppelt: Handler entfernen oder `columnSortTrigger: "none"`.
+  - **Neu: Hover-Hinweis** – ein blasser Pfeil in sortierbaren, unsortierten Kopfzellen, solange die Maus darüber ist
+    (`ge-table-sort-hint-div`, `--ge-table-sort-hint-opacity`; kein Platzbedarf, kein Layout-Wechsel), und
+    `cursor: pointer` auf Kopfzellen, die ein Klick sortiert (`ge-table-header-sort-click`).
+  - Der Klick auf den Kopf leert die Auswahl (wie bisher der Doppelklick). Das `click`-Ereignis wird nicht angehalten.
+  - **Für Tests mit synthetischen Ereignissen**: ein `click` auf einen sortierbaren Kopf sortiert jetzt; ein bloßes
+    `dblclick` nicht mehr (nur mit `columnSortTrigger: "doubleClick"`).
 
 - **1.1.120**, Core (Prompt 029, gefunden in keyframe-notes):
   - **Neu: Zellen sichtbarer Zeilen bleiben erhalten** (`tableOptions.keepCellsOnScroll`, Vorgabe `true`). Ein

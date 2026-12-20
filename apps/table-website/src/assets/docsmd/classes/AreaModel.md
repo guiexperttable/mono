@@ -220,7 +220,7 @@ ___
 ▸ **doSort**(`_sortItems`): `boolean`
 
 Sorts the rows in this area based on the provided sort items.
-Called when the user double-clicks a sortable column header (and by [TableApi.sortByColumn](TableApi.md#sortbycolumn)).
+Called when the user clicks a sortable column header (and by [TableApi.sortByColumn](TableApi.md#sortbycolumn)).
 The base implementation returns false (no sorting performed) and should be
 overridden by subclasses that hold their rows themselves.
 

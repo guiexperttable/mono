@@ -8,6 +8,8 @@ import { EleScope } from './ele-scope';
 import { TableModelIf } from './data/tablemodel/table-model.if';
 import { AddColumnDivPara, ConvenienceDomService } from './service/convenience-dom.service';
 import { TableOptionsIf } from './data/options/table-options.if';
+import type { ColumnSortTrigger } from './data/options/column-sort-trigger.type';
+import type { SortState } from './data/common/sort-state.type';
 import { CellRange } from './data/common/cell-range';
 import { RendererCleanupFnType } from './renderer/renderer-cleanup-fn.type';
 import { AreaIdent } from './data/tablemodel/area-ident.type';
@@ -2492,6 +2494,41 @@ export class RenderScope extends EleScope {
   }
 
   /**
+   * What sorts a column with the mouse ({@link TableOptionsIf.columnSortTrigger}); options without the member
+   * (an own object) sort on a click.
+   *
+   * @returns {ColumnSortTrigger} "click", "doubleClick" or "none"
+   * @since 1.1.122
+   */
+  getColumnSortTrigger(): ColumnSortTrigger {
+    return this.tableOptions.columnSortTrigger ?? 'click';
+  }
+
+  /**
+   * True if a header cell is the one that sorts its column: the lowest header cell of a sortable column
+   * ({@link ColumnDefIf.sortable}) – not a group cell over several columns and not a column letter of a spreadsheet.
+   * The same cell carries `aria-sort`, takes Enter, shows the hover hint and (with `columnSortTrigger: "click"`)
+   * sorts on a click.
+   *
+   * @param {number} rowIndex - row index in the header
+   * @param {number} columnIndex - model column index
+   * @returns {boolean} true if the cell sorts the column
+   * @since 1.1.122
+   */
+  isSortHeaderCell(rowIndex: number, columnIndex: number): boolean {
+    if (rowIndex < 0 || columnIndex < 0 || !this.tableModel.isSortable(columnIndex)) {
+      return false;
+    }
+    const header = this.tableModel.getAreaModel('header');
+    const rowspan = Math.max(1, header.getRowspanAt(rowIndex, columnIndex) || 1);
+    const colspan = Math.max(1, header.getColspanAt(rowIndex, columnIndex) || 1);
+    if (colspan !== 1 || rowIndex + rowspan < header.getRowCount()) {
+      return false;
+    }
+    return !(header as { isColumnLetterRow?: (r: number) => boolean }).isColumnLetterRow?.(rowIndex);
+  }
+
+  /**
    * `role`, `aria-colindex`, spans and `aria-sort` of a cell.
    *
    * @returns {[number, number]} rowspan and colspan of the cell (≥ 1)
@@ -3139,9 +3176,20 @@ export class RenderScope extends EleScope {
     }
 
     let sortState = undefined;
+    let sortHint: SortState | undefined = undefined;
+    let sortClick = false;
     if (areaIdent === 'header') {
-      if (!columnDef?.sortIconVisible || columnDef?.sortIconVisible()) {
+      const iconVisible = !columnDef?.sortIconVisible || columnDef?.sortIconVisible();
+      if (iconVisible) {
         sortState = columnDef?.sortState;
+      }
+      // the header sorts with the mouse (since 1.1.122): a pointer cursor, and a hint while it is unsorted
+      const trigger = this.getColumnSortTrigger();
+      if (trigger !== 'none' && this.isSortHeaderCell(rowIndex, index)) {
+        sortClick = trigger === 'click';
+        if (iconVisible && !columnDef?.sortState) {
+          sortHint = (columnDef?.sortStatesOrder ?? this.tableOptions.sortOrder)?.[0];
+        }
       }
     }
 
@@ -3170,9 +3218,13 @@ export class RenderScope extends EleScope {
         tableOptions: this.tableOptions,
         checkedType,
         sortState,
+        sortHint,
         checkboxAriaLabel,
         firstDataColumnIndex
       });
+    if (sortClick) {
+      this.dom.addClass('ge-table-header-sort-click', cell);
+    }
     const [rowspan, colspan] = this.applyCellAria(cell, areaIdent, areaModel, rowIndex, index);
 
     const tooltip = pending?.error || areaModel.getTooltipAt(rowIndex, index);

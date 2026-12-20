@@ -26,7 +26,7 @@ import { SortState } from "../data/common/sort-state.type";
 export interface AriaTextsIf {
 
   /**
-   * Announced after a column was sorted (header double click, Enter on a header cell, {@link TableApi.sortByColumn}).
+   * Announced after a column was sorted (a click on the header, Enter on a header cell, {@link TableApi.sortByColumn}).
    *
    * @param {string} columnLabel - the header label of the column
    * @param {SortState} sortState - the new sort state, `""` = unsorted

@@ -418,7 +418,24 @@ LicenseManager.getInstance().setLicenseKey(key); // optional, setzt nur ein <met
   (RowLayout-Präfixsummen + Span-Suche); Unterklassen, die `getRowHeight` bzw. `getColspanAt`/`getRowspanAt`
   überschreiben, behalten das alte Verhalten (Vergleich mit dem Prototyp). Specs `cover-grid/cover-grid-fill(.browser).spec.ts`,
   `cover-grid-scroll-bar.scrollbars.browser.spec.ts` (erstes Layout mit Balken, mit und ohne Option; Pendeln), Invariante in `perf-invariants`, Szenario in `perf/cover-grid.perf.ts`.
-- Sortierung: Header-Klick, `ColumnDef.sortable/sortComparator`, `api.sort(fn)`, `api.reSort()`.
+- Sortierung: `ColumnDef.sortable/sortComparator`, `api.sortByColumn()`, `api.sort(fn)`, `api.reSort()`. **Maus (seit
+  1.1.122, Prompt 030)**: `tableOptions.columnSortTrigger` `"click"` (Vorgabe – ein einfacher Klick sortiert, vorher
+  Doppelklick) | `"doubleClick"` (bit-gleich zu 1.1.121: `handleDblClick` → `onHeaderDblClicked`) | `"none"`; Enter auf
+  der Kopfzelle und `sortByColumn` sortieren immer. **Eine** Bedingung `RenderScope.isSortHeaderCell(row, col)`
+  (unterste Kopfzelle, `colspan` 1, `sortable()`, keine Buchstabenzeile) für Klick, Hinweis und Cursor.
+  `MouseHandler.getSortClickColumn` (vor dem Melden gelesen): linke Taste ohne Strg/⌘/Shift/Alt, Aktion leer oder
+  `drag-column` (nicht Griff, Trichter, Gruppen-Schalter), kein Button/Input eines Kopf-Renderers, Druck nicht
+  „verdorben“ (`pressSpoiled`: Maus war > `clickMoveTolerance` vom Druckpunkt entfernt – auch wenn sie zurückkam –
+  oder `releaseMouse()`; gelöscht beim nächsten `mousedown`, beim Klick, sonst per `setTimeout 0` nach `mouseup`).
+  `reportAndSort`: erst `onMouseClicked` melden, dann `clearSelection()` + `sortByColumn` – nur wenn währenddessen
+  kein `sortByColumn` lief (`TableScope.sortRequestCount`: Apps mit eigenem Klick-Sortieren sortieren nicht doppelt;
+  Angular/Vue melden verzögert → dort `"none"`). Der zweite Klick eines Doppelklicks sortiert weiter (asc, desc), das
+  `dblclick`-Ereignis nicht; der Klick wird **nicht** angehalten (`stopPropagation` nur am alten `dblclick`).
+  Hover-Hinweis `ge-table-sort-hint-div` (`ConvenienceDomService.addSortHint`, `aria-hidden`, `pointer-events: none`,
+  nur unsortiert + `sortIconVisible` + Modus ≠ `"none"`; Symbol des ersten Zustands aus `sortStatesOrder ?? sortOrder`;
+  absolut, deckt beim Hover das Label-Ende mit dem Kopf-Hintergrund, `--ge-table-sort-hint-opacity`), Klasse
+  `ge-table-header-sort-click` = `cursor: pointer` (nur `"click"`). **Synthetische Kopf-Klicks in Specs sortieren** –
+  wer das alte Verhalten prüft, setzt `columnSortTrigger: "doubleClick"`. Specs `column-sort-trigger(.realmouse).browser.spec.ts`.
 - Filter: **extern** – `tableOptions.externalFilterFunction = (row) => boolean`, danach `api.externalFilterChanged()`.
   Baum (`AreaModelTree`): eine Pipeline alle Zeilen → sichtbar (Eltern aufgeklappt) → Filter; das Prädikat bekommt die
   `TreeRow`, prüft alle Knoten (auch zugeklappte), Vorfahren von Treffern bleiben sichtbar.
@@ -827,7 +844,7 @@ seit 1.1.91 `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `ariaTexts`, seit 
 `stateChangedDebounceDelay`, seit 1.1.95 `rowDragOptions`, seit 1.1.96 `fillHandle`, `batchEdit`, seit 1.1.97 `masterDetail`,
 seit 1.1.98 `direction`, seit 1.1.99 `editing`, `clipboard`, `undo`, `cellFormulas`, `spreadsheet`, seit 1.1.110
 `columnAutoWidth`, seit 1.1.114 `filterRow`, `columnFilterMenu`, `columnFilter`, `columnFilterTexts`, seit 1.1.115
-`focusFrame`, seit 1.1.117 `coverGridFill`, seit 1.1.120 `keepCellsOnScroll`.
+`focusFrame`, seit 1.1.117 `coverGridFill`, seit 1.1.120 `keepCellsOnScroll`, seit 1.1.122 `columnSortTrigger`.
 Muster: `const opts = { ...new TableOptions(), hoverColumnVisible: false, ... }`.
 
 ---

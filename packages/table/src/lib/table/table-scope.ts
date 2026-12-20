@@ -3231,7 +3231,8 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   onMouseClicked(evt: GeMouseEvent, previousEvt: GeMouseEvent | undefined): boolean {
     this.headerFocus = undefined; // the mouse sets the (body) focus
     if (evt.clickCount > 1) {
-      // a double click: the first click did focus and selection, the dblclick handler sorts/edits/toggles
+      // a double click: the first click did focus and selection, the dblclick handler edits/toggles (and sorts with
+      // columnSortTrigger "doubleClick"; with "click" the mouse handler sorts after this report)
       // (resetting the editor here would close the editor the double click just opened)
       return false;
     }
@@ -3598,7 +3599,15 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   }
 
   /**
-   * Handle the double click event on the table header.
+   * Counts the calls of {@link sortByColumn}. The mouse handler compares it around the report of a header click:
+   * an app that sorts in its own `onMouseClicked` handler is not sorted a second time (since 1.1.122).
+   */
+  sortRequestCount = 0;
+
+  /**
+   * Handle the double click event on the table header: sorts the column. Called by the mouse handler only with
+   * `columnSortTrigger: "doubleClick"` – the default since 1.1.122 is a single click
+   * ({@link TableOptionsIf.columnSortTrigger}), which sorts through {@link sortByColumn}.
    *
    * @param {MouseEvent} event - The mouse event that triggered the double click.
    * @param {number} _rowIdx - The row index of the header.
@@ -3616,7 +3625,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
   }
 
   /**
-   * Sorts the body by one column – the same as a double click on its header (header icon, filter and
+   * Sorts the body by one column – the same as a click on its header (header icon, filter and
    * auto-restore included). Without `sortState` the next state of the column's sort order is used
    * (asc → desc → asc …).
    *
@@ -3625,6 +3634,7 @@ export class TableScope extends RenderScope implements OnActionTriggeredIf, Even
    * @returns {boolean} false if the column does not exist
    */
   sortByColumn(column: number | string, sortState?: SortState): boolean {
+    this.sortRequestCount++;
     const colIdx = typeof column === "number"
       ? column
       : (this.tableModel.getColumnDefs() ?? []).findIndex(cd => cd.property === column);

@@ -1379,7 +1379,7 @@ ___
 
 ▸ **sorted**(`columnLabel`, `sortState`): `string`
 
-Announced after a column was sorted (header double click, Enter on a header cell, [TableApi.sortByColumn](../classes/TableApi.md#sortbycolumn)).
+Announced after a column was sorted (a click on the header, Enter on a header cell, [TableApi.sortByColumn](../classes/TableApi.md#sortbycolumn)).
 
 #### Parameters
 

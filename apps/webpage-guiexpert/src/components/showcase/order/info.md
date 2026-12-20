@@ -7,7 +7,7 @@ In this example, we demonstrate how to assemble a table from a list of business 
 The row height of header and body is set to 24px. 
 The table can be filtered in realtime by an input field.
 The user can change the column widths by dragging a column separator, which will be visible by a mouse over (in the table header).
-A double click on a header will trigger a quick table sort.
+A click on a header sorts the table.
 In this demo we also configured a multi table row selection. 
 
 The creation of the demo TableModel code can be found at [createOrderModelAndOptions()](https://github.com/guiexperttable/mono/blob/main/packages/demo-table-models/src/lib/createOrderModel.ts).

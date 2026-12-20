@@ -37,7 +37,7 @@ select.addEventListener("change", () => tableApi.setPivotConfig({ columnFields: 
 - The group column is fixed on the left, the total columns on the right.
 - Every subtotal and total is computed from the orders (aggregation states are merged) – an average of a country is
   the average of its orders, never the average of the city averages.
-- A combination without orders stays empty (not 0); a double click on a header sorts the rows by that column.
+- A combination without orders stays empty (not 0); a click on a header sorts the rows by that column.
 - A filter (`externalFilterFunction`) gets the orders and works before the aggregation; all cells and totals follow.
 
 Training chapter: [Pivot tables](/training/pivot-tables/).

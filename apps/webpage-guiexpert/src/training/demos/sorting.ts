@@ -1,4 +1,4 @@
-// Chapter 20 – sorting: double-click on a header, own comparators, sorting from code.
+// Chapter 20 – sorting: a click on a header, own comparators, sorting from code.
 // #region columns
 import { ColumnDef, TrueFn, px110, px120, px180 } from "@guiexpert/table";
 import type { Order } from "./shared/orders";
@@ -51,7 +51,7 @@ export default function (ctx: DemoContext) {
   const tableApi = scope.getApi();
 
   // #region api
-  // like a double-click on the header: icon included, without a direction it toggles
+  // like a click on the header: icon included, without a direction it toggles
   ctx.button("sort by status", () => tableApi.sortByColumn("status")); // @show: statusButton.onclick = () => tableApi.sortByColumn("status");
   ctx.button("total ↓", () => tableApi.sortByColumn("total", "desc")); // @show: totalButton.onclick = () => tableApi.sortByColumn("total", "desc");
 
@@ -62,6 +62,6 @@ export default function (ctx: DemoContext) {
     ctx.info(`${fmt(orders.length)} rows sorted in ${Math.round(performance.now() - t0)} ms`); // @hide
   });
   // #endregion api
-  ctx.info("double-click a header: asc → desc → asc …");
+  ctx.info("click a header: asc → desc → asc …");
   return () => scope.destroy();
 }

@@ -55,6 +55,6 @@ export default function (ctx: DemoContext) {
     await downloadAll(api);
     ctx.info(`orders-all.xlsx · ${fmt(orders.length)} rows · ${since(t0)} ms`);
   });
-  ctx.info("filter, sort (double-click a header), then export");
+  ctx.info("filter, sort (click a header), then export");
   return () => scope.destroy();
 }

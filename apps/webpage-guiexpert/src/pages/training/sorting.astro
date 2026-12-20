@@ -8,12 +8,22 @@ import Callout from "../../components/training/Callout.astro";
 ---
 <TrainingLayout slug="sorting">
 
-  <h2 id="dblclick">Double-click on the header</h2>
+  <a id="dblclick"></a>
+  <h2 id="click">A click on the header</h2>
   <p>
-    A column with <ApiLink name="ColumnDefIf.sortable" label="sortable" /> sorts on a <strong>double-click</strong> on its header:
-    ascending → descending → ascending … Without a comparator, values are compared with <code>&lt;</code> / <code>&gt;</code> –
+    A column with <ApiLink name="ColumnDefIf.sortable" label="sortable" /> sorts on a <strong>click</strong> on its header:
+    ascending → descending → ascending … While the mouse is over an unsorted header, a faint arrow shows what the click
+    will do. Without a comparator, values are compared with <code>&lt;</code> / <code>&gt;</code> –
     fine for numbers and ISO dates, not for names or workflow states.
   </p>
+  <Callout type="version">
+    <p>
+      Up to 1.1.121 the header sorted on a <strong>double-click</strong>. Since 1.1.122 a single click sorts;
+      <ApiLink name="TableOptionsIf.columnSortTrigger" label="columnSortTrigger" /><code>: "doubleClick"</code> brings the old
+      behaviour back, <code>"none"</code> leaves sorting to your own click handler. A click with Shift, Ctrl/⌘ or Alt, a drag
+      of the header and a click on the resize handle never sort.
+    </p>
+  </Callout>
 
   <h2 id="comparator">Own comparators</h2>
   <Snippet file="demos/sorting.ts" region="columns" title="src/model/order-columns.ts" />
@@ -34,14 +44,14 @@ import Callout from "../../components/training/Callout.astro";
   <h2 id="code">Sorting from code</h2>
   <Snippet file="demos/sorting.ts" region="api" />
   <ul>
-    <li><ApiLink name="TableApi.sortByColumn" /> – exactly like a double-click: by property name or column index, with the header
+    <li><ApiLink name="TableApi.sortByColumn" /> – exactly like a click on the header: by property name or column index, with the header
       icon. Without a direction it toggles; <code>sortByColumn("total", "desc")</code> sets it.</li>
     <li><ApiLink name="TableApi.sort" /> – any comparator on the <strong>row objects</strong>, e.g. by two fields. The header icons
       are cleared, because they would not match.</li>
     <li><ApiLink name="TableApi.reSort" /> – after data changes (<ChapterLink slug="inline-editing" />) apply the last sort again.</li>
   </ul>
   <LiveDemo name="sorting" title="Sorting 100,000 orders" height={400}
-            caption="Double-click “Customer”, then “Status”. Try the buttons – the toolbar shows how long sorting 100,000 rows takes." />
+            caption="Click “Customer”, then “Status”. Try the buttons – the toolbar shows how long sorting 100,000 rows takes." />
 
   <Callout type="tip" title="Stable sort">
     <p>Sorting is stable: sort by customer first, then by status – within each status the customers stay in order.</p>

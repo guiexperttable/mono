@@ -88,7 +88,7 @@ import type { ColumnFilterIf, ColumnFiltersMap } from './column-filter/column-fi
  *   .getApi();
  *
  * tableApi.scrollToIndex(0, 50_000);                  // column 0, row 50,000
- * tableApi.sortByColumn("total", "desc");             // like a double-click on the header
+ * tableApi.sortByColumn("total", "desc");             // like a click on the header
  * await tableApi.copyToClipboard();                   // the current selection, tab-separated
  * await tableApi.downloadExcel("orders.xlsx");        // the current view as .xlsx
  *
@@ -2011,8 +2011,12 @@ export class TableApi {
   }
 
   /**
-   * Sorts by one column from code – e.g. from your own button – exactly like a double click on the
+   * Sorts by one column from code – e.g. from your own button – exactly like a click on the
    * column header: rows, header icon, filter (sort order survives filtering) and auto-restore.
+   *
+   * Since 1.1.122 the header sorts on a single click by itself ({@link TableOptionsIf.columnSortTrigger}). An own
+   * `onMouseClicked` handler that calls this method is still fine – the table then does not sort a second time; with
+   * the Angular and Vue wrappers (they report clicks with a delay) set `columnSortTrigger: "none"`.
    *
    * @param {number | string} column - column index or property, e.g. `"total"`
    * @param {SortState} [sortState] - `"asc"` or `"desc"`; omitted: toggles like the header (asc → desc → …)

@@ -42,7 +42,8 @@ mono/
 │   ├── sync-angular-src.mjs   # packages/angular-table/src + Core-CSS → angular-builds/ngNN/lib/src (Marke @since-angular N)
 │   ├── version.mjs            # check | sync | patch | minor – ein Versionsschema für alle Pakete
 │   ├── check-demo-bundle.mjs  # Mini-Apps gegen die dists bauen: keine Demo-Daten im Bundle (Prompt 025, `pnpm check:bundle`)
-│   └── merge-lock-importers.py # nur einzelne Importer eines neu aufgelösten Lockfiles übernehmen (§2 „Abhängigkeiten anheben“)
+│   ├── merge-lock-importers.py # nur einzelne Importer eines neu aufgelösten Lockfiles übernehmen (§2 „Abhängigkeiten anheben“)
+│   └── sync-readmes.mjs       # packages/*/README.md aus der Root-README + packages/<name>/readme/*.md (`pnpm readme:sync` / `readme:check`)
 ├── instructions.md            # Entwickler-Doku aller Frameworks (geprüft, s. §6)
 ├── TODO.md                    # offene Code-Aufgaben
 ├── prompts/                   # Feature-Prompts für neue Sitzungen (Index + Reihenfolge: prompts/README.md)
@@ -945,8 +946,8 @@ Bare Import `@guiexpert/table/css/main.css` funktioniert ab 1.1.85 (`exports` um
   Charakterisierungstests der Rezept-Annahmen: `usage-recipes.browser.spec.ts`.
 - **Wichtige Antworten auffindbar ablegen** (auch für KI-Assistenten): kurze Frage-Antwort-Einträge in `instructions.md`
   **6.26 FAQ** (jede Antwort für sich verständlich, mit Verweis auf den Abschnitt), gekürzt in `llms.txt` (Root,
-  „Quick answers“), `apps/webpage-guiexpert/public/llms.txt` und `packages/table/README.md` („Quick answers“ – liegt im
-  npm-Paket), dazu in der JSDoc der betroffenen Option/Methode (landet in den `.d.ts` und unter /api). Beispiel:
+  „Quick answers“), `apps/webpage-guiexpert/public/llms.txt` und `packages/table/readme/extra.md` („Quick answers“ – landet über
+  `pnpm readme:sync` in `packages/table/README.md` und damit im npm-Paket), dazu in der JSDoc der betroffenen Option/Methode (landet in den `.d.ts` und unter /api). Beispiel:
   Scrollbalken ausblenden per CSS (`scrollbar-width: none`) statt einer Option.
 - Entwickler-Doku: `instructions.md` (alle Frameworks), `packages/angular-table/instructions.md` (Angular 14–22),
   `apps/angular-table-demo/instructions.md` (deutsch, Demo-Übersicht). Stand Okt. 2026 gegen den Code geprüft: alle
@@ -1256,6 +1257,15 @@ Astro scannt beim Dev-Start `src/**` nach Abhängigkeiten, und die Frameworks si
   Quick Start, Feature-Tabelle mit ag-Grid-Vergleich wie `home/why.astro`, „This repository“ für Mitwirkende): die
   ```` ```ts ````-Blöcke kompiliert `pnpm check:llms` mit; Bilder sind Dateien des Repos (relative Pfade). Zahlen
   (Kapitel, Tests) und die Vergleichstabelle bei Änderungen mitziehen.
+- **Die neun `packages/*/README.md` sind GENERIERT** (gehen mit dem Release nach npm; Angular: eine README für alle
+  Majors) – nie von Hand bearbeiten: `scripts/sync-readmes.mjs` baut sie aus der Root-README (alles außer
+  „Quick start“ und „This repository“, Marken `<!-- readme:get-started:… -->` / `<!-- readme:repository:… -->`),
+  dem eigenen „Get started“ des Pakets (`packages/<name>/readme/get-started.md`) und optional eigenen Abschnitten
+  (`readme/extra.md`: „Quick answers“ des Cores, „Bundle size“ der Demo-Modelle). Titel, Badges und Einleitung je Paket
+  stehen im Skript (`PACKAGES`); relative Links/Bilder werden zu GitHub-URLs (`main`). In einem Baustein fügt
+  `<!-- include: <pfad> <sprache> -->` eine Datei als Code-Block ein – die Beispiele sind die der Startseite
+  (`training-examples/home/*`, dazu `solid.tsx`). `pnpm readme:sync` schreibt, `pnpm readme:check` prüft
+  (in `ci:local` und `ci.yml`). Nach jeder Änderung der Root-README: `pnpm readme:sync`.
 - **Code auf der Seite = Code der Demo**: `<Snippet file="demos/x.ts" region="r" />` zeigt den Bereich zwischen
   `// #region r` und `// #endregion r` (mehrere gleichnamige Blöcke werden zusammengefügt). Anzeige-Umschreibungen:
   `… // @show: <code>` ersetzt die Zeile, `// @hide` blendet sie aus, `./shared/orders` → `./data/orders`.

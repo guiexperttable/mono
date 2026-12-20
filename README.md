@@ -92,6 +92,7 @@ More: [two million rows](https://gui.expert/showcase/large/run) ·
 - **Tested like a product.** More than 4,800 automated tests – unit tests and tests in real browsers. A red test
   blocks the release; every demo app and every page of the website is smoke-tested in Chromium and Firefox.
 
+<!-- readme:get-started:start (packages/*/README.md get their own section: packages/<name>/readme/get-started.md) -->
 ## Quick start
 
 ```bash
@@ -139,6 +140,7 @@ That is the whole setup: **a model, a container with a height, one call.** The s
 </div>
 ```
 
+<!-- readme:get-started:end -->
 ## Features
 
 Everything in this table is part of the MIT-licensed package. The right-hand columns show where ag-Grid, the market
@@ -283,6 +285,7 @@ html[data-theme="dark"] {
 - **Contributing:** pull requests are welcome. Because future versions may be dual licensed, contributions need a
   Contributor License Agreement (see [License](#license)).
 
+<!-- readme:repository:start (left out in packages/*/README.md) -->
 ## This repository
 
 One mono repo for the core, all framework packages, the demo apps and the website.
@@ -337,6 +340,7 @@ pnpm version:patch   # 1.1.84 -> 1.1.85 everywhere
 
 npm dist-tags for Angular: `latest` = newest Angular major, older majors `a14` … `a21`.
 
+<!-- readme:repository:end -->
 ## License
 
 **Current releases: MIT License.** All currently published versions are free to use, modify and distribute – also

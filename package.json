@@ -42,6 +42,8 @@
     "sync:angular": "node scripts/sync-angular-src.mjs all",
     "build:all": "pnpm -r build",
     "ci:local": "node scripts/ci-local.mjs",
+    "readme:sync": "node scripts/sync-readmes.mjs",
+    "readme:check": "node scripts/sync-readmes.mjs --check",
     "version:check": "node scripts/version.mjs check",
     "version:sync": "node scripts/version.mjs sync",
     "version:patch": "node scripts/version.mjs patch",

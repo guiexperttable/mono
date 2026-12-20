@@ -544,13 +544,13 @@ gemeinsame Regeln: `prompts/000-arbeitsweise.md`.
       `training-examples/home/*`) je Leitfaden unter „Alternatives“ wieder verlinken
       (`apps/webpage-guiexpert/src/pages/getstarted/<fw>.astro`). Noch verlinkt: die Sammlung in `/doc/`
       (`doc.astro`) und `stackblitz-guiexpert-angular-simple` im Showcase-Text `arrayofarrays/info.md`.
-- [ ] **READMEs der Pakete an die Startseite angleichen (Prompt 030, nur aufgelistet)**: die „Get Started“-Abschnitte
-      von `packages/{table,react-table,preact-table,solid-table,svelte-table,vue3-table,webcomponent-table,angular-table}/README.md`
-      zeigen Code-Bruchstücke mit `headerData`/`bodyData`, ohne CSS-Import und ohne Höhe (bzw. `height: 100%`); sie
-      verweisen jetzt oben auf den Leitfaden, der Code selbst ist unverändert. `packages/demo-table-models/README.md`
-      enthält unter „Get Started“ den Angular-Text. `instructions.md` §4 nutzt in allen Schnellstarts
-      `generateSimpleModel` aus `@guiexpert/demo-table-models` statt `rows` + `properties` (§2.1/2.2 nennen CSS und
-      Höhe richtig). Vorschlag: die Dateien aus `training-examples/home/` übernehmen.
+- [x] **READMEs der Pakete = Root-README (20.12.2026)**: die neun `packages/*/README.md` werden aus der Root-README
+      erzeugt (`pnpm readme:sync`, Prüfung `pnpm readme:check` in `ci:local` und `ci.yml`), je Paket mit eigenem
+      „Get started“ aus `packages/<name>/readme/get-started.md` – dieselben Beispiel-Dateien wie Startseite und
+      Leitfäden (`training-examples/home/*`). Die alten Bruchstücke (`headerData`/`bodyData`, ohne CSS-Import, ohne
+      Höhe; der Angular-Text in der README der Demo-Modelle) sind damit weg. Gehen mit dem nächsten Release nach npm.
+- [ ] `instructions.md` §4 nutzt in allen Schnellstarts `generateSimpleModel` aus `@guiexpert/demo-table-models` statt
+      `rows` + `properties` (§2.1/2.2 nennen CSS und Höhe richtig) – an `training-examples/home/*` angleichen.
 - [ ] **Nach dem Release 1.1.122 (Prompt 030)**: Video 16 (`videos/16-spaltenfilter/`) zeigt die Filterzeile mit den
       alten Platzhaltern („Search“) – neu aufnehmen (`pnpm record:video 16-spaltenfilter`), ggf. die ungültige Eingabe
       als Szene ergänzen. Die Bild-Baselines `apps/e2e/baselines/linux-ci/` (Showcase `columnfilter`, Training-Demo

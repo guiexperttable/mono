@@ -34,6 +34,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # packages/*/README.md are generated from README.md (root) + packages/<name>/readme/*.md: pnpm readme:sync
+      - name: Package READMEs are up to date
+        run: pnpm readme:check
+
       - name: Build core
         run: pnpm build:core
 

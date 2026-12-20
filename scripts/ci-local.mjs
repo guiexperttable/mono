@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 const STEPS = [
   ['lockfile is up to date (CI: pnpm install --frozen-lockfile)', 'pnpm install --frozen-lockfile'],
   ['versions are consistent (publish: version:check)', 'pnpm version:check'],
+  ['package READMEs are generated from the root README (ci: readme:check)', 'pnpm readme:check'],
   ['build everything: core, libraries, Angular 14 – 22, demo apps, website (build:all)', 'pnpm build:all'],
   ['demo models: unit tests + bundle check – no demo data in an app that imports one export (ci: build)',
     'pnpm --filter @guiexpert/demo-table-models test && pnpm check:bundle'],

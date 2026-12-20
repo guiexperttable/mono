@@ -41,7 +41,8 @@ mono/
 ├── scripts/
 │   ├── sync-angular-src.mjs   # packages/angular-table/src + Core-CSS → angular-builds/ngNN/lib/src (Marke @since-angular N)
 │   ├── version.mjs            # check | sync | patch | minor – ein Versionsschema für alle Pakete
-│   └── check-demo-bundle.mjs  # Mini-Apps gegen die dists bauen: keine Demo-Daten im Bundle (Prompt 025, `pnpm check:bundle`)
+│   ├── check-demo-bundle.mjs  # Mini-Apps gegen die dists bauen: keine Demo-Daten im Bundle (Prompt 025, `pnpm check:bundle`)
+│   └── merge-lock-importers.py # nur einzelne Importer eines neu aufgelösten Lockfiles übernehmen (§2 „Abhängigkeiten anheben“)
 ├── instructions.md            # Entwickler-Doku aller Frameworks (geprüft, s. §6)
 ├── TODO.md                    # offene Code-Aufgaben
 ├── prompts/                   # Feature-Prompts für neue Sitzungen (Index + Reihenfolge: prompts/README.md)
@@ -92,8 +93,21 @@ obwohl `build:all` rot war – die einzelnen Zeilen liefen weiter.)
   die `vite-plugin-babel` brechen.
 - `@babel/core: ~7.28.6` steht als devDependency in allen Paketen mit `vite-plugin-babel` – sonst erfüllt pnpm die
   Peer-Dependency mit Babel 8 aus `@angular/compiler-cli@22`.
-- Vite **6.4.4** (exakt gepinnt) in allen Paketen/Demos – Vitest 5 braucht ≥ 6.4. Nicht ohne Weiteres auf 7/8 heben:
-  das ändert das ausgelieferte Bundle (Vite 8 = Rolldown, `vite-plugin-babel` warnt), s. `TODO.md`.
+- Vite **6.4.6** (exakt gepinnt) in allen Paketen/Demos – Vitest 5 braucht ≥ 6.4. Nicht ohne Weiteres auf 7/8 heben:
+  das ändert das ausgelieferte Bundle (Vite 8 = Rolldown, `vite-plugin-babel` warnt), s. `TODO.md`. 6.4.4 → 6.4.6
+  (Dez. 2026, Sicherheits-Fixes des Dev-Servers) ließ alle veröffentlichten Dateien **byte-gleich** – so prüfen:
+  vorher und nachher `pnpm build:all`, dann die Prüfsummen aller `packages/*/dist`- und `angular-builds/*/dist`-Dateien
+  vergleichen (nur `dist/package.json` darf sich ändern). `vite-plugin-static-copy` ist `^2.3.2` (Peer Vite 5/6;
+  4.x braucht Vite ≥ 6 **und** Node ≥ 22 – erst mit dem Sprung auf Vite 7/8).
+- **Abhängigkeiten anheben, ohne das Lockfile umzuwerfen** (Dez. 2026): ein normales `pnpm install` nach einer
+  geänderten `package.json` löst den ganzen Workspace neu auf – optionale Peers werden umgehängt (`supports-color`,
+  `sugarss(postcss@…)`), die Angular-22-Schlüssel ändern sich (`zone.js`): über 1.000 Zeilen ohne Bezug zur Änderung.
+  Stattdessen: altes Lockfile sichern, `pnpm install`, dann
+  `python3 scripts/merge-lock-importers.py <alt> <neu> <importer,importer,…> pnpm-lock.yaml` – übernimmt nur die
+  genannten Importer mit allem, was sie brauchen – und `pnpm install --frozen-lockfile` muss es akzeptieren.
+  `pnpm audit` braucht `NODE_OPTIONS=--max-old-space-size=14000` (sonst Speicherfehler) und meldet Hunderte
+  transitive Funde aus alten Angular-CLIs; WebStorm markiert nur **direkte** Abhängigkeiten (Liste der offenen:
+  `TODO.md` „Sicherheits-Hinweise in package.json“).
 - Paket-Typen: `exports` mit `"import": { "types", "default" }` + `"require"` (Typen absichtlich nur für `import`, sonst
   TS1479 bei CJS-Konsumenten mit node16). `scripts/fix-dts-imports.mjs` (im `afterBuild` von vite-plugin-dts aller
   Pakete) ergänzt `.js` in relativen `.d.ts`-Importen (node16/nodenext). `vue3-table` ist `"type": "module"`

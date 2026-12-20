@@ -503,6 +503,23 @@ gemeinsame Regeln: `prompts/000-arbeitsweise.md`.
       (`flatMap`) und `rowgroup/row-group-internals.ts:121` (`Symbol.description`) – nicht fatal (Build-Exit 0), aber
       Rauschen; `lib` der Preact-tsconfig anheben oder die Stelle ohne `flatMap` schreiben (gefunden bei 002).
 
+- [ ] **Sicherheits-Hinweise in package.json (WebStorm / `pnpm audit`, Stand 20.12.2026)** – behoben: Vite 6.4.4 /
+      6.2.6 / ^5.1.1 → **6.4.6** in allen 19 Paketen und Demos (veröffentlichte Dateien byte-gleich),
+      `vite-plugin-static-copy` ^0.17 → ^2.3.2, Website `astro` 7.3.8 → 7.4.7, `postcss` → ^8.5.23 (Website,
+      `vue3-table-demo`), `svgo` 2.8.0 → 2.8.4, `vue-i18n` 11.1.2 → 11.4.14. **Offen, weil nicht gefahrlos:**
+  - `@angular/core|common|compiler` in `angular-builds/ng14` … `ng19` und `apps/angular-table-demo` (Angular 17,
+    auch `@angular/router`): für diese Majors gibt es keine korrigierte Version (`patched: <0.0.0`). Die Builds
+    existieren, um alte Majors zu unterstützen – Anwender bringen ihr eigenes Angular mit (Peer-Dependency). Die
+    Demo-App ließe sich nur mit einem Major-Sprung bereinigen (s. „Angular-Demo an lokale Builds koppeln“).
+  - `angular-builds/ng20`: Angular 20.3.33 → 20.3.34 (ein Fund „moderate“ in `@angular/common`) – ändert die
+    Versionsmarken im veröffentlichten `@guiexpert/angular-table@20`; mit dem nächsten Release bewusst anheben.
+  - `apps/vue3-multi-demo`: `quasar` 2.18.6 → ≥ 2.32.2 und `@quasar/app-vite` 2.4.0 → ≥ 3.3.0 (Major-Sprung der
+    Build-Kette einer Demo-App).
+  - `packages/svelte-table`: `svelte4` = `npm:svelte@^4.2.20` ist Absicht (Tests gegen Svelte 4); Korrekturen gibt
+    es nur in Svelte 5.
+  - Transitiv (WebStorm zeigt sie nicht in der `package.json`): rund 600 Funde aus den Build-Ketten alter
+    Angular-CLIs (`webpack-dev-server`, `node-forge`, `tar` …) – nur Entwicklungswerkzeuge, nichts davon wird
+    ausgeliefert (der Core hat 0 Runtime-Abhängigkeiten).
 - [ ] **Stackblitz-Projekte aktualisieren (Prompt 030, nur Marc kann das)**: alle sieben Links der Get-started-Seiten
       waren veraltet oder tot und stehen nicht mehr auf der Website (geprüft 20.12.2026):
       `stackblitz-guiexpert-react-table-typescript` (`@guiexpert/table` ^1.0.13, `react-table` ^1.0.4),

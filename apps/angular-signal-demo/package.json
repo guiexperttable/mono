@@ -27,6 +27,6 @@
     "angular-build-ng22": "workspace:*",
     "@angular/compiler-cli": "^22.0.1",
     "typescript": "~6.0.3",
-    "vite": "6.4.4"
+    "vite": "6.4.6"
   }
 }

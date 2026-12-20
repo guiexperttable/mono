@@ -27,7 +27,7 @@
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "typescript": "~6.0.3",
-    "vite": "6.4.4",
+    "vite": "6.4.6",
     "vitest": "5.0.4",
     "zone.js-for-tests": "npm:zone.js@0.14.10"
   }

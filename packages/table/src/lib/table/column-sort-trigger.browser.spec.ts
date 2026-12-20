@@ -708,6 +708,39 @@ describe.each(DIRECTIONS)('11: the hover hint (%s)', direction => {
   });
 });
 
+// Found on the website (showcase "order", header rows of 24 px): the arrows hung below the middle. The icon took the
+// line height of the cell (2.5 × font size ≈ the default row height of 34 px) – in any other row height it was off.
+describe.each([24, 34, 60])('the sort icon and the hover hint are vertically centred (header row of %i px)', height => {
+
+  /** Vertical centre of the glyph(s) inside an element, relative to the centre of the header cell (px). */
+  function offsetFromCellCentre(cell: HTMLElement, icon: HTMLElement): number {
+    const range = document.createRange();
+    range.selectNodeContents(icon);
+    const glyph = range.getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    return (glyph.top + glyph.height / 2) - (box.top + box.height / 2);
+  }
+
+  it('hint (unsorted, hovered) and icon (sorted) sit in the middle of the cell', async () => {
+    const model = TableFactory.createTableModel({
+      rows: mixedRows(), columnDefs: sortColumns(), defaultRowHeights: { header: height, body: 24, footer: 0 },
+    });
+    const t = await mountSortTable({ model });
+    expect(Math.round(t.header(1).getBoundingClientRect().height)).toBe(height);
+    await userEvent.hover(t.header(1));
+    const hint = t.header(1).querySelector<HTMLElement>('.ge-table-sort-hint-div')!;
+    expect(Math.abs(offsetFromCellCentre(t.header(1), hint))).toBeLessThanOrEqual(1);
+
+    t.api.sortByColumn(1, 'desc');
+    const icon = t.header(1).querySelector<HTMLElement>('.ge-table-sorted-icon-div')!;
+    expect(icon.textContent).toBe('↓');
+    expect(Math.abs(offsetFromCellCentre(t.header(1), icon))).toBeLessThanOrEqual(1);
+    // … and still at the end of the cell, 20 px wide
+    expect(Math.round(icon.getBoundingClientRect().right)).toBe(Math.round(t.header(1).getBoundingClientRect().right));
+    expect(Math.round(icon.getBoundingClientRect().width)).toBe(20);
+  });
+});
+
 describe('12: state', () => {
 
   it('one onStateChanged with the sort after the click; autoRestoreSortingState restores it', async () => {

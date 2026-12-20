@@ -1201,6 +1201,11 @@ Zeilen/s). Umgesetzt mit Prompt `prompts/017-ein-render-je-update-und-scrollhoeh
     (`ge-table-sort-hint-div`, `--ge-table-sort-hint-opacity`; kein Platzbedarf, kein Layout-Wechsel), und
     `cursor: pointer` auf Kopfzellen, die ein Klick sortiert (`ge-table-header-sort-click`).
   - Der Klick auf den Kopf leert die Auswahl (wie bisher der Doppelklick). Das `click`-Ereignis wird nicht angehalten.
+  - **Fix: Sortier-Symbol senkrecht mittig.** Das Symbol (`ge-table-sorted-icon-div`) übernahm die Zeilenhöhe der Zelle
+    (`line-height: 2.5` × Schriftgröße, passend nur für 34-px-Zeilen bei 14 px Schrift) und hing bei anderen Kopfhöhen
+    oder Schriftgrößen zu tief oder zu hoch (Showcase „order“: Kopf 24 px → 4 px zu tief). Symbol und Hover-Hinweis
+    stehen jetzt per Flexbox in der Mitte der Kopfzelle. Wer das mit eigenem CSS am Symbol ausgeglichen hat
+    (`padding-top`, `line-height`), kann es entfernen.
   - **Für Tests mit synthetischen Ereignissen**: ein `click` auf einen sortierbaren Kopf sortiert jetzt; ein bloßes
     `dblclick` nicht mehr (nur mit `columnSortTrigger: "doubleClick"`).
   - **Neu: die Filterzeile zeigt Text, der kein Filter ist.** Unvollständig (`>`, `10..`) oder ungültig (`abc` in einer

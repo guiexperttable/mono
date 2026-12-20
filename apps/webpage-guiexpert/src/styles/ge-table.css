@@ -247,7 +247,17 @@ html[data-theme= "dark"] {
 .ge-table-sort-hint-div {
   visibility: hidden;
   pointer-events: none;
+}
+/* The sort icon and the hint stand in the middle of the header cell, whatever its height. (Before 1.1.122 the icon
+   took the line height of the cell – 2.5 × the font size, made for rows of 34 px – and hung too low or too high in
+   any other row height or font size.) */
+.ge-table-sorted-icon-div,
+.ge-table-sort-hint-div {
   height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 .ge-table-col-div:hover > .ge-table-sort-hint-div {
   visibility: visible;

@@ -137,3 +137,6 @@ Kapitel `sorting` und die Nachbarn textlich auf Klick umstellen. Demo-Repo unber
   Wirkung; (6) der Hinweis zeigte `sortOrder[0]` statt des Zustands, zu dem der Klick führt
   (`RenderScope.getNextSortState`, auch von `sortByColumn` genutzt); dazu eine Doku-Stelle in `/doc/` und zwei Sätze
   der Get-started-Seiten. Nicht geändert: `aria-sort` nutzt weiter seine eigene Bedingung (s. Tabelle oben).
+- 20.12.2026: Nachtrag (Marc, Showcase „order“): Sortier-Symbol und Hinweis hingen bei Kopfzeilen ≠ 34 px nicht in der
+  Mitte (geerbte `line-height: 2.5`). Jetzt `height: 100%` + Flexbox + `line-height: 1` für
+  `.ge-table-sorted-icon-div` und `.ge-table-sort-hint-div` (Core und Website-Kopie), Spec für 24/34/60 px.
